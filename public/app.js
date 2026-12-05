@@ -1,0 +1,4193 @@
+// ---------- LUCIDE SVG ICON HELPER ----------
+const LUCIDE_PATHS = {
+  'home': '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  'compass': '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  'shopping-bag': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  'heart': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  'receipt': '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  'layout-dashboard': '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  'message-circle': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  'sparkles': '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
+  'search': '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  'map-pin': '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  'phone': '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+  'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+  'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+  'star': '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+  'check': '<path d="M20 6 9 17l-5-5"/>',
+  'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  'minus': '<path d="M5 12h14"/>',
+  'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  'trash': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  'ticket': '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+  'coffee': '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+  'gift': '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  'scissors': '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  'wrench': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  'grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  'edit': '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  'shield': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  'store': '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/>',
+  'eye': '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  'trending-up': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  'qr-code': '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+  'award': '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+  'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+  'calendar': '<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>'
+};
+
+function icon(name, size = 18, opts = {}) {
+  const path = LUCIDE_PATHS[name] || LUCIDE_PATHS['grid'];
+  const fill = opts.fill || 'none';
+  const stroke = opts.stroke || 'currentColor';
+  const cls = opts.className ? `lucide-icon ${opts.className}` : 'lucide-icon';
+  const titleAttr = opts.title ? ` title="${esc(opts.title)}"` : '';
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${titleAttr}>${path}</svg>`;
+}
+
+// ---------- PHOTO MAPPING & FALLBACK ----------
+function getUmkmPhoto(u) {
+  if (!u) return '';
+  if (u.image_url) return u.image_url;
+  const slug = String(u.slug || '').toLowerCase();
+  const cat = String(u.category || '').toLowerCase();
+  const name = String(u.name || '').toLowerCase();
+  if (slug.includes('bika') || name.includes('bika') || cat.includes('oleh')) return '/images/bika-ambon.jpg';
+  if (slug.includes('kopi') || name.includes('kopi') || cat.includes('kopi')) return '/images/kopi-medan.jpg';
+  if (slug.includes('sate') || name.includes('sate') || name.includes('soto')) return '/images/sate-soto.jpg';
+  if (slug.includes('ulos') || name.includes('ulos') || cat.includes('ulos') || cat.includes('kain')) return '/images/ulos-tenun.jpg';
+  if (slug.includes('durian') || name.includes('durian')) return '/images/durian-medan.jpg';
+  if (slug.includes('servis') || name.includes('servis') || cat.includes('jasa')) return '/images/servis-laptop.jpg';
+  return '';
+}
+
+function getMenuPhoto(m, umkm) {
+  if (m && m.image_url) return m.image_url;
+  const n = String(m?.name || '').toLowerCase();
+  if (n.includes('bika') || n.includes('bolu')) return '/images/bika-ambon.jpg';
+  if (n.includes('kopi') || n.includes('roti') || n.includes('teh') || n.includes('sarapan')) return '/images/kopi-medan.jpg';
+  if (n.includes('sate') || n.includes('soto')) return '/images/sate-soto.jpg';
+  if (n.includes('ulos') || n.includes('selendang') || n.includes('totebag')) return '/images/ulos-tenun.jpg';
+  if (n.includes('durian') || n.includes('pancake')) return '/images/durian-medan.jpg';
+  if (n.includes('servis') || n.includes('laptop') || n.includes('instal')) return '/images/servis-laptop.jpg';
+  return getUmkmPhoto(umkm);
+}
+
+function getInitials(name) {
+  const words = String(name || 'L').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+function renderPhoto(src, alt, frameClass = '', fallbackLabel = 'L', fontSize = 22) {
+  const initials = esc(getInitials(fallbackLabel || alt));
+  if (!src) {
+    return `<div class="photo-frame ${frameClass}"><div class="photo-fallback" style="font-size:${fontSize}px;">${icon('store', Math.max(18, Math.round(fontSize * 0.9)))}<span>${initials}</span></div></div>`;
+  }
+  return `
+    <div class="photo-frame ${frameClass}">
+      <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;photo-fallback&quot; style=&quot;font-size:${fontSize}px;&quot;>${initials}</div>'" />
+    </div>
+  `;
+}
+
+// ---------- CONSTANTS & STATE ----------
+const BUYER_TABS = [
+  { id: 'beranda', label: 'Beranda', icon: 'home' },
+  { id: 'jelajah', label: 'Jelajahi', icon: 'compass' },
+  { id: 'keranjang', label: 'Keranjang', icon: 'shopping-bag' },
+  { id: 'favorit', label: 'Favorit', icon: 'heart' },
+  { id: 'riwayat', label: 'Riwayat', icon: 'receipt' }
+];
+
+const MITRA_TABS = [
+  { id: 'dashboard', label: 'Dasbor', icon: 'layout-dashboard' },
+  { id: 'katalog', label: 'Katalog', icon: 'utensils' },
+  { id: 'jadwal', label: 'Jam buka', icon: 'clock' },
+  { id: 'ulasan', label: 'Ulasan', icon: 'message-square' },
+  { id: 'promosi', label: 'Promosi', icon: 'sparkles' },
+  { id: 'profil', label: 'Profil toko', icon: 'store' }
+];
+
+const CATEGORIES = [
+  { id: 'Semua', label: 'Semua', icon: 'grid', img: '/images/kopi-medan.jpg' },
+  { id: 'Kuliner Khas', label: 'Kuliner khas', icon: 'utensils', img: '/images/sate-soto.jpg' },
+  { id: 'Kedai Kopi', label: 'Kedai kopi', icon: 'coffee', img: '/images/kopi-medan.jpg' },
+  { id: 'Oleh-Oleh', label: 'Oleh-oleh', icon: 'gift', img: '/images/bika-ambon.jpg' },
+  { id: 'Kain & Ulos', label: 'Kain & ulos', icon: 'scissors', img: '/images/ulos-tenun.jpg' },
+  { id: 'Jasa & Servis', label: 'Jasa & servis', icon: 'wrench', img: '/images/servis-laptop.jpg' }
+];
+
+const DISTRICTS = ['Semua Lokasi', 'Medan Kota', 'Medan Baru', 'Medan Petisah', 'Medan Polonia', 'Medan Selayang', 'Medan Sunggal'];
+
+const KEBUTUHAN_TAGS = [
+  { id: 'Sarapan Pagi', label: 'Sarapan pagi' },
+  { id: 'Nugas / Wi-Fi', label: 'Nugas / Wi-Fi' },
+  { id: 'Oleh-Oleh Bandara', label: 'Oleh-oleh bandara' },
+  { id: 'Ramah Mahasiswa', label: 'Ramah mahasiswa' },
+  { id: 'Halal', label: 'Halal' }
+];
+
+const DISTRICT_COORDS = {
+  'Medan Kota': { lat: 3.5852, lng: 98.6889 },
+  'Medan Baru': { lat: 3.5688, lng: 98.6562 },
+  'Medan Petisah': { lat: 3.5917, lng: 98.6624 },
+  'Medan Polonia': { lat: 3.5675, lng: 98.6786 },
+  'Medan Selayang': { lat: 3.5535, lng: 98.6345 },
+  'Medan Sunggal': { lat: 3.5835, lng: 98.6275 }
+};
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem('lokalin_session');
+    return raw ? JSON.parse(raw) : { token: '', user: null };
+  } catch {
+    return { token: '', user: null };
+  }
+}
+
+const initialSession = loadSession();
+
+const state = {
+  tab: 'landing',
+  lastBuyerTab: 'beranda',
+  role: initialSession.user?.role === 'mitra' ? 'mitra' : 'buyer',
+  loginRole: 'buyer',
+  loginMode: 'password', // password | otp
+  authStep: 'form', // form | otp
+  authMethod: 'wa',
+  authName: '',
+  authIdentifier: '',
+  authPassword: '',
+  authError: '',
+  stats: { umkm_count: 6, menu_count: 22, review_count: 10, district_count: 5 },
+  umkmList: [],
+  curations: [],
+  selectedKurasiDetail: null,
+  promoPackages: [],
+  orderHistory: [],
+  selectedUmkm: null,
+  detailTab: 'menu',
+  jelajahMode: 'list',
+  cartStep: 'cart',
+  cartDelivery: 'Ambil Sendiri',
+  cartPickupTime: 'Secepatnya',
+  cartPickupCustom: '',
+  cartBuyerName: initialSession.user?.name || '',
+  cartNotes: '',
+  cartVoucherInput: '',
+  cartVoucher: null, // validated from backend /api/vouchers/validate
+  cartVoucherMsg: '',
+  cartVoucherErr: false,
+  filters: {
+    q: '',
+    category: 'Semua',
+    district: 'Semua Lokasi',
+    needTag: 'Semua',
+    openOnly: false,
+    nearbyOnly: false
+  },
+  radarSelectedId: null,
+  userCoords: { lat: 3.5896, lng: 98.6738, label: 'Pusat Kota Medan' },
+  cart: { umkmId: null, umkmName: '', whatsapp: '', items: [] },
+  merchantStores: [],
+  mitraUmkmId: null,
+  mitraDetail: null,
+  mitraMetrics: null,
+  mitraInsights: null,
+  mitraOrders: [],
+  mitraSubTab: 'dashboard',
+  reviewFilter: 'unreplied',
+  clientId: getClientId(),
+  token: initialSession.token || '',
+  user: initialSession.user || null
+};
+
+// ---------- STORAGE & FORMATTERS ----------
+function getClientId() {
+  let id = localStorage.getItem('lokalin_client_id');
+  if (!id) {
+    id = 'client-' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('lokalin_client_id', id);
+  }
+  return id;
+}
+
+function getActiveScopeId() {
+  return state.user?.id ? `user-${state.user.id}` : state.clientId;
+}
+
+function saveSession(token, user) {
+  const prevUserId = state.user?.id || null;
+  const nextUserId = user?.id || null;
+  state.token = token || '';
+  state.user = user || null;
+  if (token && user) {
+    localStorage.setItem('lokalin_session', JSON.stringify({ token, user }));
+    if (prevUserId !== nextUserId || !state.cartBuyerName) {
+      state.cartBuyerName = user.name || '';
+    }
+  } else {
+    localStorage.removeItem('lokalin_session');
+    if (prevUserId !== null) state.cartBuyerName = '';
+  }
+  if (prevUserId !== nextUserId) {
+    state.cart = { umkmId: null, umkmName: '', whatsapp: '', items: [] };
+    state.cartVoucher = null;
+    state.cartVoucherMsg = '';
+    state.cartStep = 'cart';
+    state.orderHistory = [];
+    loadCartFromServer();
+    fetchOrderHistory();
+    fetchUmkmList();
+  }
+  syncHeaderAndNav();
+}
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatRp(num) {
+  return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+}
+
+function formatWib(timeStr) {
+  if (!timeStr) return '08.00 WIB';
+  return `${String(timeStr).replace(':', '.')} WIB`;
+}
+
+function formatRating(r, reviewCount = 1) {
+  if (Number(reviewCount) === 0 || Number(r) === 0) return 'Baru';
+  return Number(r || 0).toFixed(1).replace('.', ',');
+}
+
+function formatCategoryLabel(cat) {
+  const map = {
+    'Kuliner Khas': 'Kuliner khas',
+    'Kedai Kopi': 'Kedai kopi',
+    'Oleh-Oleh': 'Oleh-oleh',
+    'Kain & Ulos': 'Kain & ulos',
+    'Jasa & Servis': 'Jasa & servis'
+  };
+  return map[cat] || cat || '';
+}
+
+function formatNeedLabel(tag) {
+  const map = {
+    'Sarapan Pagi': 'Sarapan pagi',
+    'Nugas / Wi-Fi': 'Nugas / Wi-Fi',
+    'Oleh-Oleh Bandara': 'Oleh-oleh bandara',
+    'Ramah Mahasiswa': 'Ramah mahasiswa',
+    'Halal': 'Halal'
+  };
+  return map[tag] || tag || '';
+}
+
+function cleanAddressWithDistrict(address, district) {
+  const addr = String(address || '').trim();
+  const dist = String(district || '').trim();
+  if (!addr) return dist;
+  if (!dist) return addr;
+  if (addr.toLowerCase().includes(dist.toLowerCase())) return addr;
+  return `${addr}, ${dist}`;
+}
+
+function getUmkmCoords(u) {
+  if (typeof u.lat === 'number' && typeof u.lng === 'number') return { lat: u.lat, lng: u.lng };
+  const base = DISTRICT_COORDS[u.district] || { lat: 3.5896, lng: 98.6738 };
+  const seed = Number(u.id || 1);
+  return { lat: base.lat + ((seed % 5) - 2) * 0.004, lng: base.lng + (((seed * 3) % 5) - 2) * 0.004 };
+}
+
+function getDistanceKm(u) {
+  if (typeof u.distance_km === 'number') return u.distance_km;
+  const c = getUmkmCoords(u);
+  const R = 6371;
+  const dLat = ((c.lat - state.userCoords.lat) * Math.PI) / 180;
+  const dLng = ((c.lng - state.userCoords.lng) * Math.PI) / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos((state.userCoords.lat * Math.PI) / 180) * Math.cos((c.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getUmkmNeedTags(u) {
+  return Array.isArray(u.tags) ? u.tags : [];
+}
+
+function getFilteredUmkmList(applyJelajahToggles = false) {
+  const list = state.umkmList.filter((u) => {
+    if (state.filters.category !== 'Semua' && u.category !== state.filters.category) return false;
+    if (state.filters.district !== 'Semua Lokasi' && u.district !== state.filters.district) return false;
+    if (state.filters.needTag !== 'Semua' && !getUmkmNeedTags(u).includes(state.filters.needTag)) return false;
+    if (applyJelajahToggles && state.filters.openOnly && !u.is_open_now) return false;
+    return true;
+  });
+  if (applyJelajahToggles && state.filters.nearbyOnly) {
+    return [...list].sort((a, b) => getDistanceKm(a) - getDistanceKm(b));
+  }
+  return list;
+}
+
+// ---------- API CLIENT (ALWAYS SENDS AUTH TOKEN) ----------
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (state.token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${state.token}`;
+  }
+  const res = await fetch(path, { ...opts, headers });
+  const json = await res.json().catch(() => ({ ok: false, error: 'Respons server tidak valid' }));
+  if (!res.ok || !json.ok) {
+    const err = new Error(json.error || `Gagal memuat (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return json;
+}
+
+async function uploadMenuImageFile(file) {
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => reject(new Error('File gambar tidak dapat dibaca'));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error('Gagal membaca file'));
+    reader.readAsDataURL(file);
+  });
+
+  const res = await api('/api/uploads/menu-image', {
+    method: 'POST',
+    body: JSON.stringify({ filename: file.name, dataUrl })
+  });
+  return res.data.url;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
+function showOtpSimBanner(method, identifier, code) {
+  const el = document.getElementById('otp-sim-banner');
+  if (!el || !code) return;
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+      <div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.04em;">
+          Pesan ${method === 'email' ? 'Email' : 'WhatsApp'} Masuk
+        </div>
+        <div style="font-size:13px;margin-top:4px;color:var(--sand);">
+          Kode verifikasi untuk <strong>${esc(identifier)}</strong>:
+        </div>
+        <div class="tabular" style="font-size:24px;font-weight:800;letter-spacing:0.22em;color:#FFFFFF;margin-top:4px;">${esc(code)}</div>
+      </div>
+      <button type="button" id="btn-close-otp-banner" style="color:var(--gold);padding:4px;" aria-label="Tutup">${icon('x', 18)}</button>
+    </div>
+  `;
+  el.classList.remove('hidden');
+  document.getElementById('btn-close-otp-banner').onclick = () => el.classList.add('hidden');
+}
+
+function hideOtpSimBanner() {
+  document.getElementById('otp-sim-banner')?.classList.add('hidden');
+}
+
+// ---------- CART SYNC WITH BACKEND /api/cart ----------
+async function loadCartFromServer() {
+  if (!state.user || !state.token) {
+    state.cart = { umkmId: null, umkmName: '', whatsapp: '', items: [] };
+    updateCartUI();
+    renderBottomNav();
+    return;
+  }
+  const scopeId = getActiveScopeId();
+  try {
+    const res = await api(`/api/cart?clientId=${encodeURIComponent(scopeId)}`);
+    const data = res.data || { umkm_id: null, items: [] };
+    if (data.umkm_id && Array.isArray(data.items) && data.items.length > 0) {
+      const store = state.umkmList.find((u) => Number(u.id) === Number(data.umkm_id));
+      state.cart = {
+        umkmId: Number(data.umkm_id),
+        umkmName: store?.name || data.items[0]?.umkmName || 'UMKM Medan',
+        whatsapp: store?.whatsapp || '',
+        items: data.items
+      };
+    } else {
+      state.cart = { umkmId: null, umkmName: '', whatsapp: '', items: [] };
+    }
+  } catch {
+    state.cart = { umkmId: null, umkmName: '', whatsapp: '', items: [] };
+  }
+  updateCartUI();
+  renderBottomNav();
+}
+
+async function syncCartToServer() {
+  const scopeId = getActiveScopeId();
+  updateCartUI();
+  renderBottomNav();
+  try {
+    if (!state.cart.items.length) {
+      await api(`/api/cart?clientId=${encodeURIComponent(scopeId)}`, { method: 'DELETE' });
+    } else {
+      await api('/api/cart', {
+        method: 'PUT',
+        body: JSON.stringify({
+          client_id: scopeId,
+          umkm_id: state.cart.umkmId,
+          items: state.cart.items
+        })
+      });
+    }
+  } catch (err) {
+    console.warn('Cart sync warning:', err.message);
+  }
+}
+
+// ---------- DATA FETCHERS ----------
+async function fetchPlatformStats() {
+  try {
+    const res = await api('/api/stats');
+    if (res.data) state.stats = res.data;
+  } catch {}
+}
+
+async function fetchUmkmList() {
+  const params = new URLSearchParams({
+    q: state.filters.q,
+    category: state.filters.category,
+    district: state.filters.district,
+    clientId: getActiveScopeId()
+  });
+  try {
+    const res = await api(`/api/umkm?${params.toString()}`);
+    state.umkmList = Array.isArray(res.data) ? res.data : [];
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function fetchCurations() {
+  try {
+    const res = await api('/api/curations');
+    state.curations = Array.isArray(res.data) ? res.data : [];
+  } catch {}
+}
+
+async function fetchPromoPackages() {
+  try {
+    const res = await api('/api/promo-packages');
+    state.promoPackages = Array.isArray(res.data) ? res.data : [];
+  } catch {}
+}
+
+async function fetchOrderHistory() {
+  try {
+    const res = await api(`/api/orders?clientId=${encodeURIComponent(getActiveScopeId())}`);
+    state.orderHistory = Array.isArray(res.data) ? res.data : [];
+  } catch {
+    state.orderHistory = [];
+  }
+}
+
+async function openKurasiDetail(slug) {
+  try {
+    const res = await api(`/api/curations/${encodeURIComponent(slug)}?clientId=${encodeURIComponent(getActiveScopeId())}`);
+    state.selectedKurasiDetail = res.data;
+    state.tab = 'kurasi-detail';
+    state.role = 'buyer';
+    setHashSilent(`kurasi/${slug}`);
+    syncHeaderAndNav();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function openUmkmDetail(umkmId, defaultTab = 'menu') {
+  if (['beranda', 'jelajah', 'favorit', 'riwayat'].includes(state.tab)) {
+    state.lastBuyerTab = state.tab;
+  }
+  try {
+    const res = await api(`/api/umkm/${umkmId}?clientId=${encodeURIComponent(getActiveScopeId())}`);
+    state.selectedUmkm = res.data;
+    state.detailTab = defaultTab;
+    state.tab = 'detail';
+    state.role = 'buyer';
+    setHashSilent(`umkm/${umkmId}`);
+    syncHeaderAndNav();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function toggleFavorite(umkmId, e) {
+  if (e) e.stopPropagation();
+  try {
+    const res = await api('/api/favorites/toggle', {
+      method: 'POST',
+      body: JSON.stringify({ umkm_id: umkmId, client_id: getActiveScopeId() })
+    });
+    const nextFav = Boolean(res.is_favorite);
+    const item = state.umkmList.find((u) => Number(u.id) === Number(umkmId));
+    if (item) item.is_favorite = nextFav;
+    if (state.selectedUmkm && Number(state.selectedUmkm.id) === Number(umkmId)) {
+      state.selectedUmkm.is_favorite = nextFav;
+    }
+    showToast(nextFav ? 'Disimpan ke favorit' : 'Dihapus dari favorit');
+    render();
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+// ---------- MERCHANT DATA FETCHERS (STRICT OWNERSHIP) ----------
+async function loadMerchantStoresAndData() {
+  if (!state.token || !state.user) {
+    state.merchantStores = [];
+    state.mitraDetail = null;
+    return;
+  }
+  try {
+    const storesRes = await api('/api/merchant/stores');
+    state.merchantStores = Array.isArray(storesRes.data) ? storesRes.data : [];
+    if (state.merchantStores.length === 0) {
+      state.mitraUmkmId = null;
+      state.mitraDetail = null;
+      state.mitraMetrics = null;
+      state.mitraInsights = null;
+      state.mitraOrders = [];
+      return;
+    }
+    if (!state.mitraUmkmId || !state.merchantStores.some((s) => Number(s.id) === Number(state.mitraUmkmId))) {
+      state.mitraUmkmId = state.merchantStores[0].id;
+    }
+    const [detailRes, metricsRes, ordersRes, insightsRes] = await Promise.all([
+      api(`/api/umkm/${state.mitraUmkmId}?noTrack=1`),
+      api(`/api/umkm/${state.mitraUmkmId}/metrics`),
+      api(`/api/umkm/${state.mitraUmkmId}/orders`),
+      api(`/api/umkm/${state.mitraUmkmId}/insights`)
+    ]);
+    state.mitraDetail = detailRes.data;
+    state.mitraMetrics = metricsRes.data;
+    state.mitraOrders = ordersRes.data || [];
+    state.mitraInsights = insightsRes;
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+// ---------- BOTTOM NAV & HEADER SYNC ----------
+function getActiveNavIndex() {
+  if (state.role === 'mitra') {
+    const idx = MITRA_TABS.findIndex((t) => t.id === state.mitraSubTab);
+    return idx >= 0 ? idx : 0;
+  }
+  let mappedTab = state.tab;
+  if (mappedTab === 'detail' || mappedTab === 'kurasi' || mappedTab === 'kurasi-detail') {
+    mappedTab = state.lastBuyerTab === 'jelajah' ? 'jelajah' : 'beranda';
+  }
+  const idx = BUYER_TABS.findIndex((t) => t.id === mappedTab);
+  return idx >= 0 ? idx : 0;
+}
+
+function renderBottomNav() {
+  const dock = document.getElementById('bottom-nav-dock');
+  const itemsRoot = document.getElementById('bnav-items');
+  const fabCircle = document.getElementById('bnav-fab-circle');
+  if (!dock || !itemsRoot || !fabCircle) return;
+
+  const tabs = state.role === 'mitra' ? MITRA_TABS : BUYER_TABS;
+  const activeIdx = getActiveNavIndex();
+  const totalQty = state.cart.items.reduce((s, it) => s + it.qty, 0);
+
+  dock.style.setProperty('--active-index', String(activeIdx));
+  const activeTab = tabs[activeIdx] || tabs[0];
+  const fabBadge = activeTab.id === 'keranjang' && totalQty > 0
+    ? `<span class="bnav-cart-badge tabular">${totalQty}</span>` : '';
+  fabCircle.innerHTML = `${icon(activeTab.icon, 22)}${fabBadge}`;
+
+  itemsRoot.innerHTML = tabs.map((t, idx) => {
+    const isActive = idx === activeIdx;
+    const badge = t.id === 'keranjang' && totalQty > 0 && !isActive
+      ? `<span class="bnav-cart-badge tabular">${totalQty}</span>` : '';
+    return `
+      <button type="button" class="bnav-item ${isActive ? 'active' : ''}" data-nav-id="${t.id}" ${isActive ? 'aria-current="page"' : ''}>
+        <span class="bnav-item-icon">${icon(t.icon, 20)}${badge}</span>
+        <span class="bnav-item-label">${esc(t.label)}</span>
+      </button>
+    `;
+  }).join('');
+
+  itemsRoot.querySelectorAll('.bnav-item').forEach((btn) => {
+    btn.onclick = () => {
+      const id = btn.dataset.navId;
+      if (state.role === 'mitra') {
+        state.mitraSubTab = id;
+        navigateTo(`mitra/${id}`);
+      } else {
+        navigateTo(id);
+      }
+    };
+  });
+}
+
+function updateCartUI() {
+  const totalQty = state.cart.items.reduce((s, it) => s + it.qty, 0);
+  const totalPrice = state.cart.items.reduce((s, it) => s + it.qty * it.price, 0);
+  const sticky = document.getElementById('sticky-cart-bar');
+  if (!sticky) return;
+  const showSticky = totalQty > 0 && state.role === 'buyer' && state.tab === 'detail';
+  sticky.classList.toggle('hidden', !showSticky);
+  document.getElementById('sticky-cart-count').textContent = `${totalQty} item`;
+  document.getElementById('sticky-cart-total').textContent = formatRp(totalPrice);
+}
+
+function syncHeaderAndNav() {
+  const navCenter = document.getElementById('topbar-nav-center');
+  const actions = document.getElementById('topbar-actions');
+  const dock = document.getElementById('bottom-nav-dock');
+  const mainWrap = document.getElementById('main-wrap');
+
+  const isPublicOrAuth = ['landing', 'login', 'register-buyer', 'register-merchant'].includes(state.tab);
+  const isMerchantArea = state.tab === 'mitra';
+
+  if (dock) dock.classList.toggle('hidden', isPublicOrAuth || isMerchantArea);
+  if (mainWrap) mainWrap.classList.toggle('no-dock', isPublicOrAuth || isMerchantArea);
+
+  if (navCenter) {
+    if (isPublicOrAuth) {
+      navCenter.innerHTML = `
+        <a href="#beranda" class="landing-nav-link" data-nav-route="beranda">Jelajah UMKM</a>
+        <a href="#cara-kerja" class="landing-nav-link" data-scroll-sec="cara-kerja">Cara kerja</a>
+        <a href="#paket-mitra" class="landing-nav-link" data-scroll-sec="paket-mitra">Paket mitra</a>
+        <a href="#pertanyaan" class="landing-nav-link" data-scroll-sec="pertanyaan">Pertanyaan</a>
+      `;
+    } else {
+      navCenter.innerHTML = '';
+    }
+  }
+
+  if (actions) {
+    if (isPublicOrAuth) {
+      actions.innerHTML = state.user
+        ? `
+          <button type="button" class="btn-primary btn-primary-sm" data-nav-route="${state.user.role === 'mitra' ? 'mitra/dashboard' : 'beranda'}">
+            ${state.user.role === 'mitra' ? 'Portal Merchant' : 'Masuk Beranda'}
+          </button>
+          <button type="button" class="btn-outline btn-outline-sm" id="btn-header-logout">Keluar</button>
+        `
+        : `
+          <button type="button" class="btn-ghost-header" data-nav-route="login">Masuk</button>
+          <button type="button" class="btn-primary btn-primary-sm" data-nav-route="register-merchant">Daftar merchant</button>
+        `;
+    } else if (isMerchantArea) {
+      const initials = String(state.user?.name || 'M').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || 'M';
+      actions.innerHTML = `
+        <button type="button" class="topbar-user-pill" id="btn-auth-account">
+          <span class="topbar-user-avatar">${esc(initials)}</span>
+          <span class="topbar-user-name">${esc(state.user?.name || 'Merchant')}</span>
+        </button>
+      `;
+    } else {
+      actions.innerHTML = state.user
+        ? `
+          <button type="button" class="btn-ghost-header" id="btn-auth-account">${esc(state.user.name.split(' ')[0])}</button>
+          <button type="button" class="btn-outline btn-outline-sm" id="btn-header-logout">Keluar</button>
+        `
+        : `
+          <button type="button" class="btn-ghost-header" data-nav-route="login">Masuk</button>
+          <button type="button" class="btn-primary btn-primary-sm" data-nav-route="register-buyer">Daftar pembeli</button>
+        `;
+    }
+  }
+
+  document.querySelectorAll('#topbar-nav-center [data-nav-route], #topbar-actions [data-nav-route]').forEach((el) => {
+    el.onclick = (e) => {
+      e.preventDefault();
+      navigateTo(el.dataset.navRoute);
+    };
+  });
+
+  document.querySelectorAll('[data-scroll-sec]').forEach((el) => {
+    el.onclick = (e) => {
+      e.preventDefault();
+      const targetId = el.dataset.scrollSec;
+      if (state.tab !== 'landing') {
+        navigateTo('landing').then(() => {
+          setTimeout(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' }), 80);
+        });
+      } else {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+  });
+
+  const accBtn = document.getElementById('btn-auth-account');
+  if (accBtn) accBtn.onclick = () => openAccountModal();
+
+  const logoutBtn = document.getElementById('btn-header-logout');
+  if (logoutBtn) logoutBtn.onclick = confirmLogout;
+
+  updateCartUI();
+  if (!isPublicOrAuth && !isMerchantArea) renderBottomNav();
+}
+
+function confirmLogout() {
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="font-size:19px;">Keluar dari akun?</h2>
+      <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
+    </div>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:18px;">
+      Anda sedang masuk sebagai <strong>${esc(state.user?.name || 'Pengguna')}</strong>. Anda harus masuk kembali untuk mengakses akun atau Portal Merchant.
+    </p>
+    <div style="display:flex;gap:10px;">
+      <button type="button" class="btn-outline" id="btn-cancel-logout" style="flex:1;">Batal</button>
+      <button type="button" class="btn-danger" id="btn-confirm-logout" style="flex:1;">Ya, Keluar</button>
+    </div>
+  `);
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('btn-cancel-logout').onclick = closeModal;
+  document.getElementById('btn-confirm-logout').onclick = handleLogout;
+}
+
+async function handleLogout() {
+  try {
+    if (state.token) await api('/api/auth/logout', { method: 'POST' });
+  } catch {}
+  saveSession('', null);
+  state.merchantStores = [];
+  state.mitraDetail = null;
+  state.role = 'buyer';
+  closeModal();
+  showToast('Berhasil keluar dari akun');
+  navigateTo('landing');
+}
+
+// ---------- SHARED CARD RENDERERS ----------
+function renderStatusInline(u) {
+  const openNow = Boolean(u.is_open_now);
+  const label = openNow ? `Buka · tutup ${formatWib(u.close_time)}` : `Tutup · buka ${formatWib(u.open_time)}`;
+  return `<span class="status-dot ${openNow ? 'open' : ''}"></span><span class="tabular">${esc(label)}</span>`;
+}
+
+function renderFeaturedCard(u) {
+  const photo = getUmkmPhoto(u);
+  return `
+    <article class="featured-card" data-open-umkm="${u.id}">
+      <div class="featured-photo-wrap">
+        ${renderPhoto(photo, u.name, '', u.name, 26)}
+        ${u.is_featured ? `<span class="badge-unggulan">${icon('sparkles', 12)} Unggulan</span>` : ''}
+        <button type="button" class="icon-circle-btn ${u.is_favorite ? 'is-fav' : ''}" data-fav-id="${u.id}" aria-label="${u.is_favorite ? 'Hapus dari favorit' : 'Simpan ke favorit'}">
+          ${icon('heart', 17, { fill: u.is_favorite ? 'currentColor' : 'none' })}
+        </button>
+      </div>
+      <div class="featured-card-title">${esc(u.name)}</div>
+      <div class="featured-card-sub">${esc(formatCategoryLabel(u.category))} · ${esc(u.district)}</div>
+      <div class="meta-inline">
+        ${icon('star', 14, { fill: '#E59E2C', stroke: '#E59E2C' })}
+        <strong class="tabular" style="color:var(--navy);">${formatRating(u.rating, u.review_count)}</strong>
+        <span class="meta-dot">·</span>
+        ${renderStatusInline(u)}
+      </div>
+    </article>
+  `;
+}
+
+function renderUmkmRowCard(u, showDistance = false) {
+  const photo = getUmkmPhoto(u);
+  return `
+    <article class="umkm-row-card" data-open-umkm="${u.id}">
+      ${renderPhoto(photo, u.name, 'umkm-row-photo', u.name, 18)}
+      <div class="umkm-row-body">
+        <div class="umkm-row-cat">${esc(formatCategoryLabel(u.category))} · ${esc(u.district)}${showDistance ? ` · ${getDistanceKm(u).toFixed(1).replace('.', ',')} km` : ''}</div>
+        <h3 class="umkm-row-title">
+          <span>${esc(u.name)}</span>
+          ${u.is_verified ? `<span class="verified-icon" title="Terverifikasi LOKALIN">${icon('check-circle', 15)}</span>` : ''}
+        </h3>
+        <p class="umkm-row-desc">${esc(u.description)}</p>
+        <div class="meta-inline" style="margin-top:2px;">
+          ${icon('star', 14, { fill: '#E59E2C', stroke: '#E59E2C' })}
+          <span class="tabular" style="color:var(--navy);font-weight:700;">${formatRating(u.rating, u.review_count)}</span>
+          <span class="tabular" style="color:var(--text-muted);">(${u.review_count || 0})</span>
+          <span class="meta-dot">·</span>
+          ${renderStatusInline(u)}
+        </div>
+      </div>
+      <button type="button" class="umkm-row-fav ${u.is_favorite ? 'is-fav' : ''}" data-fav-id="${u.id}" aria-label="${u.is_favorite ? 'Hapus dari favorit' : 'Simpan ke favorit'}">
+        ${icon('heart', 17, { fill: u.is_favorite ? 'currentColor' : 'none' })}
+      </button>
+    </article>
+  `;
+}
+
+function renderActiveFiltersBar(includeJelajah = false) {
+  const pills = [];
+  if (state.filters.q.trim()) pills.push({ key: 'q', label: `Cari: ${state.filters.q.trim()}` });
+  if (state.filters.category !== 'Semua') pills.push({ key: 'category', label: formatCategoryLabel(state.filters.category) });
+  if (state.filters.district !== 'Semua Lokasi') pills.push({ key: 'district', label: state.filters.district });
+  if (state.filters.needTag !== 'Semua') pills.push({ key: 'needTag', label: formatNeedLabel(state.filters.needTag) });
+  if (includeJelajah && state.filters.openOnly) pills.push({ key: 'openOnly', label: 'Sedang buka' });
+  if (includeJelajah && state.filters.nearbyOnly) pills.push({ key: 'nearbyOnly', label: 'Terdekat' });
+  if (pills.length === 0) return '';
+
+  return `
+    <div class="active-filters-bar" aria-label="Filter aktif">
+      ${pills.map((p) => `
+        <button type="button" class="active-filter-pill" data-clear-filter="${p.key}">
+          <span>${esc(p.label)}</span>
+          ${icon('x', 14)}
+        </button>
+      `).join('')}
+      <button type="button" class="btn-text" id="btn-reset-filters">Hapus semua</button>
+    </div>
+  `;
+}
+
+function renderEmptySearchState() {
+  return `
+    <div class="empty-state-box">
+      <div class="empty-icon-circle">${icon('search', 26)}</div>
+      <div class="empty-title">UMKM tidak ditemukan</div>
+      <p class="empty-desc">Ubah kata kunci pencarian, kategori, atau filter untuk melihat pilihan UMKM Medan lainnya.</p>
+      <button type="button" class="btn-primary" id="btn-reset-filters-empty">Tampilkan semua UMKM</button>
+    </div>
+  `;
+}
+
+// ---------- LANDING PAGE ----------
+function renderLanding() {
+  const previewStore = state.umkmList[1] || state.umkmList[0] || {
+    id: 2, name: 'Bika Ambon Bunda Petisah', slug: 'bika-ambon-bunda-petisah', district: 'Medan Petisah', category: 'Oleh-Oleh'
+  };
+  const miniStores = state.umkmList.slice(0, 3);
+  const pkgs = state.promoPackages.length > 0 ? state.promoPackages : [
+    { code: 'dasar', name: 'Dasar (Gratis)', price: 0, benefits: ['Listing direktori LOKALIN', 'Katalog menu & varian', 'Checkout otomatis ke WhatsApp'] },
+    { code: 'naik_kelas', name: 'Usaha Naik Kelas', price: 49000, benefits: ['Badge Unggulan di kartu', 'Prioritas pencarian Medan', 'Insight jam ramai pembeli'] },
+    { code: 'sultan', name: 'Eksklusif Sultan', price: 149000, benefits: ['Posisi teratas Beranda', 'Slot sponsor kurasi tematik', 'Insight performa lengkap'] }
+  ];
+
+  return `
+    <div class="page-enter">
+      <!-- HERO EDITORIAL -->
+      <section class="landing-hero">
+        <div>
+          <div class="hero-kicker stagger-1">Direktori UMKM Kota Medan</div>
+          <h1 class="landing-h1 stagger-2">
+            Dari jelajah kuliner Medan, jadi <span class="landing-h1-accent">pesanan WhatsApp</span> yang rapi
+          </h1>
+          <p class="landing-sub stagger-3">
+            Temukan kedai kopi Sidikalang, oleh-oleh Kualanamu, kuliner khas, hingga jasa servis lokal Medan. Pesan langsung ke WhatsApp kasir tanpa potongan komisi.
+          </p>
+          <div class="landing-cta-row stagger-3">
+            <button type="button" class="btn-primary" data-nav-route="beranda">
+              <span>Jelajah UMKM Medan</span>
+              ${icon('chevron-right', 18)}
+            </button>
+            <button type="button" class="btn-outline" data-nav-route="register-merchant">
+              ${icon('store', 18)}
+              <span>Daftar merchant UMKM</span>
+            </button>
+          </div>
+          <div class="landing-trust-row stagger-3">
+            <span class="landing-trust-item">${icon('check', 15)} Tanpa komisi transaksi</span>
+            <span class="landing-trust-item">${icon('check', 15)} Langsung ke WA kasir</span>
+            <span class="landing-trust-item">${icon('check', 15)} Bisa pesan sebagai tamu</span>
+          </div>
+        </div>
+
+        <div class="hero-photo-stage stagger-2">
+          <div class="hero-main-photo" data-open-umkm="${previewStore.id}" role="button" tabindex="0" aria-label="Buka ${esc(previewStore.name)}">
+            <img src="${esc(getUmkmPhoto(previewStore) || '/images/bika-ambon.jpg')}" alt="${esc(previewStore.name)}" />
+          </div>
+          <div class="hero-photo-bar">
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--sienna);">${esc(formatCategoryLabel(previewStore.category))} · ${esc(previewStore.district)}</div>
+              <div style="font-size:15.5px;font-weight:700;color:var(--navy);">${esc(previewStore.name)}</div>
+            </div>
+            <button type="button" class="btn-primary btn-primary-sm" data-open-umkm="${previewStore.id}">Lihat menu</button>
+          </div>
+          ${miniStores.length > 0 ? `
+            <div class="hero-mini-strip">
+              ${miniStores.map((s) => `
+                <div class="hero-mini-card" data-open-umkm="${s.id}" role="button" tabindex="0">
+                  <img src="${esc(getUmkmPhoto(s) || '/images/kopi-medan.jpg')}" alt="${esc(s.name)}" />
+                  <div class="hero-mini-label">${esc(s.name)}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      </section>
+
+      <!-- LIVE STATS -->
+      <section class="landing-stats-ribbon reveal" aria-label="Statistik langsung LOKALIN">
+        <div class="landing-stat-item">
+          <span class="landing-stat-num tabular">${state.stats.umkm_count}+</span>
+          <span class="landing-stat-label">UMKM Aktif Medan</span>
+        </div>
+        <div class="landing-stat-item">
+          <span class="landing-stat-num tabular">${state.stats.menu_count}+</span>
+          <span class="landing-stat-label">Menu &amp; Jasa Katalog</span>
+        </div>
+        <div class="landing-stat-item">
+          <span class="landing-stat-num tabular">${state.stats.district_count}</span>
+          <span class="landing-stat-label">Kecamatan Terjangkau</span>
+        </div>
+        <div class="landing-stat-item">
+          <span class="landing-stat-num tabular">0%</span>
+          <span class="landing-stat-label">Komisi Transaksi</span>
+        </div>
+      </section>
+
+      <!-- KENAPA HARUS LOKALIN -->
+      <section class="landing-section reveal" id="kenapa-lokalin">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Kenapa harus LOKALIN</h2>
+            <p class="sec-sub">Dibuat khusus untuk membantu UMKM Medan berjualan langsung tanpa potongan komisi</p>
+          </div>
+        </div>
+        <div class="why-grid">
+          <div class="why-card">
+            <div class="card-icon-badge">${icon('zap', 18)}</div>
+            <h3 style="font-size:15px;">Tanpa potongan komisi</h3>
+            <p style="font-size:13.5px;color:var(--text-secondary);">Harga menu sama dengan harga toko. Seluruh pendapatan langsung masuk ke kasir Anda.</p>
+          </div>
+          <div class="why-card">
+            <div class="card-icon-badge">${icon('message-circle', 18)}</div>
+            <h3 style="font-size:15px;">Rekap order WhatsApp rapi</h3>
+            <p style="font-size:13.5px;color:var(--text-secondary);">Pembeli memilih varian, catatan, dan jam ambil sendiri sebelum pesan terkirim ke WhatsApp kasir.</p>
+          </div>
+          <div class="why-card">
+            <div class="card-icon-badge">${icon('qr-code', 18)}</div>
+            <h3 style="font-size:15px;">Etalase dan QR meja</h3>
+            <p style="font-size:13.5px;color:var(--text-secondary);">Sekali daftar, toko langsung memiliki link katalog digital dan QR Code siap cetak untuk meja kasir.</p>
+          </div>
+          <div class="why-card">
+            <div class="card-icon-badge">${icon('map-pin', 18)}</div>
+            <h3 style="font-size:15px;">Fokus warga dan wisatawan Medan</h3>
+            <p style="font-size:13.5px;color:var(--text-secondary);">Pencarian per kecamatan Medan, jam buka WIB, hingga kurasi oleh-oleh dan tempat nugas.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- KATEGORI BERGAMBAR -->
+      <section class="landing-section reveal">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Kategori UMKM Kota Medan</h2>
+            <p class="sec-sub">Mulai dari sarapan pagi di Kesawan hingga oleh-oleh sebelum ke Kualanamu</p>
+          </div>
+          <button type="button" class="btn-text" data-nav-route="beranda">Buka direktori ${icon('chevron-right', 16)}</button>
+        </div>
+        <div class="landing-cat-grid">
+          ${CATEGORIES.filter((c) => c.id !== 'Semua').map((c) => {
+            const cnt = state.umkmList.filter((u) => u.category === c.id).length;
+            return `
+              <button type="button" class="landing-cat-tile" data-landing-cat="${esc(c.id)}">
+                <img src="${esc(c.img)}" alt="${esc(c.label)}" loading="lazy" />
+                <div class="landing-cat-tile-content">
+                  <div class="landing-cat-tile-title">${esc(c.label)}</div>
+                  <div class="landing-cat-tile-count tabular">${cnt} UMKM</div>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- CARA KERJA -->
+      <section class="landing-section warm-band reveal" id="cara-kerja">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Cara kerja LOKALIN</h2>
+            <p class="sec-sub">Tiga langkah dari memilih menu hingga mengirim pesanan ke WhatsApp kasir</p>
+          </div>
+        </div>
+        <div class="landing-steps-grid">
+          <div class="landing-step-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="step-num-line tabular">Langkah 1</span>
+              <span class="card-icon-badge">${icon('search', 16)}</span>
+            </div>
+            <h3 style="font-size:16px;">Cari sesuai kebutuhan</h3>
+            <p style="font-size:14px;color:var(--text-secondary);">Filter berdasarkan kategori, kecamatan di Medan, status buka sekarang, atau tag seperti sarapan pagi dan spot nugas.</p>
+          </div>
+          <div class="landing-step-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="step-num-line tabular">Langkah 2</span>
+              <span class="card-icon-badge">${icon('shopping-bag', 16)}</span>
+            </div>
+            <h3 style="font-size:16px;">Susun keranjang dan voucher</h3>
+            <p style="font-size:14px;color:var(--text-secondary);">Pilih varian, tentukan jam ambil atau pesan antar, dan klaim kode promo toko langsung dari katalog.</p>
+          </div>
+          <div class="landing-step-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="step-num-line tabular">Langkah 3</span>
+              <span class="card-icon-badge">${icon('message-circle', 16)}</span>
+            </div>
+            <h3 style="font-size:16px;">Kirim ke WhatsApp kasir</h3>
+            <p style="font-size:14px;color:var(--text-secondary);">Rincian pesanan dan estimasi total tersusun rapi untuk langsung dikonfirmasi dengan penjual.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DUA RUANG KERJA -->
+      <section class="landing-section reveal">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Dua ruang kerja yang terpisah rapi</h2>
+            <p class="sec-sub">Dirancang untuk warga Medan maupun pemilik usaha lokal</p>
+          </div>
+        </div>
+        <div class="split-role-grid">
+          <div class="role-feature-card">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                <span class="card-icon-badge">${icon('shopping-bag', 18)}</span>
+                <span style="font-size:13px;font-weight:500;color:var(--sienna);">Untuk pembeli</span>
+              </div>
+              <h3 style="font-size:19px;margin-bottom:8px;">Temukan UMKM sekitar dan pesan tanpa ribet</h3>
+              <p style="font-size:14px;color:var(--text-secondary);">Simpan UMKM favorit, lihat status buka atau tutup WIB, dan ulangi pesanan lama dalam satu ketukan.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" data-nav-route="register-buyer">Daftar sebagai pembeli</button>
+              <button type="button" class="btn-outline" data-nav-route="beranda">Jelajah sebagai tamu</button>
+            </div>
+          </div>
+
+          <div class="role-feature-card merchant-highlight">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                <span class="card-icon-badge" style="background:rgba(255,255,255,0.12);color:var(--gold);">${icon('store', 18)}</span>
+                <span style="font-size:13px;font-weight:500;color:var(--gold);">Untuk merchant UMKM</span>
+              </div>
+              <h3 style="font-size:19px;margin-bottom:8px;">Kelola katalog, jam buka, dan ulasan toko</h3>
+              <p style="font-size:14px;">Daftarkan usaha Anda agar tampil di direktori Medan, pantau grafik pengunjung toko, dan unduh QR code meja kasir.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" data-nav-route="register-merchant">Daftar merchant UMKM</button>
+              <button type="button" class="btn-outline" data-nav-route="login-mitra" style="background:transparent;color:#FFFFFF;border-color:var(--gold);">Masuk merchant</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAKET LANGGANAN MITRA -->
+      <section class="landing-section reveal" id="paket-mitra">
+        <div class="pro-spotlight-card">
+          <div>
+            <div class="pro-spotlight-head">
+              <span class="pro-kicker">Lokalin Pro untuk merchant</span>
+              <span class="pro-pill">Untuk toko yang bertumbuh</span>
+            </div>
+            <h2 class="pro-headline">Lebih banyak jangkauan.<br/>Lebih terasa milikmu.</h2>
+            <ul class="promo-benefit-list">
+              <li>${icon('check', 16)}<span>Lencana Unggulan di kartu toko dan posisi prioritas pencarian Medan</span></li>
+              <li>${icon('check', 16)}<span>Tampil di slot kurasi tematik (Oleh-oleh Bandara, Spot Nugas, Sarapan)</span></li>
+              <li>${icon('check', 16)}<span>Grafik kunjungan profil, jam ramai pembeli, dan kecamatan peminat</span></li>
+            </ul>
+          </div>
+          <div>
+            <div class="pro-price-row">
+              <div>
+                <div class="pro-price-val tabular">Rp49.000</div>
+                <div class="pro-price-sub">/bulan · 30 hari</div>
+              </div>
+              <div>
+                <div class="pro-price-val tabular">Rp149.000</div>
+                <div class="pro-price-sub">/paket Sultan · 30 hari</div>
+              </div>
+            </div>
+            <button type="button" class="btn-navy" data-nav-route="register-merchant" style="width:100%;">
+              <span>Mulai gratis atau pilih paket</span>
+              ${icon('chevron-right', 16)}
+            </button>
+            <div class="pro-footnote">
+              Mulai dari Rp0 selamanya. Upgrade kapan saja lewat QRIS atau Virtual Account, tanpa perpanjangan otomatis.
+            </div>
+          </div>
+        </div>
+
+        <div class="promo-grid">
+          ${pkgs.map((pkg) => {
+            const isRec = pkg.code === 'naik_kelas';
+            return `
+              <div class="promo-card ${isRec ? 'recommended' : ''}">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                    <span class="card-icon-badge">${icon(pkg.code === 'sultan' ? 'award' : pkg.code === 'naik_kelas' ? 'trending-up' : 'store', 18)}</span>
+                    ${isRec ? `<span style="font-size:12px;font-weight:500;color:var(--sienna);">Pilihan populer</span>` : ''}
+                  </div>
+                  <div style="font-size:16px;font-weight:600;color:var(--text-primary);">${esc(pkg.name)}</div>
+                  <div class="tabular" style="font-size:20px;font-weight:600;color:var(--sienna);margin-top:4px;">
+                    ${formatRp(pkg.price)}<span style="font-size:12.5px;color:var(--text-muted);font-weight:400;"> / bulan</span>
+                  </div>
+                </div>
+                <ul class="promo-benefit-list">
+                  ${(pkg.benefits || []).map((b) => `<li>${icon('check', 16)}<span>${esc(b)}</span></li>`).join('')}
+                </ul>
+                <button type="button" class="${isRec ? 'btn-primary' : 'btn-outline'}" data-nav-route="register-merchant" style="width:100%;">
+                  Daftar merchant
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="landing-section reveal" id="pertanyaan">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Pertanyaan yang sering diajukan</h2>
+            <p class="sec-sub">Informasi singkat untuk pembeli dan pemilik usaha Medan</p>
+          </div>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary aria-expanded="false">Bagaimana cara memesan di LOKALIN? ${icon('chevron-down', 18)}</summary>
+            <p>Pilih UMKM, tambahkan menu beserta varian ke keranjang, lalu tekan tombol checkout untuk mengirim ringkasan pesanan langsung ke WhatsApp kasir UMKM.</p>
+          </details>
+          <details class="faq-item">
+            <summary aria-expanded="false">Apakah pembeli wajib daftar akun sebelum memesan? ${icon('chevron-down', 18)}</summary>
+            <p>Tidak wajib. Pembeli bisa menjelajah dan memesan sebagai tamu, atau mendaftar akun agar favorit dan riwayat pesanan selalu tersimpan.</p>
+          </details>
+          <details class="faq-item">
+            <summary aria-expanded="false">Bagaimana cara mendaftarkan usaha UMKM Medan sebagai merchant? ${icon('chevron-down', 18)}</summary>
+            <p>Klik tombol Daftar merchant UMKM, buat akun pemilik dengan kata sandi &amp; verifikasi OTP, lalu lengkapi profil usaha untuk langsung masuk ke Portal Merchant.</p>
+          </details>
+        </div>
+      </section>
+
+      <footer class="landing-footer">
+        <div>
+          <strong style="font-family:var(--font-display);font-size:18px;color:#FFFFFF;">LOKALIN<span style="color:var(--amber);">.</span></strong>
+          <span style="margin-left:8px;">Direktori &amp; Katalog UMKM Kota Medan</span>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <button type="button" class="btn-text" data-nav-route="beranda">Jelajah UMKM</button>
+          <button type="button" class="btn-text" data-nav-route="login">Masuk</button>
+          <button type="button" class="btn-text" data-nav-route="register-buyer">Daftar pembeli</button>
+          <button type="button" class="btn-text" data-nav-route="register-merchant">Daftar merchant</button>
+        </div>
+      </footer>
+    </div>
+  `;
+}
+
+// ---------- AUTH PAGES (REAL DB PASSWORD + OTP) ----------
+function renderLoginPage() {
+  return `
+    <div class="page-enter auth-page-wrap">
+      <button type="button" class="btn-text" data-nav-route="landing" style="margin-bottom:12px;">
+        ${icon('chevron-left', 18)}
+        <span>Kembali ke beranda utama</span>
+      </button>
+      <div class="auth-card">
+        <h1 style="font-size:24px;margin-bottom:4px;">Masuk ke LOKALIN</h1>
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">Masuk dengan akun LOKALIN Anda untuk melanjutkan.</p>
+
+        <div class="segmented-control" style="width:100%;margin-bottom:12px;">
+          <button type="button" class="seg-btn ${state.loginRole === 'buyer' ? 'active' : ''}" data-login-role="buyer">Pembeli</button>
+          <button type="button" class="seg-btn ${state.loginRole === 'mitra' ? 'active' : ''}" data-login-role="mitra">Merchant UMKM</button>
+        </div>
+
+        <div class="segmented-control" style="width:100%;margin-bottom:16px;">
+          <button type="button" class="seg-btn ${state.loginMode === 'password' ? 'active' : ''}" data-login-mode="password">Kata Sandi</button>
+          <button type="button" class="seg-btn ${state.loginMode === 'otp' ? 'active' : ''}" data-login-mode="otp">Kode OTP</button>
+        </div>
+
+        ${state.authError ? `<div class="form-error-box">${esc(state.authError)}</div>` : ''}
+
+        ${state.loginMode === 'password' ? `
+          <form id="form-page-login-password">
+            <div class="form-group">
+              <label class="form-label" for="login-pw-id">Nomor WhatsApp atau Email</label>
+              <input class="form-input" id="login-pw-id" placeholder="0812xxxxxxxx atau nama@email.com" value="${esc(state.authIdentifier)}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-pw-pass">Kata sandi</label>
+              <input class="form-input" id="login-pw-pass" type="password" placeholder="Minimal 6 karakter" minlength="6" required />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">Masuk sebagai ${state.loginRole === 'mitra' ? 'Merchant' : 'Pembeli'}</button>
+          </form>
+        ` : (state.authStep === 'form' ? `
+          <div class="segmented-control" style="width:100%;margin-bottom:14px;">
+            <button type="button" class="seg-btn ${state.authMethod === 'wa' ? 'active' : ''}" data-auth-method="wa">WhatsApp OTP</button>
+            <button type="button" class="seg-btn ${state.authMethod === 'email' ? 'active' : ''}" data-auth-method="email">Email OTP</button>
+          </div>
+          <form id="form-page-login">
+            <div class="form-group">
+              <label class="form-label" for="login-id">${state.authMethod === 'wa' ? 'Nomor WhatsApp terdaftar' : 'Email terdaftar'}</label>
+              <input class="form-input" id="login-id" type="${state.authMethod === 'wa' ? 'tel' : 'email'}" placeholder="${state.authMethod === 'wa' ? '0812xxxxxxxx' : 'nama@email.com'}" value="${esc(state.authIdentifier)}" required />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">Kirim kode OTP</button>
+          </form>
+        ` : `
+          <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px;">
+            Masukkan 6 digit kode OTP yang dikirim ke <strong>${esc(state.authIdentifier)}</strong>.
+          </p>
+          <form id="form-page-otp">
+            <div class="form-group">
+              <label class="form-label" for="login-otp">Kode OTP (6 digit)</label>
+              <input class="form-input otp-code-input tabular" id="login-otp" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" required />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">Verifikasi &amp; Masuk</button>
+          </form>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button type="button" class="btn-outline btn-outline-sm" id="btn-auth-back-form" style="flex:1;">Ganti nomor/email</button>
+            <button type="button" class="btn-outline btn-outline-sm" id="btn-resend-otp" style="flex:1;">Kirim ulang OTP</button>
+          </div>
+        `)}
+
+        <div class="auth-hint-box">
+          <strong>Akun Demo Terdaftar:</strong><br/>
+          ${state.loginRole === 'mitra'
+            ? 'Merchant (Warung Kopi Medan Baru): <code class="tabular">081260001122</code> · Sandi: <code>medan123</code>'
+            : 'Pembeli: <code class="tabular">081234567899</code> · Sandi: <code>medan123</code>'}
+        </div>
+
+        <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--hairline);font-size:13px;color:var(--text-secondary);display:flex;flex-direction:column;gap:6px;">
+          <div>Belum punya akun pembeli? <button type="button" class="btn-text" data-nav-route="register-buyer" style="min-height:24px;">Daftar sebagai pembeli</button></div>
+          <div>Punya usaha di Medan? <button type="button" class="btn-text" data-nav-route="register-merchant" style="min-height:24px;">Daftar merchant UMKM</button></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRegisterBuyerPage() {
+  return `
+    <div class="page-enter auth-page-wrap">
+      <button type="button" class="btn-text" data-nav-route="landing" style="margin-bottom:12px;">
+        ${icon('chevron-left', 18)}
+        <span>Kembali ke beranda utama</span>
+      </button>
+      <div class="auth-card">
+        <h1 style="font-size:24px;margin-bottom:4px;">Daftar sebagai pembeli</h1>
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">Simpan UMKM favorit dan riwayat pesanan WhatsApp Anda di Kota Medan.</p>
+
+        ${state.authError ? `<div class="form-error-box">${esc(state.authError)}</div>` : ''}
+
+        ${state.authStep === 'form' ? `
+          <form id="form-register-buyer">
+            <div class="form-group">
+              <label class="form-label" for="rb-name">Nama lengkap</label>
+              <input class="form-input" id="rb-name" placeholder="Contoh: Rian Sembiring" value="${esc(state.authName)}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rb-phone">Nomor WhatsApp</label>
+              <input class="form-input" id="rb-phone" type="tel" placeholder="0812xxxxxxxx" value="${esc(state.authIdentifier)}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rb-password">Kata sandi</label>
+              <input class="form-input" id="rb-password" type="password" placeholder="Minimal 6 karakter" minlength="6" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rb-district">Kecamatan domisili</label>
+              <select class="form-select" id="rb-district">
+                ${DISTRICTS.filter((d) => d !== 'Semua Lokasi').map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}
+              </select>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">Kirim kode OTP</button>
+          </form>
+        ` : `
+          <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px;">
+            Masukkan 6 digit kode OTP yang dikirim ke <strong>${esc(state.authIdentifier)}</strong>.
+          </p>
+          <form id="form-register-buyer-otp">
+            <div class="form-group">
+              <label class="form-label" for="rb-otp">Kode OTP (6 digit)</label>
+              <input class="form-input otp-code-input tabular" id="rb-otp" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" required />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">Selesaikan pendaftaran</button>
+          </form>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button type="button" class="btn-outline btn-outline-sm" id="btn-auth-back-form" style="flex:1;">Ganti nomor</button>
+            <button type="button" class="btn-outline btn-outline-sm" id="btn-resend-otp" style="flex:1;">Kirim ulang OTP</button>
+          </div>
+        `}
+
+        <div style="margin-top:16px;font-size:13px;color:var(--text-secondary);">
+          Sudah punya akun? <button type="button" class="btn-text" data-nav-route="login" style="min-height:24px;">Masuk di sini</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRegisterMerchantPage() {
+  const isAuthed = Boolean(state.token && state.user);
+  const isExistingMerchant = Boolean(isAuthed && state.user?.role === 'mitra');
+  const cancelRoute = isExistingMerchant ? 'mitra/dashboard' : 'landing';
+  const cancelLabel = isExistingMerchant ? 'Kembali ke Portal Merchant' : 'Kembali ke beranda utama';
+
+  return `
+    <div class="page-enter auth-page-wrap" style="max-width:540px;">
+      <button type="button" class="btn-text" data-nav-route="${cancelRoute}" style="margin-bottom:12px;">
+        ${icon('chevron-left', 18)}
+        <span>${cancelLabel}</span>
+      </button>
+      <div class="auth-card">
+        <div style="font-size:12px;font-weight:700;color:var(--sienna);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">
+          ${isExistingMerchant ? 'Tambah Cabang / Usaha Baru' : (isAuthed ? 'Langkah 2 dari 2 · Data Usaha' : 'Langkah 1 dari 2 · Buat Akun Pemilik')}
+        </div>
+        <h1 style="font-size:24px;margin-bottom:4px;">${isExistingMerchant ? 'Daftarkan cabang atau usaha baru' : 'Daftar merchant UMKM Medan'}</h1>
+        <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">
+          ${isAuthed
+            ? `Masuk sebagai <strong>${esc(state.user.name)}</strong>. Lengkapi profil usaha untuk menampilkannya di Portal Merchant Anda.`
+            : 'Buat akun pemilik dengan kata sandi &amp; verifikasi OTP agar toko terikat aman ke akun Anda.'}
+        </p>
+
+        ${state.authError ? `<div class="form-error-box">${esc(state.authError)}</div>` : ''}
+
+        ${!isAuthed ? (
+          state.authStep === 'form' ? `
+            <form id="form-rm-auth-start">
+              <div class="form-group">
+                <label class="form-label" for="rm-auth-name">Nama pemilik / pengelola</label>
+                <input class="form-input" id="rm-auth-name" placeholder="Contoh: Ibu Sari" value="${esc(state.authName)}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rm-auth-phone">Nomor WhatsApp pemilik</label>
+                <input class="form-input" id="rm-auth-phone" type="tel" placeholder="0812xxxxxxxx" value="${esc(state.authIdentifier)}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rm-auth-password">Kata sandi akun</label>
+                <input class="form-input" id="rm-auth-password" type="password" placeholder="Minimal 6 karakter" minlength="6" required />
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;">Kirim OTP &amp; Lanjutkan</button>
+            </form>
+          ` : `
+            <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px;">
+              Masukkan 6 digit kode OTP yang dikirim ke <strong>${esc(state.authIdentifier)}</strong>.
+            </p>
+            <form id="form-rm-auth-otp">
+              <div class="form-group">
+                <label class="form-label" for="rm-otp">Kode OTP (6 digit)</label>
+                <input class="form-input otp-code-input tabular" id="rm-otp" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" required />
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%;">Verifikasi &amp; Isi Data Usaha</button>
+            </form>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button type="button" class="btn-outline btn-outline-sm" id="btn-auth-back-form" style="flex:1;">Ganti nomor</button>
+              <button type="button" class="btn-outline btn-outline-sm" id="btn-resend-otp" style="flex:1;">Kirim ulang OTP</button>
+            </div>
+          `
+        ) : `
+          <form id="form-page-register-merchant">
+            <div class="form-group">
+              <label class="form-label" for="rm-name">Nama usaha UMKM</label>
+              <input class="form-input" id="rm-name" name="name" placeholder="Contoh: Kedai Kopi Kesawan" required />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group">
+                <label class="form-label" for="rm-cat">Kategori</label>
+                <select class="form-select" id="rm-cat" name="category">
+                  ${CATEGORIES.filter((c) => c.id !== 'Semua').map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rm-dist">Kecamatan di Medan</label>
+                <select class="form-select" id="rm-dist" name="district">
+                  ${DISTRICTS.filter((d) => d !== 'Semua Lokasi').map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rm-addr">Alamat lengkap</label>
+              <input class="form-input" id="rm-addr" name="address" placeholder="Contoh: Jl. Ahmad Yani No. 18" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rm-landmark">Patokan lokasi (opsional)</label>
+              <input class="form-input" id="rm-landmark" name="landmark" placeholder="Contoh: Dekat Lapangan Merdeka" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rm-wa">Nomor WhatsApp kasir</label>
+              <input class="form-input" id="rm-wa" name="whatsapp" type="tel" value="${esc(state.user?.phone || '')}" placeholder="0812xxxxxxxx" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rm-desc">Deskripsi singkat usaha</label>
+              <textarea class="form-textarea" id="rm-desc" name="description" placeholder="Ceritakan produk unggulan usaha Anda" required></textarea>
+            </div>
+            <div style="display:flex;gap:10px;">
+              ${isExistingMerchant ? `<button type="button" class="btn-outline" data-nav-route="mitra/dashboard" style="height:48px;min-width:110px;">Batal</button>` : ''}
+              <button type="submit" class="btn-primary" style="flex:1;height:48px;">${isExistingMerchant ? 'Simpan cabang baru' : 'Daftarkan merchant & buka dasbor'}</button>
+            </div>
+          </form>
+        `}
+
+        <div style="margin-top:16px;font-size:13px;color:var(--text-secondary);">
+          Sudah terdaftar sebagai merchant? <button type="button" class="btn-text" data-nav-route="login-mitra" style="min-height:24px;">Masuk ke portal merchant</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ---------- BERANDA ----------
+function renderBeranda() {
+  const filtered = getFilteredUmkmList(false);
+  const featured = filtered.filter((u) => u.is_featured);
+  const hasFilter = Boolean(
+    state.filters.q.trim() ||
+    state.filters.category !== 'Semua' ||
+    state.filters.district !== 'Semua Lokasi' ||
+    state.filters.needTag !== 'Semua'
+  );
+  const districtText = state.filters.district === 'Semua Lokasi' ? 'Semua' : state.filters.district;
+
+  return `
+    <div class="page-enter">
+      <section class="home-search-group" aria-label="Pencarian dan filter">
+        <div class="search-bar-row">
+          <div class="search-input-box">
+            ${icon('search', 20)}
+            <input id="search-input" type="search" placeholder="Cari UMKM atau menu khas Medan..." value="${esc(state.filters.q)}" aria-label="Cari UMKM atau menu" />
+          </div>
+          <div class="district-picker-row">
+            <button type="button" class="district-btn" id="btn-open-district-picker">
+              ${icon('map-pin', 15)}
+              <span>Kecamatan: ${esc(districtText)}</span>
+              ${icon('chevron-down', 15)}
+            </button>
+          </div>
+        </div>
+
+        <div class="chip-scroll" aria-label="Kategori">
+          ${CATEGORIES.map((c) => `
+            <button type="button" class="cat-chip ${state.filters.category === c.id ? 'active' : ''}" data-cat="${esc(c.id)}">
+              ${icon(c.icon, 16)}
+              <span>${esc(c.label)}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="chip-scroll" aria-label="Kebutuhan">
+          ${KEBUTUHAN_TAGS.map((tag) => `
+            <button type="button" class="need-chip ${state.filters.needTag === tag.id ? 'active' : ''}" data-need="${esc(tag.id)}">
+              ${esc(tag.label)}
+            </button>
+          `).join('')}
+        </div>
+
+        ${renderActiveFiltersBar(false)}
+      </section>
+
+      ${!hasFilter && featured.length > 0 ? `
+        <section class="section-block" aria-label="UMKM unggulan">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">UMKM unggulan Medan</h2>
+              <p class="sec-sub">Pilihan paling dicari warga &amp; wisatawan</p>
+            </div>
+            <button type="button" class="btn-text" data-jump-tab="jelajah">Lihat semua ${icon('chevron-right', 16)}</button>
+          </div>
+          <div class="featured-carousel">
+            ${featured.map(renderFeaturedCard).join('')}
+          </div>
+        </section>
+      ` : ''}
+
+      ${!hasFilter && state.curations.length > 0 ? `
+        <section class="section-block" aria-label="Kurasi tematik">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">Kurasi tematik</h2>
+              <p class="sec-sub">Pilihan UMKM Medan berdasarkan rating, lokasi, dan favorit pembeli</p>
+            </div>
+            <button type="button" class="btn-text" data-jump-tab="kurasi">Lihat semua ${icon('chevron-right', 16)}</button>
+          </div>
+          <div class="curation-grid">
+            ${state.curations.map((c) => `
+              <button type="button" class="curation-card" data-open-kurasi="${esc(c.slug)}">
+                <div>
+                  <span class="curation-badge">${esc(c.badge || 'Kurasi Medan')}</span>
+                  <div class="curation-card-title" style="margin-top:8px;">${esc(c.title)}</div>
+                  <div class="curation-card-sub" style="margin-top:4px;">${esc(c.subtitle)}</div>
+                </div>
+                <div class="curation-card-meta">Lihat daftar UMKM ${icon('chevron-right', 15)}</div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+
+      <section class="section-block" aria-label="Daftar UMKM">
+        <div class="sec-head">
+          <h2 class="sec-title">${hasFilter ? `Hasil pencarian (${filtered.length})` : `Daftar UMKM (${filtered.length})`}</h2>
+        </div>
+        ${filtered.length === 0 ? renderEmptySearchState() : `
+          <div class="umkm-list-grid">
+            ${filtered.map((u) => renderUmkmRowCard(u, false)).join('')}
+          </div>
+        `}
+      </section>
+    </div>
+  `;
+}
+
+// ---------- JELAJAHI (DAFTAR | PETA) ----------
+function renderJelajah() {
+  const list = getFilteredUmkmList(true);
+  const districtText = state.filters.district === 'Semua Lokasi' ? 'Semua' : state.filters.district;
+  const activePin = list.find((u) => u.id === state.radarSelectedId) || list[0] || null;
+  const maxDist = Math.max(4, ...list.map((u) => getDistanceKm(u)));
+
+  return `
+    <div class="page-enter">
+      <div class="sec-head" style="margin-bottom:16px;">
+        <h1 class="sec-title" style="font-size:24px;">Jelajahi UMKM</h1>
+        <div class="segmented-control" role="group" aria-label="Mode tampilan">
+          <button type="button" class="seg-btn ${state.jelajahMode === 'list' ? 'active' : ''}" data-jmode="list">Daftar</button>
+          <button type="button" class="seg-btn ${state.jelajahMode === 'map' ? 'active' : ''}" data-jmode="map">Peta Radar</button>
+        </div>
+      </div>
+
+      <section class="home-search-group" style="margin-bottom:20px;">
+        <div class="search-bar-row">
+          <div class="search-input-box">
+            ${icon('search', 20)}
+            <input id="search-input" type="search" placeholder="Cari UMKM atau menu..." value="${esc(state.filters.q)}" aria-label="Cari UMKM atau menu" />
+          </div>
+          <div class="district-picker-row">
+            <button type="button" class="district-btn" id="btn-open-district-picker">
+              <span>Kecamatan: ${esc(districtText)}</span>
+              ${icon('chevron-down', 15)}
+            </button>
+            <button type="button" class="need-chip ${state.filters.openOnly ? 'active' : ''}" id="btn-open-only" style="height:42px;">Sedang buka</button>
+            <button type="button" class="need-chip ${state.filters.nearbyOnly ? 'active' : ''}" id="btn-nearby-only" style="height:42px;">Terdekat</button>
+          </div>
+        </div>
+        ${renderActiveFiltersBar(true)}
+      </section>
+
+      ${state.jelajahMode === 'map' ? `
+        <div class="map-stage-card">
+          <div class="map-grid-lines"></div>
+          <div class="map-radar-ring" style="width:140px;height:140px;"></div>
+          <div class="map-radar-ring" style="width:260px;height:260px;"></div>
+          <div class="map-center-label">${icon('map-pin', 13)} Radar Medan · ${list.length} UMKM</div>
+          ${list.map((u) => {
+            const coords = getUmkmCoords(u);
+            const distKm = getDistanceKm(u);
+            const angle = Math.atan2(coords.lat - state.userCoords.lat, coords.lng - state.userCoords.lng);
+            const rad = Math.min(34, Math.max(10, (distKm / maxDist) * 32));
+            const leftPct = 50 + Math.cos(angle) * rad;
+            const topPct = 40 - Math.sin(angle) * rad;
+            const isSel = activePin && activePin.id === u.id;
+            return `
+              <button type="button" class="map-pin-btn ${isSel ? 'selected' : ''}" style="left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;" data-radar-pin="${u.id}" aria-label="${esc(u.name)}">
+                ${icon('map-pin', 18)}
+              </button>
+            `;
+          }).join('')}
+
+          ${activePin ? `
+            <div class="map-bottom-card" data-open-umkm="${activePin.id}" style="cursor:pointer;">
+              ${renderPhoto(getUmkmPhoto(activePin), activePin.name, 'cart-thumb', activePin.name, 16)}
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:15px;font-weight:700;color:var(--navy);">${esc(activePin.name)}</div>
+                <div class="meta-inline" style="font-size:12px;">
+                  <span class="tabular" style="font-weight:600;color:var(--sienna);">${getDistanceKm(activePin).toFixed(1).replace('.', ',')} km</span>
+                  <span class="meta-dot">·</span>
+                  ${renderStatusInline(activePin)}
+                </div>
+              </div>
+              <button type="button" class="btn-primary btn-primary-sm" data-open-umkm="${activePin.id}">Lihat menu</button>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      ${list.length === 0 ? renderEmptySearchState() : `
+        <div class="umkm-list-grid">
+          ${list.map((u) => renderUmkmRowCard(u, true)).join('')}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// ---------- DETAIL PROFIL UMKM ----------
+function getCartQtyForMenu(menuId) {
+  return state.cart.items.filter((it) => Number(it.menuId) === Number(menuId)).reduce((s, it) => s + it.qty, 0);
+}
+
+function renderDetailUmkm() {
+  const u = state.selectedUmkm;
+  if (!u) return '';
+  const openNow = Boolean(u.is_open_now);
+  const allMenus = u.menus || [];
+  const needTags = getUmkmNeedTags(u);
+  const fullAddress = cleanAddressWithDistrict(u.address, u.district);
+  const tabIndex = state.detailTab === 'menu' ? 0 : state.detailTab === 'info' ? 1 : 2;
+  const waMsg = `Halo ${u.name}, saya melihat profil usaha Anda di LOKALIN dan ingin bertanya mengenai menu.`;
+
+  return `
+    <div class="page-enter">
+      <div class="detail-banner-wrap">
+        ${renderPhoto(getUmkmPhoto(u), u.name, '', u.name, 38)}
+        <button type="button" class="icon-circle-btn detail-banner-back" id="btn-back-beranda" aria-label="Kembali">
+          ${icon('chevron-left', 20)}
+        </button>
+        <button type="button" class="icon-circle-btn detail-banner-fav ${u.is_favorite ? 'is-fav' : ''}" data-fav-id="${u.id}" aria-label="${u.is_favorite ? 'Hapus dari favorit' : 'Simpan ke favorit'}">
+          ${icon('heart', 20, { fill: u.is_favorite ? 'currentColor' : 'none' })}
+        </button>
+        ${u.is_featured ? `<span class="badge-unggulan">${icon('sparkles', 12)} Unggulan</span>` : ''}
+      </div>
+
+      <section class="detail-header-info">
+        <div class="detail-cat">${esc(formatCategoryLabel(u.category))}</div>
+        <div class="detail-title-row">
+          <h1 class="detail-title">${esc(u.name)}</h1>
+          ${u.is_verified ? `<span class="verified-icon" title="Terverifikasi LOKALIN">${icon('check-circle', 20)}</span>` : ''}
+        </div>
+        <p class="detail-desc">${esc(u.description)}</p>
+
+        <div class="meta-inline">
+          ${icon('star', 16, { fill: '#E59E2C', stroke: '#E59E2C' })}
+          <strong class="tabular" style="color:var(--navy);">${formatRating(u.rating, u.review_count)}</strong>
+          <span class="tabular" style="color:var(--text-muted);">${u.review_count || 0} ulasan</span>
+          <span class="meta-dot">·</span>
+          ${renderStatusInline(u)}
+        </div>
+
+        <div class="detail-address-block">
+          ${icon('map-pin', 18)}
+          <div>
+            <div>${esc(fullAddress)}</div>
+            ${u.landmark ? `<div class="detail-landmark">${esc(u.landmark)}</div>` : ''}
+          </div>
+        </div>
+
+        ${needTags.length > 0 ? `
+          <div class="need-tags-inline">
+            ${needTags.map((t) => `<span class="need-tag-quiet">${esc(formatNeedLabel(t))}</span>`).join('')}
+          </div>
+        ` : ''}
+
+        <div class="detail-actions-row">
+          <a class="btn-outline" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.name + ' ' + fullAddress + ' Medan')}" target="_blank" rel="noopener">
+            ${icon('map-pin', 17)}<span>Rute</span>
+          </a>
+          <a class="btn-outline" href="tel:${esc(u.phone || u.whatsapp)}">
+            ${icon('phone', 17)}<span>Telepon</span>
+          </a>
+          <a class="btn-outline" href="https://wa.me/${esc(u.whatsapp)}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener">
+            ${icon('message-circle', 17)}<span>Chat WA</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="underline-tabs" style="--tab-index:${tabIndex};" role="tablist">
+        <button type="button" class="utab-btn ${state.detailTab === 'menu' ? 'active' : ''}" data-dtab="menu" role="tab">
+          <span>Menu</span> <span class="utab-count tabular">(${allMenus.length})</span>
+        </button>
+        <button type="button" class="utab-btn ${state.detailTab === 'info' ? 'active' : ''}" data-dtab="info" role="tab">
+          <span>Tentang &amp; jadwal</span>
+        </button>
+        <button type="button" class="utab-btn ${state.detailTab === 'ulasan' ? 'active' : ''}" data-dtab="ulasan" role="tab">
+          <span>Ulasan</span> <span class="utab-count tabular">(${(u.reviews || []).length})</span>
+        </button>
+        <div class="utab-indicator" aria-hidden="true"></div>
+      </div>
+
+      ${state.detailTab === 'menu' ? `
+        ${!openNow ? `
+          <div class="closed-notice">
+            ${icon('clock', 18)}
+            <span>Toko sedang tutup, buka pukul ${esc(formatWib(u.open_time))}. Pesanan tetap bisa disusun untuk pre-order via WhatsApp.</span>
+          </div>
+        ` : ''}
+        ${allMenus.length === 0 ? `
+          <div class="empty-state-box">
+            <div class="empty-icon-circle">${icon('utensils', 24)}</div>
+            <div class="empty-title">Belum ada menu</div>
+            <p class="empty-desc">Pemilik toko belum menambahkan daftar menu.</p>
+          </div>
+        ` : `
+          <div class="menu-grid">
+            ${allMenus.map((m) => {
+              const qty = getCartQtyForMenu(m.id);
+              const available = m.is_active !== false;
+              const varText = Array.isArray(m.variants) && m.variants.length > 0 ? m.variants.join(' / ') : '';
+              return `
+                <article class="menu-card ${available ? '' : 'is-inactive'}" ${available ? `data-open-menu="${m.id}"` : ''}>
+                  ${renderPhoto(getMenuPhoto(m, u), m.name, 'menu-photo', m.name, 18)}
+                  <div class="menu-info">
+                    <div>
+                      <div class="menu-head-row">
+                        <span class="menu-name">${esc(m.name)}</span>
+                        ${m.is_bestseller && available ? `<span class="badge-terlaris">Terlaris</span>` : ''}
+                        ${!available ? `<span class="need-tag-quiet">Stok habis</span>` : ''}
+                      </div>
+                      <p class="menu-desc">${esc(m.description)}</p>
+                      ${varText ? `<div class="menu-variants">${esc(varText)}</div>` : ''}
+                    </div>
+                    <div class="menu-bottom-row">
+                      <span class="menu-price tabular">${formatRp(m.price)}</span>
+                      ${!available ? '' : (qty > 0 ? `
+                        <div class="stepper" data-stop-prop="1">
+                          <button type="button" data-quick-dec="${m.id}" aria-label="Kurangi jumlah">${icon('minus', 15)}</button>
+                          <span class="tabular">${qty}</span>
+                          <button type="button" data-open-menu="${m.id}" aria-label="Tambah jumlah">${icon('plus', 15)}</button>
+                        </div>
+                      ` : `
+                        <button type="button" class="btn-primary btn-primary-sm" data-open-menu="${m.id}">
+                          ${icon('plus', 15)}<span>Tambah</span>
+                        </button>
+                      `)}
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `}
+      ` : ''}
+
+      ${state.detailTab === 'info' ? `
+        <div class="card-box">
+          <h2 class="sec-title" style="font-size:18px;margin-bottom:8px;">Tentang usaha</h2>
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;">${esc(u.story || u.description)}</p>
+          <h3 style="font-size:15px;margin-bottom:10px;">Jam operasional (WIB)</h3>
+          ${(u.schedules || []).map((s) => `
+            <div class="schedule-row ${s.is_open ? '' : 'disabled'}">
+              <span style="font-weight:600;">${esc(s.day_name)}</span>
+              <span class="tabular" style="font-size:13px;">
+                ${s.is_open ? `${formatWib(s.open_time)} – ${formatWib(s.close_time)}` : 'Tutup'}
+              </span>
+            </div>
+          `).join('')}
+          ${(u.special_closures || []).length > 0 ? `
+            <h3 style="font-size:15px;margin:16px 0 8px;">Jadwal libur khusus</h3>
+            ${u.special_closures.map((c) => `
+              <div class="schedule-row disabled">
+                <span class="tabular">${esc(c.date)}</span>
+                <span style="font-size:13px;">${esc(c.reason || 'Tutup')}</span>
+              </div>
+            `).join('')}
+          ` : ''}
+        </div>
+      ` : ''}
+
+      ${state.detailTab === 'ulasan' ? `
+        <div class="card-box">
+          <h2 class="sec-title" style="font-size:18px;margin-bottom:12px;">Tulis ulasan</h2>
+          <form id="form-add-review">
+            <div style="display:grid;grid-template-columns:1fr 120px;gap:8px;">
+              <div class="form-group">
+                <label class="form-label" for="rev-author">Nama</label>
+                <input class="form-input" id="rev-author" name="author_name" value="${esc(state.user?.name || '')}" placeholder="Nama Anda" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rev-rating">Rating</label>
+                <select class="form-select tabular" id="rev-rating" name="rating">
+                  <option value="5">5,0</option>
+                  <option value="4">4,0</option>
+                  <option value="3">3,0</option>
+                  <option value="2">2,0</option>
+                  <option value="1">1,0</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rev-comment">Ulasan</label>
+              <textarea class="form-textarea" id="rev-comment" name="comment" placeholder="Tulis pengalaman pesan di toko ini" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Kirim ulasan</button>
+          </form>
+        </div>
+        ${(u.reviews || []).length === 0 ? `
+          <div class="empty-state-box">
+            <div class="empty-icon-circle">${icon('message-square', 24)}</div>
+            <div class="empty-title">Belum ada ulasan</div>
+            <p class="empty-desc">Jadilah pembeli pertama yang menulis ulasan untuk toko ini.</p>
+          </div>
+        ` : (u.reviews || []).map((r) => `
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:14.5px;color:var(--navy);">${esc(r.author_name)}</strong>
+              <span class="meta-inline">
+                ${icon('star', 14, { fill: '#E59E2C', stroke: '#E59E2C' })}
+                <span class="tabular" style="font-weight:700;color:var(--navy);">${formatRating(r.rating, 1)}</span>
+              </span>
+            </div>
+            <p style="font-size:14px;color:var(--text-secondary);">${esc(r.comment)}</p>
+            ${r.reply ? `
+              <div style="margin-top:10px;padding:10px 12px;background:var(--sand-light);border-left:3px solid var(--amber);border-radius:10px;font-size:13px;color:var(--text-secondary);">
+                <strong style="color:var(--navy);">Tanggapan penjual:</strong> ${esc(r.reply)}
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
+      ` : ''}
+    </div>
+  `;
+}
+
+// ---------- KERANJANG & CHECKOUT WA (REAL BACKEND VOUCHER & ORDER) ----------
+function getCartTotals() {
+  const subtotal = state.cart.items.reduce((s, it) => s + it.qty * it.price, 0);
+  const discount = state.cartVoucher ? Math.min(subtotal, Number(state.cartVoucher.discount || 0)) : 0;
+  return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+}
+
+function buildCartWaPreview() {
+  const { discount, total } = getCartTotals();
+  const buyer = (state.cartBuyerName || state.user?.name || 'Pembeli LOKALIN').trim();
+  const notes = (state.cartNotes || '').trim();
+  const effectiveTime = state.cartPickupTime === 'Jam lain'
+    ? (state.cartPickupCustom.trim() || 'Sesuai kesepakatan')
+    : state.cartPickupTime;
+  const lines = state.cart.items.map((it) => {
+    const meta = [it.variant, it.note ? `catatan: ${it.note}` : ''].filter(Boolean).join(', ');
+    return `• ${it.qty}x ${it.name}${meta ? ` (${meta})` : ''} — ${formatRp(it.qty * it.price)}`;
+  });
+  return [
+    `Halo ${state.cart.umkmName}, saya ${buyer} dari LOKALIN ingin memesan:`,
+    '',
+    ...lines,
+    '',
+    `Metode: ${state.cartDelivery} (${effectiveTime})`,
+    notes ? `Catatan: ${notes}` : null,
+    state.cartVoucher && discount > 0 ? `Voucher: ${state.cartVoucher.code} (-${formatRp(discount)})` : null,
+    `Total estimasi: ${formatRp(total)}`
+  ].filter((x) => x !== null).join('\n');
+}
+
+function renderKeranjang() {
+  if (!state.user || !state.token) {
+    return `
+      <div class="page-enter">
+        <div class="sec-head"><h1 class="sec-title" style="font-size:24px;">Keranjang</h1></div>
+        <div class="empty-state-box">
+          <div class="empty-icon-circle">${icon('shopping-bag', 26)}</div>
+          <div class="empty-title">Masuk untuk mulai memesan</div>
+          <p class="empty-desc">Silakan masuk atau daftar akun pembeli terlebih dahulu agar keranjang dan riwayat pesanan tersimpan di akun Anda.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" data-nav-route="login">Masuk</button>
+            <button type="button" class="btn-outline" data-nav-route="register-buyer">Daftar pembeli</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (state.cart.items.length === 0) {
+    return `
+      <div class="page-enter">
+        <div class="sec-head"><h1 class="sec-title" style="font-size:24px;">Keranjang</h1></div>
+        <div class="empty-state-box">
+          <div class="empty-icon-circle">${icon('shopping-bag', 26)}</div>
+          <div class="empty-title">Keranjang masih kosong</div>
+          <p class="empty-desc">Pilih UMKM Medan dan tambahkan menu untuk mulai menyusun pesanan WhatsApp.</p>
+          <button type="button" class="btn-primary" data-jump-tab="beranda">Jelajahi UMKM</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const { subtotal, discount, total } = getCartTotals();
+  const storeObj = state.umkmList.find((u) => Number(u.id) === Number(state.cart.umkmId));
+
+  if (state.cartStep === 'checkout') {
+    const previewText = buildCartWaPreview();
+    return `
+      <div class="page-enter">
+        <button type="button" class="btn-text" id="btn-back-to-cart" style="margin-bottom:8px;">
+          ${icon('chevron-left', 18)}<span>Kembali ke keranjang</span>
+        </button>
+        <div class="sec-head"><h1 class="sec-title" style="font-size:24px;">Checkout WhatsApp</h1></div>
+
+        <div class="card-box">
+          <div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:4px;">Pratinjau pesan untuk ${esc(state.cart.umkmName)}</div>
+          <div class="wa-preview-card">${esc(previewText)}</div>
+          <div class="summary-row"><span>Subtotal</span><span class="tabular">${formatRp(subtotal)}</span></div>
+          ${discount > 0 ? `<div class="summary-row"><span>Diskon (${esc(state.cartVoucher.code)})</span><span class="tabular" style="color:var(--status-open);font-weight:600;">-${formatRp(discount)}</span></div>` : ''}
+          <div class="summary-total-row"><span>Total estimasi</span><span class="tabular" style="color:var(--sienna);">${formatRp(total)}</span></div>
+        </div>
+
+        <button type="button" class="btn-wa-final" id="btn-checkout-wa">
+          ${icon('message-circle', 20)}
+          <span>Buka WhatsApp &amp; kirim pesan</span>
+        </button>
+        <p style="text-align:center;font-size:12.5px;color:var(--text-muted);margin-top:12px;">
+          Pesanan dicatat di riwayat Anda dan diteruskan langsung ke WhatsApp penjual.
+        </p>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="page-enter">
+      <div class="sec-head">
+        <div>
+          <h1 class="sec-title" style="font-size:24px;">Keranjang</h1>
+          <p class="sec-sub">${esc(state.cart.umkmName)}</p>
+        </div>
+        <button type="button" class="btn-text" id="btn-clear-cart">Kosongkan</button>
+      </div>
+
+      <div class="card-box">
+        ${state.cart.items.map((it, idx) => `
+          <div class="cart-item-row">
+            ${renderPhoto(getMenuPhoto(it, storeObj), it.name, 'cart-thumb', it.name, 15)}
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:14.5px;font-weight:700;color:var(--navy);">${esc(it.name)}</div>
+              ${it.variant || it.note ? `<div style="font-size:12px;color:var(--text-muted);">${esc([it.variant, it.note].filter(Boolean).join(' · '))}</div>` : ''}
+              <div class="stepper" style="margin-top:6px;">
+                <button type="button" data-cdec="${idx}" aria-label="Kurangi jumlah">${icon('minus', 15)}</button>
+                <span class="tabular">${it.qty}</span>
+                <button type="button" data-cinc="${idx}" aria-label="Tambah jumlah">${icon('plus', 15)}</button>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="tabular" style="font-size:14.5px;font-weight:700;color:var(--sienna);">${formatRp(it.price * it.qty)}</div>
+              <button type="button" class="btn-text" data-crem="${idx}" aria-label="Hapus item" style="color:var(--text-muted);min-height:28px;">${icon('trash', 15)}</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="card-box">
+        <div class="form-group">
+          <label class="form-label">Metode pengambilan</label>
+          <div class="segmented-control" style="width:100%;">
+            <button type="button" class="seg-btn ${state.cartDelivery === 'Ambil Sendiri' ? 'active' : ''}" data-deliv="Ambil Sendiri">Ambil sendiri</button>
+            <button type="button" class="seg-btn ${state.cartDelivery === 'Pesan Antar' ? 'active' : ''}" data-deliv="Pesan Antar">Pesan antar</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Jam ambil atau antar</label>
+          <div class="chip-scroll">
+            ${['Secepatnya', '12.15 WIB', '17.00 WIB', '19.00 WIB', 'Jam lain'].map((t) => `
+              <button type="button" class="need-chip ${state.cartPickupTime === t ? 'active' : ''}" data-ptime="${t}">${t}</button>
+            `).join('')}
+          </div>
+          ${state.cartPickupTime === 'Jam lain' ? `
+            <input class="form-input" id="cart-pickup-custom" placeholder="Contoh: Besok 09.30 WIB" value="${esc(state.cartPickupCustom)}" style="margin-top:8px;" />
+          ` : ''}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cart-buyer-name">Nama pemesan</label>
+          <input class="form-input" id="cart-buyer-name" value="${esc(state.cartBuyerName)}" placeholder="Masukkan nama Anda" />
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="cart-notes">Catatan pesanan</label>
+          <input class="form-input" id="cart-notes" value="${esc(state.cartNotes)}" placeholder="Alamat antar atau permintaan khusus" />
+        </div>
+      </div>
+
+      <div class="card-box">
+        <label class="form-label" for="cart-voucher-input">Kode voucher</label>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <input class="form-input" id="cart-voucher-input" value="${esc(state.cartVoucherInput)}" placeholder="Coba: KOPIMEDAN10 atau MEDANHEMAT" style="text-transform:uppercase;" />
+          <button type="button" class="btn-navy" id="btn-apply-voucher" style="height:44px;">Klaim</button>
+        </div>
+        ${state.cartVoucher && discount > 0 ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--amber);font-size:13px;">
+            <span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);">
+              ${icon('ticket', 18)}
+              <span>${esc(state.cartVoucher.code)} · ${esc(state.cartVoucher.title || '')}</span>
+            </span>
+            <span class="tabular" style="font-weight:700;color:var(--sienna);">-${formatRp(discount)}</span>
+          </div>
+        ` : (state.cartVoucherMsg ? `<div style="font-size:12.5px;font-weight:600;margin-top:8px;color:${state.cartVoucherErr ? 'var(--danger)' : 'var(--status-open)'};">${esc(state.cartVoucherMsg)}</div>` : '')}
+
+        <div style="margin-top:16px;">
+          <div class="summary-row"><span>Subtotal</span><span class="tabular">${formatRp(subtotal)}</span></div>
+          ${discount > 0 ? `<div class="summary-row"><span>Diskon</span><span class="tabular" style="color:var(--status-open);font-weight:600;">-${formatRp(discount)}</span></div>` : ''}
+          <div class="summary-total-row"><span>Total estimasi</span><span class="tabular" style="color:var(--sienna);">${formatRp(total)}</span></div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="btn-go-checkout" style="width:100%;height:50px;">Lanjut ke checkout WhatsApp</button>
+    </div>
+  `;
+}
+
+// ---------- FAVORIT & RIWAYAT (REAL BACKEND /api/orders) ----------
+function renderFavorit() {
+  const favs = state.umkmList.filter((u) => u.is_favorite);
+  return `
+    <div class="page-enter">
+      <div class="sec-head"><h1 class="sec-title" style="font-size:24px;">Favorit</h1></div>
+      ${favs.length === 0 ? `
+        <div class="empty-state-box">
+          <div class="empty-icon-circle">${icon('heart', 26)}</div>
+          <div class="empty-title">Belum ada UMKM tersimpan</div>
+          <p class="empty-desc">Ketuk ikon hati pada kartu UMKM Medan untuk menyimpannya di sini.</p>
+          <button type="button" class="btn-primary" data-jump-tab="beranda">Jelajahi UMKM</button>
+        </div>
+      ` : `
+        <div class="umkm-list-grid">${favs.map((u) => renderUmkmRowCard(u, false)).join('')}</div>
+      `}
+    </div>
+  `;
+}
+
+function renderRiwayat() {
+  const history = state.orderHistory || [];
+  return `
+    <div class="page-enter">
+      <div class="sec-head"><h1 class="sec-title" style="font-size:24px;">Riwayat pesanan</h1></div>
+      ${history.length === 0 ? `
+        <div class="empty-state-box">
+          <div class="empty-icon-circle">${icon('receipt', 26)}</div>
+          <div class="empty-title">Belum ada riwayat pesanan</div>
+          <p class="empty-desc">Pesanan yang Anda kirim lewat WhatsApp akan otomatis tercatat di sini agar mudah dipesan lagi.</p>
+          <button type="button" class="btn-primary" data-jump-tab="beranda">Jelajahi UMKM</button>
+        </div>
+      ` : `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          ${history.map((h) => `
+            <div class="card-box" style="margin-bottom:0;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px;">
+                <div>
+                  <div style="font-size:15.5px;font-weight:700;color:var(--navy);">${esc(h.umkm_name)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);" class="tabular">
+                    Terkirim ke WhatsApp · ${esc(h.delivery_method)} · ${esc(h.pickup_time || 'Secepatnya')}
+                  </div>
+                </div>
+                <div class="tabular" style="font-size:16px;font-weight:700;color:var(--sienna);">${formatRp(h.total_amount)}</div>
+              </div>
+              <div style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px;">
+                ${(h.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ')}
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-primary btn-primary-sm" data-reorder-id="${h.id}">Pesan lagi</button>
+                <a class="btn-outline btn-outline-sm" href="https://wa.me/${esc(h.umkm_whatsapp)}?text=${encodeURIComponent(h.wa_message || '')}" target="_blank" rel="noopener">Buka pesan WA</a>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// ---------- KURASI TEMATIK (REAL BACKEND) ----------
+function renderKurasi() {
+  return `
+    <div class="page-enter">
+      <button type="button" class="btn-text" data-jump-tab="beranda" style="margin-bottom:8px;">
+        ${icon('chevron-left', 18)}<span>Kembali ke beranda</span>
+      </button>
+      <div class="sec-head">
+        <div>
+          <h1 class="sec-title" style="font-size:26px;">Kurasi tematik Medan</h1>
+          <p class="sec-sub">Daftar rekomendasi UMKM Medan pilihan sesuai kebutuhan Anda</p>
+        </div>
+      </div>
+      <div class="curation-grid">
+        ${state.curations.map((c) => `
+          <button type="button" class="curation-card" data-open-kurasi="${esc(c.slug)}">
+            <div>
+              <span class="curation-badge">${esc(c.badge || 'Kurasi Medan')}</span>
+              <div class="curation-card-title" style="margin-top:8px;">${esc(c.title)}</div>
+              <div class="curation-card-sub" style="margin-top:4px;">${esc(c.subtitle)}</div>
+            </div>
+            <div class="curation-card-meta">Lihat daftar UMKM ${icon('chevron-right', 15)}</div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderKurasiDetail() {
+  const c = state.selectedKurasiDetail;
+  if (!c) return '';
+  const items = c.items || [];
+  return `
+    <div class="page-enter">
+      <button type="button" class="btn-text" data-jump-tab="kurasi" style="margin-bottom:8px;">
+        ${icon('chevron-left', 18)}<span>Semua kurasi</span>
+      </button>
+      <div style="margin-bottom:20px;">
+        <span class="curation-badge" style="margin-bottom:8px;">${esc(c.badge || 'Kurasi Tematik')}</span>
+        <h1 style="font-size:26px;line-height:1.2;margin-bottom:6px;">${esc(c.title)}</h1>
+        <p style="font-size:14px;color:var(--text-secondary);">${esc(c.subtitle)}</p>
+      </div>
+      ${items.length === 0 ? renderEmptySearchState() : `
+        <div class="kurasi-cards-grid">
+          ${items.map((u) => renderFeaturedCard(u)).join('')}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+// ---------- PORTAL MITRA ----------
+function renderMetricsLineChart(series = []) {
+  const pts = series.length ? series : [
+    { label: 'Sen', views: 0, catalogs: 0, wa_clicks: 0 },
+    { label: 'Sel', views: 0, catalogs: 0, wa_clicks: 0 },
+    { label: 'Rab', views: 0, catalogs: 0, wa_clicks: 0 },
+    { label: 'Kam', views: 0, catalogs: 0, wa_clicks: 0 },
+    { label: 'Jum', views: 0, catalogs: 0, wa_clicks: 0 },
+    { label: 'Sab', views: 0, catalogs: 0, wa_clicks: 0 },
+    { label: 'Min', views: 0, catalogs: 0, wa_clicks: 0 }
+  ];
+  const W = 560;
+  const H = 200;
+  const padL = 36;
+  const padR = 18;
+  const padT = 18;
+  const padB = 28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const maxVal = Math.max(10, ...pts.flatMap((p) => [p.views, p.catalogs, p.wa_clicks]));
+  const stepX = pts.length > 1 ? plotW / (pts.length - 1) : plotW;
+  const yFor = (v) => padT + plotH - (v / maxVal) * plotH;
+  const xFor = (i) => padL + i * stepX;
+
+  const buildPath = (key) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xFor(i).toFixed(1)},${yFor(p[key]).toFixed(1)}`).join(' ');
+  const gridLevels = [0, 0.25, 0.5, 0.75, 1];
+
+  return `
+    <div class="chart-svg-wrap">
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren kunjungan toko 7 hari terakhir">
+        ${gridLevels.map((g) => {
+          const y = padT + plotH * (1 - g);
+          const lbl = Math.round(maxVal * g);
+          return `
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(47,67,102,0.12)" stroke-dasharray="3,3" />
+            <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#717D91">${lbl}</text>
+          `;
+        }).join('')}
+
+        <path d="${buildPath('views')}" fill="none" stroke="#2F4366" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${buildPath('catalogs')}" fill="none" stroke="#E59E2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${buildPath('wa_clicks')}" fill="none" stroke="#8B3B08" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+        ${pts.map((p, i) => `
+          <circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.views).toFixed(1)}" r="3.5" fill="#2F4366" />
+          <circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.catalogs).toFixed(1)}" r="3.5" fill="#E59E2C" />
+          <circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.wa_clicks).toFixed(1)}" r="3.5" fill="#8B3B08" />
+          <text x="${xFor(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#4A5568">${esc(p.label)}</text>
+        `).join('')}
+      </svg>
+    </div>
+  `;
+}
+
+function renderMiniSparklineSvg(series = [], key = 'views', color = '#2F4366') {
+  const raw = (series.length ? series : [{ [key]: 0 }, { [key]: 0 }, { [key]: 0 }, { [key]: 0 }, { [key]: 0 }]).map((p) => Number(p[key] || 0));
+  const W = 88;
+  const H = 34;
+  const max = Math.max(4, ...raw);
+  const stepX = raw.length > 1 ? W / (raw.length - 1) : W;
+  const pts = raw.map((v, i) => [i * stepX, H - 5 - (v / max) * (H - 10)]);
+  const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const area = `${line} L${W},${H} L0,${H} Z`;
+  const last = pts[pts.length - 1];
+  return `
+    <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" style="flex-shrink:0;">
+      <path d="${area}" fill="${color}" fill-opacity="0.10" />
+      <path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3" fill="${color}" />
+    </svg>
+  `;
+}
+
+function renderHealthGaugeSvg(score = 80) {
+  const s = Math.max(0, Math.min(100, Number(score || 0)));
+  const r = 56;
+  const cx = 72;
+  const cy = 68;
+  const halfCirc = Math.PI * r;
+  const dashOffset = halfCirc * (1 - s / 100);
+  const strokeColor = s >= 80 ? '#1B8A50' : s >= 55 ? '#E59E2C' : '#8B3B08';
+  return `
+    <svg width="144" height="84" viewBox="0 0 144 84" aria-label="Skor kelengkapan toko ${s} persen">
+      <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#EFEDE8" stroke-width="10" stroke-linecap="round" />
+      <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${strokeColor}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${halfCirc.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" />
+      <text x="${cx}" y="${cy - 10}" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="24" font-weight="600" fill="#1B2538">${s}%</text>
+      <text x="${cx}" y="${cy + 8}" text-anchor="middle" font-size="11" fill="#828C9E">/ 100</text>
+    </svg>
+  `;
+}
+
+function renderMitra() {
+  if (!state.token || !state.user) {
+    return `
+      <div class="page-enter empty-state-box">
+        <div class="empty-icon-circle">${icon('shield', 24)}</div>
+        <div class="empty-title">Masuk untuk mengakses Portal Merchant</div>
+        <p class="empty-desc">Silakan masuk dengan akun Merchant Anda untuk mengelola toko, katalog, dan pesanan.</p>
+        <button type="button" class="btn-primary" data-nav-route="login-mitra">Masuk sebagai merchant</button>
+      </div>
+    `;
+  }
+
+  if (state.merchantStores.length === 0) {
+    return `
+      <div class="page-enter empty-state-box">
+        <div class="empty-icon-circle">${icon('store', 24)}</div>
+        <div class="empty-title">Anda belum memiliki toko UMKM terdaftar</div>
+        <p class="empty-desc">Halo ${esc(state.user.name)}, daftarkan usaha UMKM Medan Anda untuk mulai menerima pesanan via WhatsApp.</p>
+        <button type="button" class="btn-primary" data-nav-route="register-merchant">Daftarkan usaha pertama Anda</button>
+      </div>
+    `;
+  }
+
+  const m = state.mitraDetail;
+  if (!m) return `<div class="card-box">Memuat data portal merchant...</div>`;
+
+  const metrics = state.mitraMetrics || {
+    profile_views: m.views_count || 0,
+    catalog_views: m.catalog_views || 0,
+    wa_clicks: m.wa_clicks || 0,
+    orders_count: state.mitraOrders.length,
+    active_menus: (m.menus || []).filter((x) => x.is_active).length,
+    total_menus: (m.menus || []).length,
+    avg_rating: m.rating || 0,
+    review_count: m.review_count || 0,
+    unreplied_reviews: (m.reviews || []).filter((r) => !r.reply).length,
+    health_score: 75,
+    health_label: 'Baik',
+    chart_series: []
+  };
+  const unreplied = (m.reviews || []).filter((r) => !r.reply);
+  const tierName = m.package_tier === 'sultan' ? 'Eksklusif Sultan' : m.package_tier === 'naik_kelas' ? 'Usaha Naik Kelas' : 'Dasar (Gratis)';
+  const pkgs = state.promoPackages.length > 0 ? state.promoPackages : [];
+  const topMenu = (m.menus || []).find((x) => x.is_bestseller && x.is_active) || (m.menus || [])[0] || null;
+  const highlightImg = topMenu ? getMenuPhoto(topMenu, m) : getUmkmPhoto(m);
+  const catRatio = metrics.profile_views > 0 ? Math.min(100, Math.round((metrics.catalog_views / metrics.profile_views) * 100)) : 0;
+  const waRatio = metrics.profile_views > 0 ? Math.min(100, Math.round((metrics.wa_clicks / metrics.profile_views) * 100)) : 0;
+  const activeMenuSlots = metrics.total_menus > 0 ? Math.round((metrics.active_menus / metrics.total_menus) * 10) : 0;
+  const photoMenuSlots = metrics.total_menus > 0 ? Math.round(((metrics.photo_menus || 0) / metrics.total_menus) * 10) : 0;
+
+  const activeTabObj = MITRA_TABS.find((t) => t.id === state.mitraSubTab) || MITRA_TABS[0];
+  const hasStorePhoto = Boolean(m.image_url);
+  const hasEnoughMenus = metrics.active_menus >= 3;
+  const hasStory = Boolean((m.story || '').trim());
+
+  return `
+    <div class="mitra-shell">
+      <aside class="mitra-sidebar" aria-label="Navigasi Portal Merchant">
+        <div>
+          <div class="mitra-sidebar-store">
+            <div class="mitra-sidebar-store-row">
+              <div class="dash-store-mark">${icon('store', 16)}</div>
+              <div style="min-width:0;">
+                <div style="font-size:14px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.name)}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">${esc(tierName)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mitra-sidebar-label" style="margin-top:12px;">Menu toko</div>
+          <nav class="mitra-nav-list">
+            ${MITRA_TABS.map((t) => {
+              const isAct = state.mitraSubTab === t.id;
+              return `
+                <button type="button" class="mitra-nav-item ${isAct ? 'active' : ''}" data-mitra-tab="${t.id}" ${isAct ? 'aria-current="page"' : ''}>
+                  ${icon(t.icon, 18)}
+                  <span>${esc(t.label)}</span>
+                </button>
+              `;
+            }).join('')}
+          </nav>
+        </div>
+
+        <div class="mitra-sidebar-footer">
+          <button type="button" class="mitra-nav-item" data-nav-route="register-merchant">
+            ${icon('plus', 18)}
+            <span>Tambah cabang</span>
+          </button>
+          <button type="button" class="mitra-nav-item" id="btn-sidebar-logout" style="color:var(--danger);">
+            ${icon('x', 18)}
+            <span>Keluar</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="mitra-main page-enter">
+        <!-- Clean Workspace Header -->
+        <div class="dash-header-bar">
+          <div>
+            <h1 style="font-size:22px;line-height:1.2;">${esc(activeTabObj.label)}</h1>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">
+              ${state.mitraSubTab === 'profil'
+                ? `Perbarui informasi ${esc(m.name)} yang tampil di halaman pembeli`
+                : `${esc(m.name)} · ${esc(m.district)} · Terverifikasi WhatsApp`}
+            </div>
+          </div>
+          <div class="dash-controls">
+            ${state.merchantStores.length > 1 ? `
+              <select id="mitra-store-select" class="form-select" style="width:auto;min-height:36px;padding:4px 12px;font-size:13px;" aria-label="Pilih toko Anda">
+                ${state.merchantStores.map((u) => `<option value="${u.id}" ${Number(u.id) === Number(state.mitraUmkmId) ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}
+              </select>
+            ` : ''}
+            ${state.mitraSubTab === 'dashboard' ? `<span class="dash-pill-chip">${icon('calendar', 15)} <span>30 hari terakhir</span></span>` : ''}
+          </div>
+        </div>
+
+      ${state.mitraSubTab === 'dashboard' ? `
+        <!-- Top Row: 3 KPI Cards with Area Sparklines -->
+        <div class="dash-kpi-grid">
+          <div class="dash-kpi-card">
+            <div class="dash-kpi-top">
+              <span>Tayangan profil</span>
+              <span class="dash-kpi-icon">${icon('eye', 15)}</span>
+            </div>
+            <div class="dash-kpi-bottom">
+              <div style="min-width:0;">
+                <div class="dash-kpi-val tabular">${Number(metrics.profile_views || 0).toLocaleString('id-ID')}</div>
+                <div class="dash-kpi-delta ${metrics.profile_views > 0 ? '' : 'neutral'} tabular">
+                  ${metrics.profile_views > 0 ? 'Aktif dilihat warga Medan' : 'Belum ada tayangan'}
+                </div>
+              </div>
+              ${renderMiniSparklineSvg(metrics.chart_series, 'views', '#2F4366')}
+            </div>
+          </div>
+
+          <div class="dash-kpi-card">
+            <div class="dash-kpi-top">
+              <span>Kunjungan katalog</span>
+              <span class="dash-kpi-icon">${icon('shopping-bag', 15)}</span>
+            </div>
+            <div class="dash-kpi-bottom">
+              <div style="min-width:0;">
+                <div class="dash-kpi-val tabular">${Number(metrics.catalog_views || 0).toLocaleString('id-ID')}</div>
+                <div class="dash-kpi-delta ${catRatio > 0 ? '' : 'neutral'} tabular">
+                  ${catRatio}% dari tayangan profil
+                </div>
+              </div>
+              ${renderMiniSparklineSvg(metrics.chart_series, 'catalogs', '#E59E2C')}
+            </div>
+          </div>
+
+          <div class="dash-kpi-card">
+            <div class="dash-kpi-top">
+              <span>Klik order WhatsApp</span>
+              <span class="dash-kpi-icon">${icon('message-circle', 15)}</span>
+            </div>
+            <div class="dash-kpi-bottom">
+              <div style="min-width:0;">
+                <div class="dash-kpi-val tabular">${Number(metrics.wa_clicks || 0).toLocaleString('id-ID')}</div>
+                <div class="dash-kpi-delta ${waRatio > 0 ? '' : 'neutral'} tabular">
+                  ${waRatio}% konversi ke WhatsApp
+                </div>
+              </div>
+              ${renderMiniSparklineSvg(metrics.chart_series, 'wa_clicks', '#8B3B08')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Asymmetric Grid: Photo Highlight | Timeline & Checklist | Health Gauge + 2x2 -->
+        <div class="dash-mid-grid">
+          <div class="dash-photo-card">
+            ${highlightImg ? `<img src="${esc(highlightImg)}" alt="${esc(m.name)}" />` : ''}
+            <div class="dash-photo-scrim">
+              <div style="font-size:12px;color:var(--gold);margin-bottom:4px;">${topMenu ? 'Menu unggulan toko' : 'Etalase toko'}</div>
+              <div style="font-size:17px;font-weight:600;line-height:1.25;margin-bottom:4px;">
+                ${esc(topMenu ? topMenu.name : m.name)}
+              </div>
+              <div class="tabular" style="font-size:13px;color:var(--sand);margin-bottom:14px;">
+                ${topMenu ? formatRp(topMenu.price) : `${esc(m.district)} · ${esc(formatCategoryLabel(m.category))}`}
+              </div>
+              <button type="button" class="btn-primary btn-primary-sm" data-mitra-tab="katalog" style="width:100%;">
+                Kelola katalog menu
+              </button>
+            </div>
+          </div>
+
+          <div class="dash-card" style="justify-content:space-between;">
+            <div>
+              <div class="dash-card-head" style="margin-bottom:14px;">
+                <h2 class="dash-card-title">Aktivitas dan order terbaru</h2>
+                <button type="button" class="btn-text" id="btn-jump-katalog" style="min-height:24px;">Kelola menu</button>
+              </div>
+              <div class="dash-timeline">
+                ${state.mitraOrders.length === 0 ? `
+                  <div class="dash-tl-item">
+                    <span class="dash-tl-dot navy"></span>
+                    <div>
+                      <div style="font-size:13.5px;font-weight:500;">Toko aktif di direktori Medan</div>
+                      <div style="font-size:12.5px;color:var(--text-muted);">Belum ada pesanan WhatsApp masuk hari ini.</div>
+                    </div>
+                  </div>
+                ` : state.mitraOrders.slice(0, 2).map((o, idx) => `
+                  <div class="dash-tl-item">
+                    <span class="dash-tl-dot ${idx === 0 ? 'green' : 'amber'}"></span>
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;justify-content:space-between;gap:8px;">
+                        <span style="font-size:13.5px;font-weight:500;color:var(--text-primary);">${esc(o.buyer_name)}</span>
+                        <span class="tabular" style="font-size:13px;font-weight:600;color:var(--sienna);">${formatRp(o.total_amount)}</span>
+                      </div>
+                      <div style="font-size:12px;color:var(--text-muted);">${esc(o.delivery_method)} · ${esc(o.pickup_time || 'Secepatnya')}</div>
+                    </div>
+                  </div>
+                `).join('')}
+                <div class="dash-tl-item">
+                  <span class="dash-tl-dot ${metrics.unreplied_reviews > 0 ? 'sienna' : 'green'}"></span>
+                  <div>
+                    <div style="font-size:13.5px;font-weight:500;">${metrics.unreplied_reviews > 0 ? `${metrics.unreplied_reviews} ulasan menunggu balasan` : 'Semua ulasan sudah ditanggapi'}</div>
+                    <div style="font-size:12px;color:var(--text-muted);">Pantau kepuasan pembeli di tab Ulasan.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-checklist">
+              <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Kelengkapan toko</div>
+              <button type="button" class="dash-check-row" data-mitra-tab="profil">
+                <span>Foto sampul &amp; cerita usaha</span>
+                <span class="dash-check-pill ${hasStorePhoto && hasStory ? 'done' : ''}">${hasStorePhoto && hasStory ? 'Lengkap' : 'Lengkapi'}</span>
+              </button>
+              <button type="button" class="dash-check-row" data-mitra-tab="katalog">
+                <span>Minimal 3 menu aktif (${metrics.active_menus}/3)</span>
+                <span class="dash-check-pill ${hasEnoughMenus ? 'done' : ''}">${hasEnoughMenus ? 'Lengkap' : 'Tambah'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="dash-right-stack">
+            <div class="dash-card" style="gap:8px;">
+              <div class="dash-card-head">
+                <h2 class="dash-card-title">Skor kelengkapan toko</h2>
+                <span class="dash-status-pill">${esc(metrics.health_label || 'Baik')}</span>
+              </div>
+              <div class="dash-gauge-wrap">
+                ${renderHealthGaugeSvg(metrics.health_score)}
+              </div>
+            </div>
+
+            <div class="dash-card" style="gap:10px;flex:1;justify-content:space-between;">
+              <h2 class="dash-card-title">Ringkasan toko</h2>
+              <div class="dash-mini-2x2">
+                <div class="dash-mini-box">
+                  <div class="dash-mini-lbl">Menu aktif</div>
+                  <div class="dash-mini-val tabular">${metrics.active_menus}/${metrics.total_menus}</div>
+                </div>
+                <div class="dash-mini-box">
+                  <div class="dash-mini-lbl">Order WA</div>
+                  <div class="dash-mini-val tabular">${metrics.orders_count}</div>
+                </div>
+                <div class="dash-mini-box">
+                  <div class="dash-mini-lbl">Rating</div>
+                  <div class="dash-mini-val tabular">${formatRating(metrics.avg_rating, metrics.review_count)}</div>
+                </div>
+                <div class="dash-mini-box">
+                  <div class="dash-mini-lbl">Ulasan</div>
+                  <div class="dash-mini-val tabular">${metrics.review_count}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Grid: Main 7-Day Trend Chart + Menu Capacity & QR Kasir -->
+        <div class="dash-bottom-grid">
+          <div class="dash-card">
+            <div class="dash-card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="dash-card-title">Tren kunjungan toko (7 hari)</h2>
+                <div style="font-size:12.5px;color:var(--text-muted);">Profil, katalog, dan klik pesanan WhatsApp</div>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot" style="background:#2F4366;"></span> Profil</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#E59E2C;"></span> Katalog</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#8B3B08;"></span> Klik WA</span>
+              </div>
+            </div>
+            ${renderMetricsLineChart(metrics.chart_series)}
+          </div>
+
+          <div class="dash-card" style="justify-content:space-between;">
+            <div>
+              <h2 class="dash-card-title" style="margin-bottom:12px;">Katalog dan QR meja kasir</h2>
+              <div class="seg-bar-row" style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-secondary);">
+                  <span>Menu aktif</span>
+                  <span class="tabular">${metrics.active_menus} dari ${metrics.total_menus}</span>
+                </div>
+                <div class="seg-bar-pills">
+                  ${Array.from({ length: 10 }, (_, i) => `<span class="seg-bar-cell ${i < activeMenuSlots ? 'filled' : ''}"></span>`).join('')}
+                </div>
+              </div>
+              <div class="seg-bar-row" style="margin-bottom:16px;">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-secondary);">
+                  <span>Menu berfoto</span>
+                  <span class="tabular">${metrics.photo_menus || 0} dari ${metrics.total_menus}</span>
+                </div>
+                <div class="seg-bar-pills">
+                  ${Array.from({ length: 10 }, (_, i) => `<span class="seg-bar-cell ${i < photoMenuSlots ? 'filled navy' : ''}"></span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px solid var(--hairline);">
+              <img src="/api/umkm/${m.id}/qrcode" alt="QR Code ${esc(m.name)}" width="72" height="72" style="border:1px solid var(--hairline);border-radius:8px;background:#FFFFFF;" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:500;color:var(--text-primary);">QR etalase toko</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Cetak untuk meja kasir</div>
+                <a class="btn-outline btn-outline-sm" href="/api/umkm/${m.id}/qrcode?download=1" download="qr-${esc(m.slug || 'toko')}.svg">
+                  ${icon('download', 15)}<span>Unduh QR</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      ${state.mitraSubTab === 'katalog' ? `
+        <div class="sec-head">
+          <h2 class="sec-title">Katalog menu (${(m.menus || []).length})</h2>
+          <button type="button" class="btn-primary btn-primary-sm" id="btn-add-menu">
+            ${icon('plus', 16)}<span>Tambah menu</span>
+          </button>
+        </div>
+        ${(m.menus || []).length === 0 ? `
+          <div class="empty-state-box">
+            <div class="empty-icon-circle">${icon('utensils', 26)}</div>
+            <div class="empty-title">Belum ada menu di katalog</div>
+            <p class="empty-desc">Tambahkan menu pertama Anda agar pembeli bisa langsung memesan ke WhatsApp.</p>
+            <button type="button" class="btn-primary" id="btn-add-menu-empty">${icon('plus', 16)} Tambah menu pertama</button>
+          </div>
+        ` : (m.menus || []).map((it) => `
+          <div class="mitra-catalog-row">
+            ${renderPhoto(getMenuPhoto(it, m), it.name, 'mitra-menu-thumb', it.name, 14)}
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15px;font-weight:700;color:var(--navy);">${esc(it.name)}</div>
+              <div class="tabular" style="font-size:13.5px;color:var(--sienna);font-weight:700;">${formatRp(it.price)}</div>
+            </div>
+            <button type="button" class="btn-outline btn-outline-sm" data-toggle-menu="${it.id}" data-active="${it.is_active ? '1' : '0'}">${it.is_active ? 'Aktif' : 'Stok habis'}</button>
+            <button type="button" class="icon-circle-btn" data-edit-menu="${it.id}" aria-label="Edit harga">${icon('edit', 16)}</button>
+            <button type="button" class="icon-circle-btn" data-del-menu="${it.id}" aria-label="Hapus menu">${icon('trash', 16)}</button>
+          </div>
+        `).join('')}
+      ` : ''}
+
+      ${state.mitraSubTab === 'jadwal' ? `
+        <div class="card-box">
+          <div class="sec-head" style="margin-bottom:12px;">
+            <h2 class="sec-title">Jam buka mingguan (WIB)</h2>
+            <button type="button" class="btn-text" id="btn-apply-all-days">Terapkan Senin ke semua hari</button>
+          </div>
+          <form id="form-schedules">
+            ${(m.schedules || []).map((s) => `
+              <div class="schedule-row ${s.is_open ? '' : 'disabled'}" data-day-row="${s.day_index}">
+                <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;">
+                  <input type="checkbox" class="sched-toggle" data-day="${s.day_index}" ${s.is_open ? 'checked' : ''} />
+                  <span>${esc(s.day_name)}</span>
+                </label>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <input type="time" class="form-input sched-open tabular" data-day="${s.day_index}" value="${esc(s.open_time)}" ${s.is_open ? '' : 'disabled'} style="min-height:36px;padding:4px 8px;width:112px;" />
+                  <span>–</span>
+                  <input type="time" class="form-input sched-close tabular" data-day="${s.day_index}" value="${esc(s.close_time)}" ${s.is_open ? '' : 'disabled'} style="min-height:36px;padding:4px 8px;width:112px;" />
+                </div>
+              </div>
+            `).join('')}
+            <button type="submit" class="btn-primary" style="width:100%;margin-top:10px;">Simpan jam buka</button>
+          </form>
+        </div>
+
+        <div class="card-box">
+          <h3 style="font-size:16px;color:var(--navy);margin-bottom:10px;">Jadwal Libur Khusus</h3>
+          <form id="form-special-closure" style="display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:end;">
+            <div>
+              <label class="form-label" for="sc-date">Tanggal</label>
+              <input class="form-input" id="sc-date" name="date" type="date" required />
+            </div>
+            <div>
+              <label class="form-label" for="sc-reason">Alasan</label>
+              <input class="form-input" id="sc-reason" name="reason" placeholder="Contoh: Libur Lebaran" required />
+            </div>
+            <button type="submit" class="btn-navy" style="height:44px;">Simpan</button>
+          </form>
+          ${(m.special_closures || []).length > 0 ? `
+            <div style="margin-top:12px;">
+              ${m.special_closures.map((c) => `
+                <div class="schedule-row disabled">
+                  <span class="tabular" style="font-weight:600;">${esc(c.date)}</span>
+                  <span style="font-size:13px;">${esc(c.reason)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      ${state.mitraSubTab === 'ulasan' ? `
+        <div class="sec-head">
+          <h2 class="sec-title">Ulasan pembeli</h2>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn ${state.reviewFilter === 'unreplied' ? 'active' : ''}" data-rfilter="unreplied">Belum dibalas (${unreplied.length})</button>
+            <button type="button" class="seg-btn ${state.reviewFilter === 'all' ? 'active' : ''}" data-rfilter="all">Semua (${(m.reviews || []).length})</button>
+          </div>
+        </div>
+        ${((state.reviewFilter === 'unreplied' ? unreplied : (m.reviews || []))).length === 0 ? `
+          <div class="empty-state-box">
+            <div class="empty-icon-circle">${icon('message-square', 26)}</div>
+            <div class="empty-title">${state.reviewFilter === 'unreplied' ? 'Semua ulasan sudah dibalas' : 'Belum ada ulasan pembeli'}</div>
+            <p class="empty-desc">Ulasan dari pembeli akan muncul di sini agar Anda bisa menanggapinya secara publik.</p>
+          </div>
+        ` : ((state.reviewFilter === 'unreplied' ? unreplied : (m.reviews || []))).map((r) => `
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:14.5px;color:var(--navy);">${esc(r.author_name)}</strong>
+              <span class="meta-inline">
+                ${r.reply ? `<span class="badge-terlaris">Sudah dibalas</span>` : ''}
+                ${icon('star', 14, { fill: '#E59E2C', stroke: '#E59E2C' })}
+                <span class="tabular" style="font-weight:700;">${formatRating(r.rating, 1)}</span>
+              </span>
+            </div>
+            <p style="font-size:14px;color:var(--text-secondary);margin-bottom:10px;">${esc(r.comment)}</p>
+            ${r.reply ? `
+              <div style="margin-bottom:10px;padding:10px 12px;background:var(--sand-light);border-left:3px solid var(--amber);border-radius:10px;font-size:13px;">
+                <strong>Balasan Anda:</strong> ${esc(r.reply)}
+              </div>
+            ` : ''}
+            <form data-reply-form="${r.id}" style="display:flex;gap:8px;">
+              <input class="form-input" name="reply" placeholder="${r.reply ? 'Perbarui tanggapan...' : 'Tulis tanggapan publik...'}" value="${esc(r.reply || '')}" required />
+              <button type="submit" class="btn-primary btn-primary-sm" style="height:44px;">${r.reply ? 'Perbarui' : 'Kirim'}</button>
+            </form>
+          </div>
+        `).join('')}
+      ` : ''}
+
+      ${state.mitraSubTab === 'promosi' ? `
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Paket promosi merchant</h2>
+            <p class="sec-sub">Upgrade berbayar melalui checkout QRIS / Virtual Account</p>
+          </div>
+        </div>
+        <div class="promo-grid">
+          ${pkgs.map((pkg) => {
+            const active = m.package_tier === pkg.code;
+            const isRec = pkg.code === 'naik_kelas';
+            return `
+              <div class="promo-card ${active ? 'active' : ''} ${isRec && !active ? 'recommended' : ''}">
+                <div>
+                  ${isRec && !active ? `<div style="font-size:11.5px;font-weight:700;color:var(--sienna);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Pilihan Populer</div>` : ''}
+                  <div style="font-size:17px;font-weight:700;color:var(--navy);">${esc(pkg.name)}</div>
+                  <div class="tabular" style="font-size:22px;font-weight:800;color:var(--sienna);margin-top:4px;">
+                    ${formatRp(pkg.price)}<span style="font-size:12px;color:var(--text-muted);font-weight:500;"> / ${pkg.duration_days || 30} hari</span>
+                  </div>
+                </div>
+                <ul class="promo-benefit-list">
+                  ${(pkg.benefits || []).map((b) => `<li>${icon('check-circle', 16)}<span>${esc(b)}</span></li>`).join('')}
+                </ul>
+                ${active
+                  ? `<div style="font-size:13px;font-weight:700;color:var(--navy);padding-top:6px;">${icon('check-circle', 16)} Paket aktif saat ini</div>`
+                  : `<button type="button" class="${pkg.price > 0 ? 'btn-primary' : 'btn-outline'}" data-buy-pkg="${esc(pkg.code)}" style="width:100%;">
+                      ${pkg.price > 0 ? 'Checkout & Upgrade' : 'Turunkan ke Dasar'}
+                    </button>`
+                }
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="card-box" style="margin-top:20px;">
+          <h3 style="font-size:16px;color:var(--navy);margin-bottom:8px;">Insight performa usaha</h3>
+          ${!state.mitraInsights || state.mitraInsights.locked ? `
+            <p style="font-size:13.5px;color:var(--text-secondary);">
+              ${esc(state.mitraInsights?.message || 'Upgrade ke Usaha Naik Kelas atau Eksklusif Sultan untuk membuka insight performa usaha.')}
+            </p>
+          ` : (!state.mitraInsights.data?.has_data ? `
+            <p style="font-size:13.5px;color:var(--text-secondary);">
+              Paket insight sudah aktif! Data jam ramai dan kecamatan peminat akan terisi otomatis setelah toko mulai dikunjungi pembeli.
+            </p>
+          ` : `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;font-size:13.5px;">
+              <div>
+                <div style="color:var(--text-muted);">Jam ramai dicari</div>
+                <div class="tabular" style="font-weight:700;color:var(--navy);margin-top:3px;">${esc((state.mitraInsights.data.peak_hours || []).join(' · '))}</div>
+              </div>
+              <div>
+                <div style="color:var(--text-muted);">Kecamatan peminat utama</div>
+                <div style="font-weight:700;color:var(--navy);margin-top:3px;">${esc((state.mitraInsights.data.top_kecamatan || []).map((x) => x.kecamatan).join(', '))}</div>
+              </div>
+            </div>
+          `)}
+        </div>
+      ` : ''}
+
+      ${state.mitraSubTab === 'profil' ? `
+        <div class="card-box">
+          <form id="form-mitra-profile">
+            <div class="form-group">
+              <label class="form-label">Foto sampul toko</label>
+              <label class="upload-dropzone" for="mitra-photo-file">
+                <div class="upload-preview-thumb" id="mitra-photo-preview">
+                  ${getUmkmPhoto(m) ? `<img src="${esc(getUmkmPhoto(m))}" alt="${esc(m.name)}" />` : icon('upload', 18)}
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:13px;font-weight:500;color:var(--text-primary);" id="mitra-photo-label">
+                    ${m.image_url ? 'Ganti foto sampul toko' : 'Pilih foto dari perangkat'}
+                  </div>
+                  <div style="font-size:12px;color:var(--text-muted);">Format JPG, PNG, atau WEBP (maks 3 MB)</div>
+                </div>
+              </label>
+              <input type="file" id="mitra-photo-file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              <input type="hidden" name="image_url" id="mitra-photo-url" value="${esc(m.image_url || '')}" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mp-name">Nama usaha</label>
+              <input class="form-input" id="mp-name" name="name" value="${esc(m.name)}" required />
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+              <div class="form-group">
+                <label class="form-label" for="mp-category">Kategori</label>
+                <select class="form-select" id="mp-category" name="category">
+                  ${CATEGORIES.filter((c) => c.id !== 'Semua').map((c) => `<option value="${esc(c.id)}" ${m.category === c.id ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mp-district">Kecamatan</label>
+                <select class="form-select" id="mp-district" name="district">
+                  ${DISTRICTS.filter((d) => d !== 'Semua Lokasi').map((d) => `<option value="${esc(d)}" ${m.district === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+              <div class="form-group">
+                <label class="form-label" for="mp-whatsapp">WhatsApp kasir</label>
+                <input class="form-input tabular" id="mp-whatsapp" name="whatsapp" value="${esc(m.whatsapp || '')}" placeholder="0812..." required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mp-phone">Nomor telepon</label>
+                <input class="form-input tabular" id="mp-phone" name="phone" value="${esc(m.phone || m.whatsapp || '')}" placeholder="0812..." />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mp-address">Alamat lengkap</label>
+              <input class="form-input" id="mp-address" name="address" value="${esc(m.address || '')}" required />
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+              <div class="form-group">
+                <label class="form-label" for="mp-landmark">Patokan lokasi</label>
+                <input class="form-input" id="mp-landmark" name="landmark" value="${esc(m.landmark || '')}" placeholder="Contoh: Seberang Masjid Raya" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mp-price">Kisaran harga</label>
+                <input class="form-input" id="mp-price" name="price_range" value="${esc(m.price_range || '')}" placeholder="Rp15.000 – Rp45.000" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mp-desc">Deskripsi singkat</label>
+              <textarea class="form-textarea" id="mp-desc" name="description" rows="2" required>${esc(m.description || '')}</textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mp-story">Cerita usaha</label>
+              <textarea class="form-textarea" id="mp-story" name="story" rows="3" placeholder="Ceritakan keunggulan atau sejarah usaha Anda">${esc(m.story || '')}</textarea>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn-primary" id="btn-save-mitra-profile">Simpan perubahan</button>
+            </div>
+          </form>
+        </div>
+      ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ---------- MODALS ----------
+function openModal(html) {
+  const bd = document.getElementById('modal-backdrop');
+  const sh = document.getElementById('modal-sheet');
+  sh.innerHTML = `<div class="sheet-handle" aria-hidden="true"></div>${html}`;
+  bd.classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.add('hidden');
+}
+
+function openAccountModal() {
+  if (!state.user) return navigateTo('login');
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="font-size:19px;">Akun LOKALIN</h2>
+      <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
+    </div>
+    <div class="card-box" style="background:var(--sand-light);">
+      <div style="font-size:16px;font-weight:700;color:var(--navy);">${esc(state.user.name)}</div>
+      <div style="font-size:13px;color:var(--text-secondary);">${esc(state.user.phone || state.user.email || '')}</div>
+      <div style="font-size:12px;font-weight:700;color:var(--sienna);margin-top:4px;text-transform:uppercase;">Peran: ${esc(state.user.role)}</div>
+    </div>
+    <button type="button" class="btn-outline" id="btn-logout-user" style="width:100%;">Keluar dari akun</button>
+  `);
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('btn-logout-user').onclick = confirmLogout;
+}
+
+function openDistrictPickerModal() {
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:19px;">Pilih kecamatan Medan</h2>
+      <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      ${DISTRICTS.map((d) => `
+        <button type="button" class="variant-radio-row ${state.filters.district === d ? 'selected' : ''}" data-pick-district="${esc(d)}">
+          <span>${d === 'Semua Lokasi' ? 'Semua kecamatan' : esc(d)}</span>
+          ${state.filters.district === d ? icon('check', 18) : ''}
+        </button>
+      `).join('')}
+    </div>
+  `);
+  document.getElementById('modal-close').onclick = closeModal;
+  document.querySelectorAll('[data-pick-district]').forEach((btn) => {
+    btn.onclick = async () => {
+      state.filters.district = btn.dataset.pickDistrict;
+      closeModal();
+      await fetchUmkmList();
+      render();
+    };
+  });
+}
+
+function openMenuItemModal(menuId) {
+  const u = state.selectedUmkm;
+  const m = (u?.menus || []).find((x) => Number(x.id) === Number(menuId));
+  if (!m) return;
+
+  const variants = Array.isArray(m.variants) && m.variants.length > 0 ? m.variants : ['Reguler'];
+  let selectedVar = variants[0];
+  let qty = 1;
+
+  openModal(`
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;">
+      ${renderPhoto(getMenuPhoto(m, u), m.name, 'mitra-menu-thumb', m.name, 18)}
+      <div style="flex:1;min-width:0;">
+        <h2 style="font-size:19px;line-height:1.2;">${esc(m.name)}</h2>
+        <div class="tabular" style="font-size:16px;font-weight:700;color:var(--sienna);margin-top:2px;">${formatRp(m.price)}</div>
+      </div>
+      <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
+    </div>
+    ${m.description ? `<p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;">${esc(m.description)}</p>` : ''}
+
+    <div class="form-group">
+      <label class="form-label">Pilihan varian</label>
+      <div id="var-radio-list">
+        ${variants.map((v, i) => `
+          <button type="button" class="variant-radio-row ${i === 0 ? 'selected' : ''}" data-var="${esc(v)}" style="width:100%;">
+            <span>${esc(v)}</span>
+            <span class="tabular" style="font-size:12.5px;color:var(--text-muted);">+Rp0</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="item-note-input">Catatan (opsional)</label>
+      <input class="form-input" id="item-note-input" placeholder="Contoh: es sedikit atau sambal pisah" />
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0;">
+      <span class="form-label">Jumlah</span>
+      <div class="stepper stepper-lg">
+        <button type="button" id="m-dec" aria-label="Kurangi jumlah">${icon('minus', 18)}</button>
+        <span id="m-qty" class="tabular">1</span>
+        <button type="button" id="m-inc" aria-label="Tambah jumlah">${icon('plus', 18)}</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary tabular" id="m-add-btn" style="width:100%;height:48px;">
+      Tambah ke keranjang · ${formatRp(m.price)}
+    </button>
+  `);
+
+  document.getElementById('modal-close').onclick = closeModal;
+  document.querySelectorAll('#var-radio-list .variant-radio-row').forEach((btn) => {
+    btn.onclick = () => {
+      selectedVar = btn.dataset.var;
+      document.querySelectorAll('#var-radio-list .variant-radio-row').forEach((b) => b.classList.toggle('selected', b === btn));
+    };
+  });
+  const syncBtn = () => {
+    document.getElementById('m-qty').textContent = qty;
+    document.getElementById('m-add-btn').textContent = `Tambah ke keranjang · ${formatRp(m.price * qty)}`;
+  };
+  document.getElementById('m-dec').onclick = () => { if (qty > 1) { qty--; syncBtn(); } };
+  document.getElementById('m-inc').onclick = () => { if (qty < 99) { qty++; syncBtn(); } };
+  document.getElementById('m-add-btn').onclick = async () => {
+    if (!state.user || !state.token) {
+      closeModal();
+      showToast('Silakan masuk terlebih dahulu untuk menambahkan menu ke keranjang');
+      navigateTo('login');
+      return;
+    }
+    const note = document.getElementById('item-note-input').value.trim();
+    if (state.cart.umkmId && Number(state.cart.umkmId) !== Number(u.id) && state.cart.items.length > 0) {
+      if (!confirm(`Keranjang berisi menu dari ${state.cart.umkmName}. Ganti ke ${u.name}?`)) return;
+      state.cart.items = [];
+      state.cartVoucher = null;
+    }
+    state.cart.umkmId = u.id;
+    state.cart.umkmName = u.name;
+    state.cart.whatsapp = u.whatsapp;
+    const existing = state.cart.items.find((it) => Number(it.menuId) === Number(m.id) && it.variant === selectedVar && it.note === note);
+    if (existing) existing.qty += qty;
+    else state.cart.items.push({ menuId: m.id, name: m.name, price: m.price, variant: selectedVar, note, qty });
+    await syncCartToServer();
+    closeModal();
+    showToast(`${qty}x ${m.name} ditambahkan ke keranjang`);
+    render();
+  };
+}
+
+function openAddMenuModal() {
+  let uploadedImageUrl = '';
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:18px;">Tambah menu baru</h2>
+      <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
+    </div>
+    <form id="form-add-menu">
+      <div class="form-group">
+        <label class="form-label">Foto menu (opsional)</label>
+        <label class="upload-dropzone" for="add-menu-file">
+          <div class="upload-preview-thumb" id="add-menu-preview">${icon('upload', 18)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:500;color:var(--text-primary);" id="add-menu-file-label">Pilih foto dari perangkat</div>
+            <div style="font-size:12px;color:var(--text-muted);">Format JPG, PNG, atau WEBP (maks 3 MB)</div>
+          </div>
+        </label>
+        <input type="file" id="add-menu-file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+      </div>
+      <div class="form-group"><label class="form-label">Nama menu</label><input class="form-input" name="name" required /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label class="form-label">Harga (Rp)</label><input class="form-input tabular" type="number" name="price" min="0" required /></div>
+        <div class="form-group"><label class="form-label">Kategori</label><input class="form-input" name="category" value="Menu" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Varian (pisahkan koma)</label><input class="form-input" name="variants" placeholder="Dingin, Panas" /></div>
+      <div class="form-group"><label class="form-label">Deskripsi</label><textarea class="form-textarea" name="description"></textarea></div>
+      <button type="submit" class="btn-primary" id="btn-save-add-menu" style="width:100%;">Simpan menu</button>
+    </form>
+  `);
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('add-menu-file').onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const lbl = document.getElementById('add-menu-file-label');
+    const prev = document.getElementById('add-menu-preview');
+    lbl.textContent = 'Mengunggah foto...';
+    try {
+      uploadedImageUrl = await uploadMenuImageFile(file);
+      prev.innerHTML = `<img src="${esc(uploadedImageUrl)}" alt="Pratinjau menu" />`;
+      lbl.textContent = file.name;
+    } catch (err) {
+      lbl.textContent = 'Pilih foto dari perangkat';
+      showToast(err.message);
+    }
+  };
+  document.getElementById('form-add-menu').onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      await api(`/api/umkm/${state.mitraUmkmId}/menus`, {
+        method: 'POST',
+        body: JSON.stringify({
+          name: fd.get('name'),
+          price: Number(fd.get('price')),
+          category: fd.get('category'),
+          image_url: uploadedImageUrl,
+          variants: String(fd.get('variants') || '').split(',').map((s) => s.trim()).filter(Boolean),
+          description: fd.get('description')
+        })
+      });
+      await loadMerchantStoresAndData();
+      closeModal();
+      showToast('Menu baru berhasil disimpan');
+      render();
+    } catch (err) {
+      showToast(err.message);
+    }
+  };
+}
+
+function openEditMenuModal(menuId) {
+  const item = (state.mitraDetail?.menus || []).find((x) => Number(x.id) === Number(menuId));
+  if (!item) return;
+  let uploadedImageUrl = item.image_url || '';
+  const currentImg = getMenuPhoto(item, state.mitraDetail);
+
+  openModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="font-size:18px;">Ubah menu</h2>
+      <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
+    </div>
+    <form id="form-edit-menu">
+      <div class="form-group">
+        <label class="form-label">Foto menu</label>
+        <label class="upload-dropzone" for="edit-menu-file">
+          <div class="upload-preview-thumb" id="edit-menu-preview">
+            ${currentImg ? `<img src="${esc(currentImg)}" alt="${esc(item.name)}" />` : icon('upload', 18)}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:500;color:var(--text-primary);" id="edit-menu-file-label">Ganti foto menu</div>
+            <div style="font-size:12px;color:var(--text-muted);">Format JPG, PNG, atau WEBP (maks 3 MB)</div>
+          </div>
+        </label>
+        <input type="file" id="edit-menu-file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+      </div>
+      <div class="form-group"><label class="form-label">Nama menu</label><input class="form-input" name="name" value="${esc(item.name)}" required /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="form-group"><label class="form-label">Harga (Rp)</label><input class="form-input tabular" type="number" name="price" min="0" value="${Number(item.price)}" required /></div>
+        <div class="form-group"><label class="form-label">Kategori</label><input class="form-input" name="category" value="${esc(item.category || 'Menu')}" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Varian (pisahkan koma)</label><input class="form-input" name="variants" value="${esc((item.variants || []).join(', '))}" /></div>
+      <div class="form-group"><label class="form-label">Deskripsi</label><textarea class="form-textarea" name="description">${esc(item.description || '')}</textarea></div>
+      <button type="submit" class="btn-primary" style="width:100%;">Simpan perubahan</button>
+    </form>
+  `);
+  document.getElementById('modal-close').onclick = closeModal;
+  document.getElementById('edit-menu-file').onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const lbl = document.getElementById('edit-menu-file-label');
+    const prev = document.getElementById('edit-menu-preview');
+    lbl.textContent = 'Mengunggah foto...';
+    try {
+      uploadedImageUrl = await uploadMenuImageFile(file);
+      prev.innerHTML = `<img src="${esc(uploadedImageUrl)}" alt="Pratinjau menu" />`;
+      lbl.textContent = file.name;
+    } catch (err) {
+      lbl.textContent = 'Ganti foto menu';
+      showToast(err.message);
+    }
+  };
+  document.getElementById('form-edit-menu').onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      await api(`/api/menus/${menuId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: fd.get('name'),
+          price: Number(fd.get('price')),
+          category: fd.get('category'),
+          image_url: uploadedImageUrl,
+          variants: String(fd.get('variants') || '').split(',').map((s) => s.trim()).filter(Boolean),
+          description: fd.get('description')
+        })
+      });
+      await loadMerchantStoresAndData();
+      closeModal();
+      showToast('Perubahan menu disimpan');
+      render();
+    } catch (err) {
+      showToast(err.message);
+    }
+  };
+}
+
+function openPromoCheckoutModal(pkg) {
+  let payMethod = 'QRIS';
+  let invoice = null;
+
+  const renderStep = () => {
+    if (!invoice) {
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h2 style="font-size:19px;">Checkout Paket Promosi</h2>
+          <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
+        </div>
+        <div class="card-box" style="background:var(--sand-light);">
+          <div style="font-weight:700;color:var(--navy);">${esc(pkg.name)}</div>
+          <div class="tabular" style="font-size:22px;font-weight:800;color:var(--sienna);margin-top:2px;">${formatRp(pkg.price)}</div>
+          <div style="font-size:12.5px;color:var(--text-secondary);">Berlaku ${pkg.duration_days || 30} hari untuk ${esc(state.mitraDetail?.name || '')}</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Metode Pembayaran</label>
+          ${['QRIS', 'BCA Virtual Account', 'Mandiri Virtual Account'].map((m) => `
+            <button type="button" class="variant-radio-row ${payMethod === m ? 'selected' : ''}" data-pay-method="${m}" style="width:100%;">
+              <span>${m}</span>
+              ${payMethod === m ? icon('check', 16) : ''}
+            </button>
+          `).join('')}
+        </div>
+        <button type="button" class="btn-primary" id="btn-create-invoice" style="width:100%;">Buat Tagihan Pembayaran</button>
+      `);
+      document.getElementById('modal-close').onclick = closeModal;
+      document.querySelectorAll('[data-pay-method]').forEach((b) => {
+        b.onclick = () => { payMethod = b.dataset.payMethod; renderStep(); };
+      });
+      document.getElementById('btn-create-invoice').onclick = async () => {
+        try {
+          const res = await api('/api/promo/checkout', {
+            method: 'POST',
+            body: JSON.stringify({ umkm_id: state.mitraUmkmId, package_code: pkg.code, method: payMethod })
+          });
+          invoice = res.data;
+          renderStep();
+        } catch (err) {
+          showToast(err.message);
+        }
+      };
+      return;
+    }
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="font-size:19px;">Selesaikan Pembayaran</h2>
+        <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
+      </div>
+      <div class="card-box" style="background:var(--sand-light);">
+        <div style="font-size:12px;color:var(--text-muted);">No. Referensi</div>
+        <div class="tabular" style="font-weight:700;color:var(--navy);margin-bottom:8px;">${esc(invoice.gateway_ref)}</div>
+        <div style="font-size:12px;color:var(--text-muted);">Total Tagihan (${esc(invoice.method)})</div>
+        <div class="tabular" style="font-size:24px;font-weight:800;color:var(--sienna);">${formatRp(invoice.amount)}</div>
+      </div>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">
+        Status: <strong>Menunggu Pembayaran</strong>. Selesaikan pembayaran melalui metode pilihan Anda, lalu klik konfirmasi di bawah untuk mengaktifkan paket.
+      </p>
+      <button type="button" class="btn-primary" id="btn-confirm-webhook" style="width:100%;">Konfirmasi Pembayaran Lunas</button>
+    `);
+    document.getElementById('modal-close').onclick = closeModal;
+    document.getElementById('btn-confirm-webhook').onclick = async () => {
+      try {
+        await api('/api/promo/webhook', {
+          method: 'POST',
+          body: JSON.stringify({ gateway_ref: invoice.gateway_ref, status: 'paid' })
+        });
+        await loadMerchantStoresAndData();
+        await fetchUmkmList();
+        closeModal();
+        showToast(`Pembayaran lunas! Paket ${pkg.name} aktif.`);
+        render();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  };
+  renderStep();
+}
+
+// ---------- SCROLL REVEAL OBSERVER ----------
+let revealObserver = null;
+function initScrollReveal() {
+  if (revealObserver) revealObserver.disconnect();
+  const els = document.querySelectorAll('.reveal');
+  if (!els.length) return;
+  if (!('IntersectionObserver' in window)) {
+    els.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  els.forEach((el) => revealObserver.observe(el));
+}
+
+// ---------- RENDER & EVENT BINDINGS ----------
+function render() {
+  const root = document.getElementById('view-container');
+  if (state.tab === 'landing') root.innerHTML = renderLanding();
+  else if (state.tab === 'login') root.innerHTML = renderLoginPage();
+  else if (state.tab === 'register-buyer') root.innerHTML = renderRegisterBuyerPage();
+  else if (state.tab === 'register-merchant') root.innerHTML = renderRegisterMerchantPage();
+  else if (state.tab === 'beranda') root.innerHTML = renderBeranda();
+  else if (state.tab === 'jelajah') root.innerHTML = renderJelajah();
+  else if (state.tab === 'keranjang') root.innerHTML = renderKeranjang();
+  else if (state.tab === 'favorit') root.innerHTML = renderFavorit();
+  else if (state.tab === 'riwayat') root.innerHTML = renderRiwayat();
+  else if (state.tab === 'kurasi') root.innerHTML = renderKurasi();
+  else if (state.tab === 'kurasi-detail') root.innerHTML = renderKurasiDetail();
+  else if (state.tab === 'detail') root.innerHTML = renderDetailUmkm();
+  else if (state.tab === 'mitra') root.innerHTML = renderMitra();
+
+  bindViewEvents();
+  updateCartUI();
+  initScrollReveal();
+}
+
+function bindViewEvents() {
+  document.querySelectorAll('#view-container [data-nav-route]').forEach((el) => {
+    el.onclick = (e) => {
+      e.preventDefault();
+      navigateTo(el.dataset.navRoute);
+    };
+  });
+
+  document.querySelectorAll('.faq-item').forEach((det) => {
+    det.ontoggle = () => {
+      const sum = det.querySelector('summary');
+      if (sum) sum.setAttribute('aria-expanded', det.open ? 'true' : 'false');
+    };
+  });
+
+  document.querySelectorAll('[data-landing-cat]').forEach((btn) => {
+    btn.onclick = async () => {
+      state.filters.category = btn.dataset.landingCat;
+      await fetchUmkmList();
+      navigateTo('beranda');
+    };
+  });
+
+  // Auth controls
+  document.querySelectorAll('[data-login-role]').forEach((btn) => {
+    btn.onclick = () => { state.loginRole = btn.dataset.loginRole; state.authStep = 'form'; state.authError = ''; render(); };
+  });
+
+  document.querySelectorAll('[data-login-mode]').forEach((btn) => {
+    btn.onclick = () => { state.loginMode = btn.dataset.loginMode; state.authStep = 'form'; state.authError = ''; hideOtpSimBanner(); render(); };
+  });
+
+  document.querySelectorAll('[data-auth-method]').forEach((btn) => {
+    btn.onclick = () => { state.authMethod = btn.dataset.authMethod; state.authError = ''; render(); };
+  });
+
+  const backAuthForm = document.getElementById('btn-auth-back-form');
+  if (backAuthForm) backAuthForm.onclick = () => { state.authStep = 'form'; state.authError = ''; hideOtpSimBanner(); render(); };
+
+  const resendOtpBtn = document.getElementById('btn-resend-otp');
+  if (resendOtpBtn) {
+    resendOtpBtn.onclick = async () => {
+      state.authError = '';
+      const purpose = state.tab === 'login' ? 'login' : 'register';
+      const role = state.tab === 'login' ? state.loginRole : (state.tab === 'register-merchant' ? 'mitra' : 'buyer');
+      try {
+        const res = await api('/api/auth/request-otp', {
+          method: 'POST',
+          body: JSON.stringify({ method: state.authMethod, identifier: state.authIdentifier, purpose, role })
+        });
+        if (res.data?.dev_otp) showOtpSimBanner(state.authMethod, res.data.identifier, res.data.dev_otp);
+        showToast('Kode OTP baru telah dikirim');
+      } catch (err) {
+        state.authError = err.message;
+        render();
+      }
+    };
+  }
+
+  // Login with Password (DB-backed scrypt check)
+  const pageLoginPwForm = document.getElementById('form-page-login-password');
+  if (pageLoginPwForm) {
+    pageLoginPwForm.onsubmit = async (e) => {
+      e.preventDefault();
+      state.authError = '';
+      const idVal = document.getElementById('login-pw-id').value.trim();
+      const pwVal = document.getElementById('login-pw-pass').value;
+      const method = idVal.includes('@') ? 'email' : 'wa';
+      state.authIdentifier = idVal;
+      try {
+        const res = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            method,
+            identifier: idVal,
+            password: pwVal,
+            role: state.loginRole,
+            client_id: state.clientId
+          })
+        });
+        saveSession(res.data.token, res.data.user);
+        showToast(`Selamat datang, ${res.data.user.name}!`);
+        navigateTo(state.loginRole === 'mitra' ? 'mitra' : 'beranda');
+      } catch (err) {
+        state.authError = err.message;
+        render();
+      }
+    };
+  }
+
+  // Login OTP step 1
+  const pageLoginForm = document.getElementById('form-page-login');
+  if (pageLoginForm) {
+    pageLoginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      state.authError = '';
+      const idVal = document.getElementById('login-id').value.trim();
+      state.authIdentifier = idVal;
+      try {
+        const res = await api('/api/auth/request-otp', {
+          method: 'POST',
+          body: JSON.stringify({ method: state.authMethod, identifier: idVal, purpose: 'login', role: state.loginRole })
+        });
+        state.authStep = 'otp';
+        if (res.data?.dev_otp) showOtpSimBanner(state.authMethod, res.data.identifier, res.data.dev_otp);
+        render();
+      } catch (err) {
+        state.authError = err.message;
+        render();
+      }
+    };
+  }
+
+  // Login OTP step 2
+  const pageOtpForm = document.getElementById('form-page-otp');
+  if (pageOtpForm) {
+    pageOtpForm.onsubmit = async (e) => {
+      e.preventDefault();
+      state.authError = '';
+      const code = document.getElementById('login-otp').value.trim();
+      try {
+        const res = await api('/api/auth/verify-otp', {
+          method: 'POST',
+          body: JSON.stringify({
+            method: state.authMethod,
+            identifier: state.authIdentifier,
+            code,
+            purpose: 'login',
+            role: state.loginRole,
+            client_id: state.clientId
+          })
+        });
+        saveSession(res.data.token, res.data.user);
+        hideOtpSimBanner();
+        state.authStep = 'form';
+        showToast(`Selamat datang, ${res.data.user.name}!`);
+        navigateTo(state.loginRole === 'mitra' ? 'mitra' : 'beranda');
+      } catch (err) {
+        state.authError = err.message;
+        render();
+      }
+    };
+  }
+
+  // Register buyer step 1 & 2
+  const regBuyerForm = document.getElementById('form-register-buyer');
+  if (regBuyerForm) {
+    regBuyerForm.onsubmit = async (e) => {
+      e.preventDefault();
+      state.authError = '';
+      state.authName = document.getElementById('rb-name').value.trim();
+      state.authIdentifier = document.getElementById('rb-phone').value.trim();
+      state.authPassword = document.getElementById('rb-password').value;
+      state.authMethod = 'wa';
+      try {
+        const res = await api('/api/auth/request-otp', {
+          method: 'POST',
+          body: JSON.stringify({ method: 'wa', identifier: state.authIdentifier, purpose: 'register', role: 'buyer' })
+        });
+        state.authStep = 'otp';
+        if (res.data?.dev_otp) showOtpSimBanner('wa', res.data.identifier, res.data.dev_otp);
+        render();
+      } catch (err) {
+        state.authError = err.message;
+        render();
+      }
+    };
+  }
+
+  const regBuyerOtpForm = document.getElementById('form-register-buyer-otp');
+  if (regBuyerOtpForm) {
+    regBuyerOtpForm.onsubmit = async (e) => {
+      e.preventDefault();
+      state.authError = '';
+      const code = document.getElementById('rb-otp').value.trim();
+      try {
+        const res = await api('/api/auth/verify-otp', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: state.authName,
+            method: 'wa',
+            identifier: state.authIdentifier,
+            password: state.authPassword,
+            code,
+            purpose: 'register',
+            role: 'buyer',
+            client_id: state.clientId
+          })
+        });
+        saveSession(res.data.token, res.data.user);
+        hideOtpSimBanner();
+        state.authStep = 'form';
+        state.authPassword = '';
+        showToast('Akun pembeli berhasil didaftarkan!');
+        navigateTo('beranda');
+      } catch (err) {
+        state.authError = err.message;
+        render();
+      }
+    };
+  }
+
+  // Register Merchant Step 1 (Auth + OTP)
+  const rmAuthStart = document.getElementById('form-rm-auth-start');
+  if (rmAuthStart) {
+    rmAuthStart.onsubmit = async (e) => {
+      e.preventDefault();
+      state.authError = '';
+      state.authName = document.getElementById('rm-auth-name').value.trim();
+      state.authIdentifier = document.getElementById('rm-auth-phone').value.trim();
+      state.authPassword = document.getElementById('rm-auth-password').value;
+      state.authMethod = 'wa';
+      try {
+        const res = await api('/api/auth/request-otp', {
+          method: 'POST',
+          body: JSON.stringify({ method: 'wa', identifier: state.authIdentifier, purpose: 'register', role: 'mitra' })
+        });
+        state.authStep = 'otp';
+        if (res.data?.dev_otp) showOtpSimBanner('wa', res.data.identifier, res.data.dev_otp);
+        render();
+      } catch (err) {
+        state.authError = err.message;
+        render();
+      }
+    };
+  }
+
+  const rmAuthOtp = document.getElementById('form-rm-auth-otp');
+  if (rmAuthOtp) {
+    rmAuthOtp.onsubmit = async (e) => {
+      e.preventDefault();
+      state.authError = '';
+      const code = document.getElementById('rm-otp').value.trim();
+      try {
+        const res = await api('/api/auth/verify-otp', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: state.authName,
+            method: 'wa',
+            identifier: state.authIdentifier,
+            password: state.authPassword,
+            code,
+            purpose: 'register',
+            role: 'mitra',
+            client_id: state.clientId
+          })
+        });
+        saveSession(res.data.token, res.data.user);
+        hideOtpSimBanner();
+        state.authStep = 'form';
+        state.authPassword = '';
+        showToast('Akun terverifikasi! Lengkapi data usaha Anda.');
+        render();
+      } catch (err) {
+        state.authError = err.message;
+        render();
+      }
+    };
+  }
+
+  // Register Merchant Step 2 (Create Store)
+  const regMerchForm = document.getElementById('form-page-register-merchant');
+  if (regMerchForm) {
+    regMerchForm.onsubmit = async (e) => {
+      e.preventDefault();
+      state.authError = '';
+      const fd = new FormData(regMerchForm);
+      try {
+        const res = await api('/api/umkm', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: fd.get('name'),
+            category: fd.get('category'),
+            district: fd.get('district'),
+            address: fd.get('address'),
+            landmark: fd.get('landmark'),
+            whatsapp: fd.get('whatsapp'),
+            description: fd.get('description')
+          })
+        });
+        if (state.user) {
+          saveSession(state.token, { ...state.user, role: 'mitra' });
+        }
+        state.mitraUmkmId = res.data.id;
+        await Promise.all([fetchUmkmList(), fetchPlatformStats()]);
+        showToast('Usaha UMKM Anda berhasil didaftarkan!');
+        navigateTo('mitra/dashboard');
+      } catch (err) {
+        state.authError = err.message;
+        render();
+      }
+    };
+  }
+
+  // Search & filters
+  const searchEl = document.getElementById('search-input');
+  if (searchEl) {
+    searchEl.oninput = (e) => {
+      state.filters.q = e.target.value;
+      clearTimeout(bindViewEvents._st);
+      bindViewEvents._st = setTimeout(async () => {
+        await fetchUmkmList();
+        render();
+        const again = document.getElementById('search-input');
+        if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+      }, 220);
+    };
+  }
+
+  const distBtn = document.getElementById('btn-open-district-picker');
+  if (distBtn) distBtn.onclick = openDistrictPickerModal;
+
+  document.querySelectorAll('[data-cat]').forEach((btn) => {
+    btn.onclick = async () => {
+      state.filters.category = btn.dataset.cat;
+      await fetchUmkmList();
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-need]').forEach((btn) => {
+    btn.onclick = () => {
+      const next = btn.dataset.need;
+      state.filters.needTag = state.filters.needTag === next ? 'Semua' : next;
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-clear-filter]').forEach((btn) => {
+    btn.onclick = async () => {
+      const k = btn.dataset.clearFilter;
+      let refetch = false;
+      if (k === 'q') { state.filters.q = ''; refetch = true; }
+      else if (k === 'category') { state.filters.category = 'Semua'; refetch = true; }
+      else if (k === 'district') { state.filters.district = 'Semua Lokasi'; refetch = true; }
+      else if (k === 'needTag') state.filters.needTag = 'Semua';
+      else if (k === 'openOnly') state.filters.openOnly = false;
+      else if (k === 'nearbyOnly') state.filters.nearbyOnly = false;
+      if (refetch) await fetchUmkmList();
+      render();
+    };
+  });
+
+  const resetHandler = async () => {
+    state.filters = { q: '', category: 'Semua', district: 'Semua Lokasi', needTag: 'Semua', openOnly: false, nearbyOnly: false };
+    await fetchUmkmList();
+    render();
+  };
+  const r1 = document.getElementById('btn-reset-filters');
+  if (r1) r1.onclick = resetHandler;
+  const r2 = document.getElementById('btn-reset-filters-empty');
+  if (r2) r2.onclick = resetHandler;
+
+  const openOnlyBtn = document.getElementById('btn-open-only');
+  if (openOnlyBtn) openOnlyBtn.onclick = () => { state.filters.openOnly = !state.filters.openOnly; render(); };
+
+  const nearbyBtn = document.getElementById('btn-nearby-only');
+  if (nearbyBtn) nearbyBtn.onclick = () => { state.filters.nearbyOnly = !state.filters.nearbyOnly; render(); };
+
+  document.querySelectorAll('[data-jmode]').forEach((btn) => {
+    btn.onclick = () => { state.jelajahMode = btn.dataset.jmode; render(); };
+  });
+
+  document.querySelectorAll('[data-radar-pin]').forEach((btn) => {
+    btn.onclick = () => { state.radarSelectedId = Number(btn.dataset.radarPin); render(); };
+  });
+
+  document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+    btn.onclick = () => navigateTo(btn.dataset.jumpTab);
+  });
+
+  document.querySelectorAll('[data-open-kurasi]').forEach((btn) => {
+    btn.onclick = () => openKurasiDetail(btn.dataset.openKurasi);
+  });
+
+  document.querySelectorAll('[data-fav-id]').forEach((btn) => {
+    btn.onclick = (e) => toggleFavorite(Number(btn.dataset.favId), e);
+  });
+
+  document.querySelectorAll('[data-open-umkm]').forEach((el) => {
+    el.onclick = () => openUmkmDetail(Number(el.dataset.openUmkm));
+  });
+
+  const backBtn = document.getElementById('btn-back-beranda');
+  if (backBtn) backBtn.onclick = () => navigateTo(state.lastBuyerTab || 'beranda');
+
+  document.querySelectorAll('[data-dtab]').forEach((b) => {
+    b.onclick = () => { state.detailTab = b.dataset.dtab; render(); };
+  });
+
+  document.querySelectorAll('[data-stop-prop]').forEach((el) => {
+    el.onclick = (e) => e.stopPropagation();
+  });
+
+  document.querySelectorAll('[data-open-menu]').forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); openMenuItemModal(Number(b.dataset.openMenu)); };
+  });
+
+  document.querySelectorAll('[data-quick-dec]').forEach((b) => {
+    b.onclick = async (e) => {
+      e.stopPropagation();
+      const menuId = Number(b.dataset.quickDec);
+      const idx = state.cart.items.findIndex((it) => Number(it.menuId) === menuId);
+      if (idx >= 0) {
+        if (state.cart.items[idx].qty > 1) state.cart.items[idx].qty--;
+        else state.cart.items.splice(idx, 1);
+        if (!state.cart.items.length) state.cart = { umkmId: null, umkmName: '', whatsapp: '', items: [] };
+        await syncCartToServer();
+        render();
+      }
+    };
+  });
+
+  // Review submit
+  const revForm = document.getElementById('form-add-review');
+  if (revForm && state.selectedUmkm) {
+    revForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(revForm);
+      try {
+        await api(`/api/umkm/${state.selectedUmkm.id}/reviews`, {
+          method: 'POST',
+          body: JSON.stringify({
+            author_name: String(fd.get('author_name') || '').trim(),
+            rating: Number(fd.get('rating')),
+            comment: String(fd.get('comment') || '').trim()
+          })
+        });
+        showToast('Ulasan terkirim!');
+        await openUmkmDetail(state.selectedUmkm.id, 'ulasan');
+        await fetchUmkmList();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  }
+
+  // Cart bindings
+  document.querySelectorAll('[data-cdec]').forEach((b) => {
+    b.onclick = async () => {
+      const i = Number(b.dataset.cdec);
+      if (state.cart.items[i].qty > 1) state.cart.items[i].qty--;
+      else state.cart.items.splice(i, 1);
+      if (!state.cart.items.length) {
+        state.cart = { umkmId: null, umkmName: '', whatsapp: '', items: [] };
+        state.cartVoucher = null;
+      }
+      await syncCartToServer();
+      render();
+    };
+  });
+  document.querySelectorAll('[data-cinc]').forEach((b) => {
+    b.onclick = async () => {
+      state.cart.items[Number(b.dataset.cinc)].qty++;
+      await syncCartToServer();
+      render();
+    };
+  });
+  document.querySelectorAll('[data-crem]').forEach((b) => {
+    b.onclick = async () => {
+      state.cart.items.splice(Number(b.dataset.crem), 1);
+      if (!state.cart.items.length) {
+        state.cart = { umkmId: null, umkmName: '', whatsapp: '', items: [] };
+        state.cartVoucher = null;
+      }
+      await syncCartToServer();
+      render();
+    };
+  });
+  const clearCartBtn = document.getElementById('btn-clear-cart');
+  if (clearCartBtn) {
+    clearCartBtn.onclick = async () => {
+      state.cart = { umkmId: null, umkmName: '', whatsapp: '', items: [] };
+      state.cartVoucher = null;
+      await syncCartToServer();
+      render();
+    };
+  }
+  document.querySelectorAll('[data-deliv]').forEach((b) => {
+    b.onclick = () => { state.cartDelivery = b.dataset.deliv; render(); };
+  });
+  document.querySelectorAll('[data-ptime]').forEach((b) => {
+    b.onclick = () => { state.cartPickupTime = b.dataset.ptime; render(); };
+  });
+  const cName = document.getElementById('cart-buyer-name');
+  if (cName) cName.oninput = (e) => { state.cartBuyerName = e.target.value; };
+  const cNotes = document.getElementById('cart-notes');
+  if (cNotes) cNotes.oninput = (e) => { state.cartNotes = e.target.value; };
+  const cCustom = document.getElementById('cart-pickup-custom');
+  if (cCustom) cCustom.oninput = (e) => { state.cartPickupCustom = e.target.value; };
+  const cVouch = document.getElementById('cart-voucher-input');
+  if (cVouch) cVouch.oninput = (e) => { state.cartVoucherInput = e.target.value.toUpperCase(); };
+
+  // REAL Backend Voucher Validation
+  const applyVBtn = document.getElementById('btn-apply-voucher');
+  if (applyVBtn) {
+    applyVBtn.onclick = async () => {
+      const code = (state.cartVoucherInput || '').trim().toUpperCase();
+      const { subtotal } = getCartTotals();
+      if (!code) {
+        state.cartVoucher = null;
+        state.cartVoucherMsg = 'Masukkan kode voucher terlebih dahulu';
+        state.cartVoucherErr = true;
+        render();
+        return;
+      }
+      try {
+        const res = await api('/api/vouchers/validate', {
+          method: 'POST',
+          body: JSON.stringify({ code, umkm_id: state.cart.umkmId, subtotal })
+        });
+        state.cartVoucher = res.data;
+        state.cartVoucherMsg = '';
+        state.cartVoucherErr = false;
+        showToast(`Voucher ${res.data.code} diterapkan!`);
+        render();
+      } catch (err) {
+        state.cartVoucher = null;
+        state.cartVoucherMsg = err.message;
+        state.cartVoucherErr = true;
+        render();
+      }
+    };
+  }
+
+  const goCheckoutBtn = document.getElementById('btn-go-checkout');
+  if (goCheckoutBtn) goCheckoutBtn.onclick = () => { state.cartStep = 'checkout'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const backToCartBtn = document.getElementById('btn-back-to-cart');
+  if (backToCartBtn) backToCartBtn.onclick = () => { state.cartStep = 'cart'; render(); };
+
+  // REAL Backend Order Creation
+  const checkoutWaBtn = document.getElementById('btn-checkout-wa');
+  if (checkoutWaBtn) {
+    checkoutWaBtn.onclick = async () => {
+      const effectiveTime = state.cartPickupTime === 'Jam lain' ? (state.cartPickupCustom || 'Sesuai kesepakatan') : state.cartPickupTime;
+      try {
+        const res = await api('/api/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            umkm_id: state.cart.umkmId,
+            client_id: getActiveScopeId(),
+            buyer_name: state.cartBuyerName || state.user?.name || 'Pembeli LOKALIN',
+            delivery_method: state.cartDelivery,
+            pickup_time: effectiveTime,
+            voucher_code: state.cartVoucher?.code || null,
+            notes: state.cartNotes,
+            items: state.cart.items
+          })
+        });
+        state.cart = { umkmId: null, umkmName: '', whatsapp: '', items: [] };
+        state.cartVoucher = null;
+        state.cartStep = 'cart';
+        await syncCartToServer();
+        await fetchOrderHistory();
+        window.open(res.data.wa_url, '_blank', 'noopener');
+        showToast('Pesanan siap dikirim ke WhatsApp & tersimpan di riwayat!');
+        navigateTo('riwayat');
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  }
+
+  // REAL Backend Reorder
+  document.querySelectorAll('[data-reorder-id]').forEach((btn) => {
+    btn.onclick = async () => {
+      try {
+        const res = await api(`/api/orders/${btn.dataset.reorderId}/reorder`, { method: 'POST' });
+        const d = res.data;
+        state.cart = {
+          umkmId: d.umkm_id,
+          umkmName: d.umkm_name,
+          whatsapp: d.whatsapp,
+          items: d.items || []
+        };
+        state.cartStep = 'cart';
+        await syncCartToServer();
+        showToast(`Keranjang diisi ulang dari ${d.umkm_name}`);
+        navigateTo('keranjang');
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  });
+
+  // Mitra bindings
+  const storeSel = document.getElementById('mitra-store-select');
+  if (storeSel) {
+    storeSel.onchange = async (e) => {
+      state.mitraUmkmId = Number(e.target.value);
+      await loadMerchantStoresAndData();
+      render();
+    };
+  }
+
+  const verifyBtn = document.getElementById('btn-submit-verification');
+  if (verifyBtn) {
+    verifyBtn.onclick = async () => {
+      try {
+        const res = await api(`/api/umkm/${state.mitraUmkmId}/verification`, {
+          method: 'POST',
+          body: JSON.stringify({ file_name: 'foto-depan-toko.jpg', note: 'Pengajuan verifikasi merchant' })
+        });
+        await loadMerchantStoresAndData();
+        showToast(res.is_verified ? 'Toko Anda telah terverifikasi!' : 'Pengajuan verifikasi terkirim (menunggu peninjauan).');
+        render();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  }
+
+  const jumpKatalogBtn = document.getElementById('btn-jump-katalog');
+  if (jumpKatalogBtn) jumpKatalogBtn.onclick = () => navigateTo('mitra/katalog');
+
+  document.querySelectorAll('[data-mitra-tab]').forEach((btn) => {
+    btn.onclick = () => {
+      state.mitraSubTab = btn.dataset.mitraTab;
+      navigateTo(`mitra/${state.mitraSubTab}`);
+    };
+  });
+
+  const sidebarLogoutBtn = document.getElementById('btn-sidebar-logout');
+  if (sidebarLogoutBtn) sidebarLogoutBtn.onclick = confirmLogout;
+
+  const addMenuBtn = document.getElementById('btn-add-menu');
+  if (addMenuBtn) addMenuBtn.onclick = openAddMenuModal;
+  const addMenuEmpty = document.getElementById('btn-add-menu-empty');
+  if (addMenuEmpty) addMenuEmpty.onclick = openAddMenuModal;
+
+  document.querySelectorAll('[data-toggle-menu]').forEach((b) => {
+    b.onclick = async () => {
+      try {
+        const nextActive = b.dataset.active !== '1';
+        await api(`/api/menus/${b.dataset.toggleMenu}`, { method: 'PATCH', body: JSON.stringify({ is_active: nextActive }) });
+        await loadMerchantStoresAndData();
+        showToast(nextActive ? 'Menu diaktifkan' : 'Menu ditandai stok habis');
+        render();
+      } catch (err) { showToast(err.message); }
+    };
+  });
+
+  document.querySelectorAll('[data-edit-menu]').forEach((b) => {
+    b.onclick = () => openEditMenuModal(Number(b.dataset.editMenu));
+  });
+
+  document.querySelectorAll('[data-del-menu]').forEach((b) => {
+    b.onclick = async () => {
+      if (!confirm('Hapus menu ini dari katalog?')) return;
+      try {
+        await api(`/api/menus/${b.dataset.delMenu}`, { method: 'DELETE' });
+        await loadMerchantStoresAndData();
+        showToast('Menu dihapus');
+        render();
+      } catch (err) { showToast(err.message); }
+    };
+  });
+
+  const applyAllDays = document.getElementById('btn-apply-all-days');
+  if (applyAllDays) {
+    applyAllDays.onclick = () => {
+      const monOpen = document.querySelector('.sched-open[data-day="0"]')?.value || '08:00';
+      const monClose = document.querySelector('.sched-close[data-day="0"]')?.value || '22:00';
+      document.querySelectorAll('.sched-open').forEach((el) => { el.value = monOpen; });
+      document.querySelectorAll('.sched-close').forEach((el) => { el.value = monClose; });
+      showToast('Jam Senin diterapkan ke semua hari');
+    };
+  }
+
+  document.querySelectorAll('.sched-toggle').forEach((cb) => {
+    cb.onchange = () => {
+      const day = cb.dataset.day;
+      const row = document.querySelector(`[data-day-row="${day}"]`);
+      const openIn = document.querySelector(`.sched-open[data-day="${day}"]`);
+      const closeIn = document.querySelector(`.sched-close[data-day="${day}"]`);
+      if (row) row.classList.toggle('disabled', !cb.checked);
+      if (openIn) openIn.disabled = !cb.checked;
+      if (closeIn) closeIn.disabled = !cb.checked;
+    };
+  });
+
+  const schedForm = document.getElementById('form-schedules');
+  if (schedForm) {
+    schedForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const schedules = [0, 1, 2, 3, 4, 5, 6].map((day) => ({
+        day_index: day,
+        is_open: Boolean(document.querySelector(`.sched-toggle[data-day="${day}"]`)?.checked),
+        open_time: document.querySelector(`.sched-open[data-day="${day}"]`)?.value || '08:00',
+        close_time: document.querySelector(`.sched-close[data-day="${day}"]`)?.value || '22:00'
+      }));
+      try {
+        await api(`/api/umkm/${state.mitraUmkmId}/schedules`, { method: 'PUT', body: JSON.stringify({ schedules }) });
+        await loadMerchantStoresAndData();
+        showToast('Jam buka disimpan');
+        render();
+      } catch (err) { showToast(err.message); }
+    };
+  }
+
+  const scForm = document.getElementById('form-special-closure');
+  if (scForm) {
+    scForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(scForm);
+      try {
+        await api(`/api/umkm/${state.mitraUmkmId}/special-closures`, {
+          method: 'POST',
+          body: JSON.stringify({ date: fd.get('date'), reason: fd.get('reason') })
+        });
+        await loadMerchantStoresAndData();
+        showToast('Jadwal libur khusus ditambahkan');
+        render();
+      } catch (err) { showToast(err.message); }
+    };
+  }
+
+  document.querySelectorAll('[data-rfilter]').forEach((b) => {
+    b.onclick = () => { state.reviewFilter = b.dataset.rfilter; render(); };
+  });
+
+  document.querySelectorAll('[data-reply-form]').forEach((form) => {
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const reply = String(new FormData(form).get('reply') || '').trim();
+      if (!reply) return;
+      try {
+        await api(`/api/reviews/${form.dataset.replyForm}/reply`, { method: 'PATCH', body: JSON.stringify({ reply }) });
+        await loadMerchantStoresAndData();
+        showToast('Tanggapan ulasan tersimpan');
+        render();
+      } catch (err) { showToast(err.message); }
+    };
+  });
+
+  document.querySelectorAll('[data-buy-pkg]').forEach((b) => {
+    b.onclick = async () => {
+      const code = b.dataset.buyPkg;
+      const pkg = state.promoPackages.find((p) => p.code === code);
+      if (!pkg) return;
+      if (Number(pkg.price) === 0) {
+        try {
+          await api(`/api/umkm/${state.mitraUmkmId}/package`, { method: 'PATCH', body: JSON.stringify({ package_tier: 'dasar' }) });
+          await loadMerchantStoresAndData();
+          await fetchUmkmList();
+          showToast('Paket dikembalikan ke Dasar');
+          render();
+        } catch (err) { showToast(err.message); }
+      } else {
+        openPromoCheckoutModal(pkg);
+      }
+    };
+  });
+
+  const mitraPhotoInput = document.getElementById('mitra-photo-file');
+  if (mitraPhotoInput) {
+    mitraPhotoInput.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const lbl = document.getElementById('mitra-photo-label');
+      const prev = document.getElementById('mitra-photo-preview');
+      const hiddenUrl = document.getElementById('mitra-photo-url');
+      if (lbl) lbl.textContent = 'Mengunggah foto...';
+      try {
+        const uploadedUrl = await uploadMenuImageFile(file);
+        if (hiddenUrl) hiddenUrl.value = uploadedUrl;
+        if (prev) prev.innerHTML = `<img src="${esc(uploadedUrl)}" alt="Pratinjau foto toko" />`;
+        if (lbl) lbl.textContent = file.name;
+      } catch (err) {
+        if (lbl) lbl.textContent = 'Pilih foto dari perangkat';
+        showToast(err.message);
+      }
+    };
+  }
+
+  const mitraProfileForm = document.getElementById('form-mitra-profile');
+  if (mitraProfileForm) {
+    mitraProfileForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('btn-save-mitra-profile');
+      if (saveBtn) saveBtn.disabled = true;
+      const fd = new FormData(mitraProfileForm);
+      try {
+        await api(`/api/umkm/${state.mitraUmkmId}`, {
+          method: 'PATCH',
+          body: JSON.stringify({
+            name: fd.get('name'),
+            category: fd.get('category'),
+            district: fd.get('district'),
+            whatsapp: fd.get('whatsapp'),
+            phone: fd.get('phone'),
+            address: fd.get('address'),
+            landmark: fd.get('landmark'),
+            price_range: fd.get('price_range'),
+            description: fd.get('description'),
+            story: fd.get('story'),
+            image_url: fd.get('image_url')
+          })
+        });
+        await loadMerchantStoresAndData();
+        await fetchUmkmList();
+        showToast('Profil toko diperbarui');
+        render();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    };
+  }
+}
+
+// ---------- URL HASH ROUTING & INIT ----------
+let ignoreHashChange = false;
+function setHashSilent(route) {
+  const target = `#${route}`;
+  if (window.location.hash !== target) {
+    ignoreHashChange = true;
+    window.location.hash = target;
+    setTimeout(() => { ignoreHashChange = false; }, 30);
+  }
+}
+
+async function navigateTo(route, updateHash = true) {
+  state.authStep = 'form';
+  state.authError = '';
+  state.authIdentifier = '';
+  state.authName = '';
+  hideOtpSimBanner();
+
+  let clean = String(route || 'landing').replace(/^#/, '');
+
+  // Strict Workspace Role Isolation:
+  // Merchant stays in Portal Merchant (plus register-merchant for adding a branch).
+  // Buyer stays in Buyer Workspace (cannot access Portal Merchant).
+  if (state.user?.role === 'mitra') {
+    const allowedMitra = clean === 'mitra' || clean.startsWith('mitra/') || clean === 'register-merchant';
+    if (!allowedMitra) {
+      if (['login', 'login-mitra', 'register-buyer', 'beranda', 'jelajah', 'keranjang', 'favorit', 'riwayat'].includes(clean)) {
+        showToast('Anda masih masuk sebagai Merchant. Keluar terlebih dahulu untuk masuk sebagai Pembeli.');
+      }
+      clean = `mitra/${state.mitraSubTab || 'dashboard'}`;
+    }
+  } else if (state.user?.role === 'buyer') {
+    const blockedForBuyer =
+      clean === 'mitra' ||
+      clean.startsWith('mitra/') ||
+      ['register-merchant', 'login', 'login-mitra', 'register-buyer'].includes(clean);
+    if (blockedForBuyer) {
+      showToast('Anda masuk sebagai Pembeli. Keluar terlebih dahulu untuk masuk sebagai Merchant.');
+      clean = 'beranda';
+    }
+  } else if (clean === 'mitra' || clean.startsWith('mitra/')) {
+    clean = 'login-mitra';
+  }
+
+  if (clean.startsWith('umkm/')) {
+    const id = Number(clean.split('/')[1]);
+    if (id) return openUmkmDetail(id);
+  }
+  if (clean.startsWith('kurasi/')) {
+    const slug = clean.split('/')[1];
+    if (slug) return openKurasiDetail(slug);
+  }
+
+  if (clean === 'login-mitra') {
+    state.loginRole = 'mitra';
+    state.tab = 'login';
+  } else if (clean === 'login') {
+    state.loginRole = 'buyer';
+    state.tab = 'login';
+  } else if (clean === 'mitra' || clean.startsWith('mitra/')) {
+    const sub = clean.split('/')[1];
+    if (sub && MITRA_TABS.some((t) => t.id === sub)) state.mitraSubTab = sub;
+    state.role = 'mitra';
+    state.tab = 'mitra';
+    if (updateHash) setHashSilent(`mitra/${state.mitraSubTab}`);
+    syncHeaderAndNav();
+    await loadMerchantStoresAndData();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  } else if (['landing', 'register-buyer', 'register-merchant'].includes(clean)) {
+    state.tab = clean;
+  } else {
+    state.role = 'buyer';
+    state.tab = ['beranda', 'jelajah', 'keranjang', 'favorit', 'riwayat', 'kurasi'].includes(clean) ? clean : 'beranda';
+    if (state.tab === 'keranjang') state.cartStep = 'cart';
+    if (state.tab === 'riwayat') await fetchOrderHistory();
+  }
+
+  if (updateHash) setHashSilent(clean);
+  syncHeaderAndNav();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.addEventListener('hashchange', () => {
+  if (ignoreHashChange) return;
+  const h = window.location.hash.replace('#', '') || 'landing';
+  navigateTo(h, false);
+});
+
+document.getElementById('btn-home-logo').onclick = () => {
+  if (state.user?.role === 'mitra') return navigateTo('mitra/dashboard');
+  if (state.user?.role === 'buyer') return navigateTo('beranda');
+  return navigateTo('landing');
+};
+document.getElementById('btn-sticky-cart').onclick = () => navigateTo('keranjang');
+document.getElementById('modal-backdrop').onclick = (e) => {
+  if (e.target.id === 'modal-backdrop') closeModal();
+};
+
+(async function init() {
+  // Restore & validate session with backend /api/auth/me
+  if (state.token) {
+    try {
+      const me = await api('/api/auth/me');
+      if (me.data) {
+        saveSession(state.token, me.data);
+      } else {
+        saveSession('', null);
+      }
+    } catch {
+      saveSession('', null);
+    }
+  }
+
+  await Promise.all([
+    fetchPlatformStats(),
+    fetchUmkmList(),
+    fetchCurations(),
+    fetchPromoPackages()
+  ]);
+  await loadCartFromServer();
+
+  const initialHash = window.location.hash.replace('#', '') || 'landing';
+  await navigateTo(initialHash, false);
+})();
