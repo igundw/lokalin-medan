@@ -1372,13 +1372,14 @@ function getMerchantBranchQuota() {
   const rank = { dasar: 0, naik_kelas: 1, sultan: 2 };
   const maxByTier = { dasar: 1, naik_kelas: 3, sultan: 5 };
   let highestTier = 'dasar';
-  for (const st of (state.mitraStores || [])) {
+  const stores = state.merchantStores || [];
+  for (const st of stores) {
     const t = st.package_tier || 'dasar';
     if ((rank[t] ?? 0) > (rank[highestTier] ?? 0)) highestTier = t;
   }
-  const count = (state.mitraStores || []).length;
+  const count = stores.length;
   const maxStores = maxByTier[highestTier] ?? 1;
-  return { count, maxStores, tier: highestTier, canAdd: count < maxStores };
+  return { count, maxStores, tier: highestTier, canAdd: count > 0 && count < maxStores };
 }
 
 function renderRegisterMerchantPage() {
@@ -2399,7 +2400,14 @@ function renderMitra() {
     chart_series: []
   };
   const unreplied = (m.reviews || []).filter((r) => !r.reply);
-  const tierName = m.package_tier === 'sultan' ? 'Eksklusif Sultan' : m.package_tier === 'naik_kelas' ? 'Usaha Naik Kelas' : 'Dasar (Gratis)';
+  const tier = m.package_tier || 'dasar';
+  const tierName = tier === 'sultan' ? 'Eksklusif Sultan' : tier === 'naik_kelas' ? 'Usaha Naik Kelas' : 'Dasar (Gratis)';
+  const tierBadgeHtml = tier === 'sultan'
+    ? `<span class="mitra-tier-badge tier-sultan">${icon('award', 13)} <span>Eksklusif Sultan</span></span>`
+    : tier === 'naik_kelas'
+      ? `<span class="mitra-tier-badge tier-naik-kelas">${icon('trending-up', 13)} <span>Unggulan · Naik Kelas</span></span>`
+      : `<span class="mitra-tier-badge tier-dasar"><span>Dasar · Gratis</span></span>`;
+  const isPaidTier = tier === 'naik_kelas' || tier === 'sultan';
   const pkgs = state.promoPackages.length > 0 ? state.promoPackages : [];
   const topMenu = (m.menus || []).find((x) => x.is_bestseller && x.is_active) || (m.menus || [])[0] || null;
   const highlightImg = topMenu ? getMenuPhoto(topMenu, m) : getUmkmPhoto(m);
@@ -2414,15 +2422,15 @@ function renderMitra() {
   const hasStory = Boolean((m.story || '').trim());
 
   return `
-    <div class="mitra-shell">
+    <div class="mitra-shell" data-tier="${esc(tier)}">
       <aside class="mitra-sidebar" aria-label="Navigasi Portal Merchant">
         <div>
           <div class="mitra-sidebar-store">
             <div class="mitra-sidebar-store-row">
-              <div class="dash-store-mark">${icon('store', 16)}</div>
+              <div class="dash-store-mark">${icon(tier === 'sultan' ? 'award' : 'store', 16)}</div>
               <div style="min-width:0;">
-                <div style="font-size:14px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.name)}</div>
-                <div style="font-size:11.5px;color:var(--text-muted);">${esc(tierName)}</div>
+                <div class="mitra-sidebar-store-name">${esc(m.name)}</div>
+                <div style="margin-top:4px;">${tierBadgeHtml}</div>
               </div>
             </div>
           </div>
@@ -2444,6 +2452,12 @@ function renderMitra() {
         <div class="mitra-sidebar-footer">
           ${(() => {
             const q = getMerchantBranchQuota();
+            if (q.tier === 'dasar') {
+              return `<button type="button" class="mitra-nav-item" id="btn-add-branch-locked">
+                ${icon('lock', 18)}
+                <span>Cabang (paket berbayar)</span>
+              </button>`;
+            }
             return q.canAdd
               ? `<button type="button" class="mitra-nav-item" data-nav-route="register-merchant">
                   ${icon('plus', 18)}
@@ -2465,8 +2479,11 @@ function renderMitra() {
         <!-- Clean Workspace Header -->
         <div class="dash-header-bar">
           <div>
-            <h1 style="font-size:22px;line-height:1.2;">${esc(activeTabObj.label)}</h1>
-            <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h1 style="font-size:22px;line-height:1.2;">${esc(activeTabObj.label)}</h1>
+              ${tierBadgeHtml}
+            </div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
               ${state.mitraSubTab === 'profil'
                 ? `Perbarui informasi ${esc(m.name)} yang tampil di halaman pembeli`
                 : `${esc(m.name)} · ${esc(m.district)} · Terverifikasi WhatsApp`}
@@ -2483,6 +2500,24 @@ function renderMitra() {
         </div>
 
       ${state.mitraSubTab === 'dashboard' ? `
+        ${tier === 'sultan' ? `
+          <div class="tier-spotlight-banner is-sultan">
+            <div>
+              <div class="tier-spotlight-kicker">${icon('award', 15)} <span>Eksklusif Sultan aktif</span></div>
+              <div class="tier-spotlight-desc">Posisi teratas Beranda, slot sponsor kurasi tematik, insight lengkap, dan kuota hingga 5 toko termasuk cabang.</div>
+            </div>
+            <span class="tier-quota-pill tabular">${state.merchantStores.length}/5 toko</span>
+          </div>
+        ` : tier === 'naik_kelas' ? `
+          <div class="tier-spotlight-banner is-naik-kelas">
+            <div>
+              <div class="tier-spotlight-kicker">${icon('trending-up', 15)} <span>Usaha Naik Kelas aktif</span></div>
+              <div class="tier-spotlight-desc">Lencana Unggulan di kartu toko, prioritas pencarian Medan, insight jam ramai, dan kuota hingga 3 toko (2 cabang).</div>
+            </div>
+            <span class="tier-quota-pill tabular">${state.merchantStores.length}/3 toko</span>
+          </div>
+        ` : ''}
+
         <!-- Top Row: 3 KPI Cards with Area Sparklines -->
         <div class="dash-kpi-grid">
           <div class="dash-kpi-card">
@@ -2637,22 +2672,53 @@ function renderMitra() {
           </div>
         </div>
 
-        <!-- Bottom Grid: Main 7-Day Trend Chart + Menu Capacity & QR Kasir -->
+        <!-- Bottom Grid: Main 7-Day Trend Chart (Paid) / Locked (Free) + Menu Capacity & QR Kasir -->
         <div class="dash-bottom-grid">
-          <div class="dash-card">
-            <div class="dash-card-head" style="flex-wrap:wrap;">
-              <div>
-                <h2 class="dash-card-title">Tren kunjungan toko (7 hari)</h2>
-                <div style="font-size:12.5px;color:var(--text-muted);">Profil, katalog, dan klik pesanan WhatsApp</div>
+          ${isPaidTier ? `
+            <div class="dash-card">
+              <div class="dash-card-head" style="flex-wrap:wrap;">
+                <div>
+                  <h2 class="dash-card-title">Tren kunjungan toko (7 hari)</h2>
+                  <div style="font-size:12px;color:var(--text-muted);">Profil, katalog, dan klik pesanan WhatsApp</div>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-item"><span class="legend-dot" style="background:#2F4366;"></span> Profil</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#E59E2C;"></span> Katalog</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#8B3B08;"></span> Klik WA</span>
+                </div>
               </div>
-              <div class="chart-legend">
-                <span class="legend-item"><span class="legend-dot" style="background:#2F4366;"></span> Profil</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#E59E2C;"></span> Katalog</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#8B3B08;"></span> Klik WA</span>
+              ${renderMetricsLineChart(metrics.chart_series)}
+              <div class="dash-insight-strip">
+                ${state.mitraInsights && !state.mitraInsights.locked && state.mitraInsights.data?.has_data ? `
+                  <div>
+                    <div class="dash-insight-lbl">Jam ramai dicari</div>
+                    <div class="dash-insight-val tabular">${esc((state.mitraInsights.data.peak_hours || []).join(' · ') || 'Belum tersedia')}</div>
+                  </div>
+                  <div>
+                    <div class="dash-insight-lbl">Kecamatan peminat utama</div>
+                    <div class="dash-insight-val">${esc((state.mitraInsights.data.top_kecamatan || []).map((x) => x.kecamatan).join(', ') || 'Belum tersedia')}</div>
+                  </div>
+                ` : `
+                  <div style="font-size:13px;color:var(--text-secondary);">
+                    Insight jam ramai pembeli dan kecamatan peminat aktif untuk paket ${esc(tierName)}, dan akan terisi otomatis seiring kunjungan pembeli.
+                  </div>
+                `}
               </div>
             </div>
-            ${renderMetricsLineChart(metrics.chart_series)}
-          </div>
+          ` : `
+            <div class="dash-card dash-locked-card">
+              <div>
+                <div class="mitra-tier-badge tier-dasar" style="margin-bottom:10px;">${icon('lock', 13)} <span>Khusus paket berbayar</span></div>
+                <h2 class="dash-card-title" style="margin-bottom:6px;">Tren kunjungan &amp; insight pembeli</h2>
+                <p style="font-size:14px;color:var(--text-secondary);max-width:56ch;">
+                  Grafik kunjungan 7 hari, jam ramai pembeli, kecamatan peminat utama, lencana Unggulan, dan kuota cabang tersedia mulai dari paket Usaha Naik Kelas.
+                </p>
+              </div>
+              <div>
+                <button type="button" class="btn-primary btn-primary-sm" data-mitra-tab="promosi">Lihat paket promosi</button>
+              </div>
+            </div>
+          `}
 
           <div class="dash-card" style="justify-content:space-between;">
             <div>

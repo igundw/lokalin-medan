@@ -3371,6 +3371,148 @@ a {
   }
 }
 
+/* ---------- MITRA TIER BADGES & DASHBOARD DIFFERENTIATION ---------- */
+.mitra-sidebar-store-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mitra-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--radius-chip);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mitra-tier-badge.tier-dasar {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+
+.mitra-tier-badge.tier-naik-kelas {
+  background: var(--amber-wash);
+  color: var(--sienna);
+  border: 1px solid var(--amber);
+}
+
+.mitra-tier-badge.tier-sultan {
+  background: var(--navy);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+}
+
+.mitra-shell[data-tier="naik_kelas"] .mitra-sidebar-store {
+  background: var(--amber-wash);
+  border-color: var(--amber);
+}
+
+.mitra-shell[data-tier="sultan"] .mitra-sidebar-store {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+.mitra-shell[data-tier="sultan"] .mitra-sidebar-store-name {
+  color: #FFFFFF;
+}
+
+.mitra-shell[data-tier="sultan"] .dash-store-mark {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--gold);
+}
+
+.tier-spotlight-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-radius: var(--radius-card);
+  margin-bottom: 16px;
+}
+
+.tier-spotlight-banner.is-naik-kelas {
+  background: var(--amber-wash);
+  border: 1px solid var(--amber);
+  color: var(--text-primary);
+}
+
+.tier-spotlight-banner.is-sultan {
+  background: var(--navy);
+  color: #FFFFFF;
+}
+
+.tier-spotlight-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.tier-spotlight-banner.is-naik-kelas .tier-spotlight-kicker {
+  color: var(--sienna);
+}
+
+.tier-spotlight-banner.is-sultan .tier-spotlight-kicker {
+  color: var(--gold);
+}
+
+.tier-spotlight-desc {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.tier-quota-pill {
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.tier-spotlight-banner.is-naik-kelas .tier-quota-pill {
+  background: var(--surface);
+  color: var(--sienna);
+  border: 1px solid var(--hairline);
+}
+
+.dash-insight-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--hairline-strong);
+}
+
+.dash-insight-lbl {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.dash-insight-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-top: 2px;
+}
+
+.dash-locked-card {
+  justify-content: space-between;
+  background: var(--surface-2);
+  border-style: dashed;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .umkm-card:hover .photo-frame img,
   .featured-card:hover .photo-frame img {
