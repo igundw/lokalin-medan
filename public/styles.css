@@ -2696,6 +2696,16 @@ body.is-mitra .main-wrap.no-dock {
   align-items: start;
 }
 
+.chart-empty-state {
+  padding: 32px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+  background: var(--bg);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+}
+
 .chart-legend {
   display: flex;
   align-items: center;

@@ -2287,6 +2287,15 @@ function renderMetricsLineChart(series = []) {
     { label: 'Sab', views: 0, catalogs: 0, wa_clicks: 0 },
     { label: 'Min', views: 0, catalogs: 0, wa_clicks: 0 }
   ];
+  const hasAnyData = pts.some((p) => Number(p.views || 0) > 0 || Number(p.catalogs || 0) > 0 || Number(p.wa_clicks || 0) > 0);
+  if (!hasAnyData) {
+    return `
+      <div class="chart-empty-state">
+        Belum ada kunjungan. Grafik muncul setelah toko dilihat pembeli.
+      </div>
+    `;
+  }
+
   const W = 560;
   const H = 200;
   const padL = 36;
@@ -2303,6 +2312,7 @@ function renderMetricsLineChart(series = []) {
 
   const buildPath = (key) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xFor(i).toFixed(1)},${yFor(p[key]).toFixed(1)}`).join(' ');
   const gridLevels = [0, 0.25, 0.5, 0.75, 1];
+  const lastIdx = pts.length - 1;
 
   return `
     <div class="chart-svg-wrap">
@@ -2311,20 +2321,21 @@ function renderMetricsLineChart(series = []) {
           const y = padT + plotH * (1 - g);
           const lbl = Math.round(maxVal * g);
           return `
-            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(47,67,102,0.12)" stroke-dasharray="3,3" />
-            <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#717D91">${lbl}</text>
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(27,37,56,0.08)" />
+            <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="400" fill="#828C9E">${lbl}</text>
           `;
         }).join('')}
 
-        <path d="${buildPath('views')}" fill="none" stroke="#2F4366" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="${buildPath('catalogs')}" fill="none" stroke="#E59E2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="${buildPath('wa_clicks')}" fill="none" stroke="#8B3B08" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${buildPath('views')}" fill="none" stroke="#2F4366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${buildPath('catalogs')}" fill="none" stroke="#E59E2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="${buildPath('wa_clicks')}" fill="none" stroke="#8B3B08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+        <circle cx="${xFor(lastIdx).toFixed(1)}" cy="${yFor(pts[lastIdx].views).toFixed(1)}" r="4" fill="#2F4366" />
+        <circle cx="${xFor(lastIdx).toFixed(1)}" cy="${yFor(pts[lastIdx].catalogs).toFixed(1)}" r="4" fill="#E59E2C" />
+        <circle cx="${xFor(lastIdx).toFixed(1)}" cy="${yFor(pts[lastIdx].wa_clicks).toFixed(1)}" r="4" fill="#8B3B08" />
 
         ${pts.map((p, i) => `
-          <circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.views).toFixed(1)}" r="3.5" fill="#2F4366" />
-          <circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.catalogs).toFixed(1)}" r="3.5" fill="#E59E2C" />
-          <circle cx="${xFor(i).toFixed(1)}" cy="${yFor(p.wa_clicks).toFixed(1)}" r="3.5" fill="#8B3B08" />
-          <text x="${xFor(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#4A5568">${esc(p.label)}</text>
+          <text x="${xFor(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="400" fill="#828C9E">${esc(p.label)}</text>
         `).join('')}
       </svg>
     </div>
