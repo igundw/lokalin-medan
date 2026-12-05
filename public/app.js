@@ -2483,72 +2483,79 @@ function renderKurasiDetail() {
 }
 
 // ---------- PORTAL MITRA ----------
+const CHART_SERIES = [
+  { key: 'views', cls: 'views', name: 'Profil' },
+  { key: 'catalogs', cls: 'catalogs', name: 'Katalog' },
+  { key: 'wa_clicks', cls: 'wa', name: 'Klik WA' }
+];
+
+function niceChartScale(maxVal) {
+  const raw = Math.max(maxVal, 4) / 4;
+  const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+  const frac = raw / pow;
+  const step = (frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 5 ? 5 : 10) * pow;
+  const top = Math.ceil(maxVal / step) * step;
+  const ticks = [];
+  for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
+  return { top, ticks };
+}
+
 function renderMetricsLineChart(series = []) {
-  const pts = series.length ? series : [
-    { label: 'Sen', views: 0, catalogs: 0, wa_clicks: 0 },
-    { label: 'Sel', views: 0, catalogs: 0, wa_clicks: 0 },
-    { label: 'Rab', views: 0, catalogs: 0, wa_clicks: 0 },
-    { label: 'Kam', views: 0, catalogs: 0, wa_clicks: 0 },
-    { label: 'Jum', views: 0, catalogs: 0, wa_clicks: 0 },
-    { label: 'Sab', views: 0, catalogs: 0, wa_clicks: 0 },
-    { label: 'Min', views: 0, catalogs: 0, wa_clicks: 0 }
-  ];
-  const hasAnyData = pts.some((p) => Number(p.views || 0) > 0 || Number(p.catalogs || 0) > 0 || Number(p.wa_clicks || 0) > 0);
-  if (!hasAnyData) {
-    return `
-      <div class="chart-empty-state">
-        Belum ada kunjungan. Grafik muncul setelah toko dilihat pembeli.
-      </div>
-    `;
+  const pts = Array.isArray(series) ? series : [];
+  const num = (p, k) => Number(p?.[k] || 0);
+  const hasData = pts.length > 1 && pts.some((p) => CHART_SERIES.some((s) => num(p, s.key) > 0));
+  if (!hasData) {
+    return `<div class="chart-empty"><p>Belum ada kunjungan. Grafik muncul setelah toko dilihat pembeli.</p></div>`;
   }
 
-  const W = 560;
-  const H = 200;
-  const padL = 36;
-  const padR = 18;
-  const padT = 18;
-  const padB = 28;
+  const W = 640, H = 240, padL = 32, padR = 44, padT = 12, padB = 32;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
-
-  const maxVal = Math.max(10, ...pts.flatMap((p) => [p.views, p.catalogs, p.wa_clicks]));
-  const stepX = pts.length > 1 ? plotW / (pts.length - 1) : plotW;
-  const yFor = (v) => padT + plotH - (v / maxVal) * plotH;
+  const maxVal = Math.max(...pts.flatMap((p) => CHART_SERIES.map((s) => num(p, s.key))));
+  const { top, ticks } = niceChartScale(maxVal);
+  const stepX = plotW / (pts.length - 1);
   const xFor = (i) => padL + i * stepX;
+  const yFor = (v) => padT + plotH - (v / top) * plotH;
+  const last = pts.length - 1;
 
-  const buildPath = (key) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xFor(i).toFixed(1)},${yFor(p[key]).toFixed(1)}`).join(' ');
-  const gridLevels = [0, 0.25, 0.5, 0.75, 1];
-  const lastIdx = pts.length - 1;
+  const grid = ticks.map((t) => {
+    const y = yFor(t);
+    return `
+      <line class="chart-grid${t === 0 ? ' is-base' : ''}" x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" />
+      <text class="chart-tick" x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${t}</text>`;
+  }).join('');
+
+  const lines = CHART_SERIES.map((s) => {
+    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${xFor(i).toFixed(1)},${yFor(num(p, s.key)).toFixed(1)}`).join(' ');
+    return `<path class="chart-line cs-${s.cls}" pathLength="1" d="${d}" />`;
+  }).join('');
+
+  const ends = CHART_SERIES
+    .map((s) => ({ s, v: num(pts[last], s.key), y: yFor(num(pts[last], s.key)) }))
+    .sort((a, b) => a.y - b.y);
+  let prevY = -Infinity;
+  ends.forEach((e) => { e.ly = Math.max(e.y, prevY + 14); prevY = e.ly; });
+  const endMarks = ends.map((e) => `
+    <circle class="chart-dot cs-${e.s.cls}" cx="${xFor(last).toFixed(1)}" cy="${e.y.toFixed(1)}" r="4" />
+    <text class="chart-end" x="${(xFor(last) + 12).toFixed(1)}" y="${(e.ly + 4).toFixed(1)}">${e.v}</text>`).join('');
+
+  const xLabels = pts.map((p, i) => `
+    <text class="chart-xlabel${i === last ? ' is-last' : ''}" x="${xFor(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(p.label)}</text>`).join('');
+
+  const hits = pts.map((p, i) => {
+    const x0 = Math.max(0, xFor(i) - stepX / 2);
+    const x1 = Math.min(W, xFor(i) + stepX / 2);
+    const tip = `${p.label}: ${CHART_SERIES.map((s) => `${s.name} ${num(p, s.key)}`).join(' · ')}`;
+    return `<rect class="chart-hit" x="${x0.toFixed(1)}" y="${padT}" width="${(x1 - x0).toFixed(1)}" height="${plotH}" tabindex="0" data-tip="${esc(tip)}"><title>${esc(tip)}</title></rect>`;
+  }).join('');
 
   return `
     <div class="chart-svg-wrap">
-      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren kunjungan toko 7 hari terakhir">
-        ${gridLevels.map((g) => {
-          const y = padT + plotH * (1 - g);
-          const lbl = Math.round(maxVal * g);
-          return `
-            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(27,37,56,0.08)" />
-            <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="400" fill="#828C9E">${lbl}</text>
-          `;
-        }).join('')}
-
-        <path d="${buildPath('views')}" fill="none" stroke="#2F4366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="${buildPath('catalogs')}" fill="none" stroke="#E59E2C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="${buildPath('wa_clicks')}" fill="none" stroke="#8B3B08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-
-        <circle cx="${xFor(lastIdx).toFixed(1)}" cy="${yFor(pts[lastIdx].views).toFixed(1)}" r="4" fill="#2F4366" />
-        <circle cx="${xFor(lastIdx).toFixed(1)}" cy="${yFor(pts[lastIdx].catalogs).toFixed(1)}" r="4" fill="#E59E2C" />
-        <circle cx="${xFor(lastIdx).toFixed(1)}" cy="${yFor(pts[lastIdx].wa_clicks).toFixed(1)}" r="4" fill="#8B3B08" />
-
-        ${pts.map((p, i) => `
-          <text x="${xFor(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="400" fill="#828C9E">${esc(p.label)}</text>
-          <circle class="chart-hit" cx="${xFor(i).toFixed(1)}" cy="${yFor(p.views).toFixed(1)}" r="16" fill="transparent" tabindex="0"
-            data-tip="${esc(`${p.label}: ${p.views} profil · ${p.catalogs} katalog · ${p.wa_clicks} klik WA`)}" />
-        `).join('')}
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren kunjungan toko ${pts.length} hari terakhir">
+        ${grid}${lines}${endMarks}${xLabels}${hits}
       </svg>
       <div class="chart-tooltip hidden" role="status"></div>
-    </div>
-  `;
+    </div>`;
 }
 
 function renderMiniSparklineSvg(series = [], key = 'views', color = '#2F4366') {

@@ -2883,16 +2883,40 @@ body.is-mitra .main-wrap.no-dock {
   display: inline-block;
 }
 
-.chart-svg-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
+.chart-svg-wrap { position: relative; width: 100%; }
+.chart-svg { width: 100%; min-width: 320px; height: auto; display: block; overflow: visible; }
 
-.chart-svg {
-  width: 100%;
-  min-width: 320px;
-  height: auto;
-  display: block;
+.chart-grid { stroke: rgba(47, 67, 102, 0.08); stroke-width: 1; }
+.chart-grid.is-base { stroke: rgba(47, 67, 102, 0.18); }
+.chart-tick, .chart-xlabel { font-size: 12px; font-weight: 400; fill: var(--text-muted, #828C9E); }
+.chart-xlabel.is-last { fill: var(--text-primary, #1B2538); font-weight: 600; }
+
+.chart-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.chart-line.cs-views    { stroke: var(--navy, #2F4366); }
+.chart-line.cs-catalogs { stroke: var(--amber, #E59E2C); }
+.chart-line.cs-wa       { stroke: var(--sienna, #8B3B08); }
+
+.chart-dot { stroke: var(--surface, #fff); stroke-width: 2; }
+.chart-dot.cs-views    { fill: var(--navy, #2F4366); }
+.chart-dot.cs-catalogs { fill: var(--amber, #E59E2C); }
+.chart-dot.cs-wa       { fill: var(--sienna, #8B3B08); }
+.chart-end { font-size: 12px; font-weight: 600; fill: var(--text-primary, #1B2538); }
+.chart-hit { fill: transparent; cursor: pointer; }
+
+.chart-empty {
+  display: grid; place-items: center; min-height: 160px; padding: 24px;
+  background: var(--surface-2, #EFEDE8); border-radius: 12px; text-align: center;
+}
+.chart-empty p { margin: 0; font-size: 14px; color: var(--text-secondary, #525D70); max-width: 36ch; }
+
+@keyframes chart-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes chart-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chart-line { animation: chart-draw 700ms var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both; }
+  .chart-dot, .chart-end { animation: chart-fade 240ms ease-out 560ms both; }
+  #view-container.is-refresh .chart-line,
+  #view-container.is-refresh .chart-dot,
+  #view-container.is-refresh .chart-end { animation: none; }
 }
 
 .seg-bar-row {
