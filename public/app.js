@@ -1381,12 +1381,12 @@ function getMerchantBranchQuota() {
   }
   const count = stores.length;
   const maxStores = maxByTier[tier] ?? 1;
-  return { count, maxStores, tier, canAdd: count > 0 && count < maxStores };
+  return { count, maxStores, tier, canAdd: count < maxStores };
 }
 
 function renderRegisterMerchantPage() {
   const isAuthed = Boolean(state.token && state.user);
-  const isExistingMerchant = Boolean(isAuthed && state.user?.role === 'mitra');
+  const isExistingMerchant = Boolean(isAuthed && (state.merchantStores || []).length > 0);
   const quota = getMerchantBranchQuota();
   const cancelRoute = isExistingMerchant ? 'mitra/dashboard' : 'landing';
   const cancelLabel = isExistingMerchant ? 'Kembali ke Portal Merchant' : 'Kembali ke beranda utama';
