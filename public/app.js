@@ -2175,6 +2175,16 @@ function renderKeranjang() {
           <input class="form-input" id="cart-voucher-input" value="${esc(state.cartVoucherInput)}" placeholder="Coba: KOPIMEDAN10 atau MEDANHEMAT" style="text-transform:uppercase;" />
           <button type="button" class="btn-outline" id="btn-apply-voucher" style="height:48px;">Klaim</button>
         </div>
+        ${(storeObj?.vouchers || []).length > 0 ? `
+          <div class="store-voucher-strip">
+            ${(storeObj.vouchers || []).map((v) => `
+              <button type="button" class="store-voucher-chip" data-apply-voucher-code="${esc(v.code)}">
+                ${icon('ticket', 14)}
+                <span><strong>${esc(v.code)}</strong> · ${esc(v.title)}</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
         ${state.cartVoucher && discount > 0 ? `
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--amber-wash);border:1px solid var(--amber);font-size:14px;">
             <span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--navy);">
@@ -4394,6 +4404,16 @@ function bindViewEvents() {
       state.cartVoucherInput = code;
       try { await navigator.clipboard?.writeText(code); } catch {}
       showToast(`Kode ${code} disalin untuk keranjang`);
+    };
+  });
+
+  document.querySelectorAll('[data-apply-voucher-code]').forEach((b) => {
+    b.onclick = () => {
+      const code = b.dataset.applyVoucherCode;
+      state.cartVoucherInput = code;
+      const inp = document.getElementById('cart-voucher-input');
+      if (inp) inp.value = code;
+      document.getElementById('btn-apply-voucher')?.click();
     };
   });
 

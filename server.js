@@ -634,11 +634,13 @@ async function handleApi(req, res, urlObj) {
       const tagsStmt = db.prepare('SELECT kt.label FROM umkm_tags ut JOIN kebutuhan_tags kt ON kt.id = ut.tag_id WHERE ut.umkm_id = ?');
       const schedStmt = db.prepare('SELECT day_index, day_name, is_open, open_time, close_time FROM schedules WHERE umkm_id = ?');
       const closureStmt = db.prepare('SELECT date, reason, is_closed FROM special_closures WHERE umkm_id = ?');
+      const voucherStmt = db.prepare('SELECT id, code, title, discount_type, discount_value, min_order FROM vouchers WHERE umkm_id = ? AND is_active = 1 ORDER BY id DESC');
 
       let data = rows.map((r) => {
         const tags = tagsStmt.all(r.id).map((t) => t.label);
         const schedules = schedStmt.all(r.id);
         const specialClosures = closureStmt.all(r.id);
+        const vouchers = voucherStmt.all(r.id);
         const isOpenNow = computeIsOpenNow(r.open_time, r.close_time, schedules, specialClosures);
         const distanceKm = hasUserCoords && r.lat != null && r.lng != null
           ? haversineKm(latParam, lngParam, Number(r.lat), Number(r.lng))
@@ -646,6 +648,7 @@ async function handleApi(req, res, urlObj) {
         return {
           ...r,
           tags,
+          vouchers,
           is_open_now: isOpenNow,
           distance_km: distanceKm,
           is_verified: Boolean(r.is_verified),
