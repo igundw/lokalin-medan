@@ -3978,6 +3978,25 @@ body.is-mitra .main-wrap.no-dock {
   pointer-events: none;
   z-index: 10;
   box-shadow: var(--shadow-sm);
+  opacity: 0;
+  transition: left var(--dur-fast) var(--ease), top var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+
+.chart-tooltip.is-open {
+  opacity: 1;
+}
+
+.chart-hover-guide {
+  stroke: rgba(47, 67, 102, 0.22);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.chart-hover-guide.is-open {
+  opacity: 1;
 }
 
 .dash-locked-card {

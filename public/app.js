@@ -2546,15 +2546,17 @@ function renderMetricsLineChart(series = []) {
     const x0 = Math.max(0, xFor(i) - stepX / 2);
     const x1 = Math.min(W, xFor(i) + stepX / 2);
     const tip = `${p.label}: ${CHART_SERIES.map((s) => `${s.name} ${num(p, s.key)}`).join(' · ')}`;
-    return `<rect class="chart-hit" x="${x0.toFixed(1)}" y="${padT}" width="${(x1 - x0).toFixed(1)}" height="${plotH}" tabindex="0" data-tip="${esc(tip)}"><title>${esc(tip)}</title></rect>`;
+    return `<rect class="chart-hit" x="${x0.toFixed(1)}" y="${padT}" width="${(x1 - x0).toFixed(1)}" height="${plotH}" tabindex="0" aria-label="${esc(tip)}" data-tip="${esc(tip)}" data-x-pct="${((xFor(i) / W) * 100).toFixed(2)}" data-y-pct="${((yFor(num(p, 'views')) / H) * 100).toFixed(2)}"></rect>`;
   }).join('');
 
   return `
     <div class="chart-svg-wrap">
       <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren kunjungan toko ${pts.length} hari terakhir">
-        ${grid}${lines}${endMarks}${xLabels}${hits}
+        ${grid}${lines}${endMarks}${xLabels}
+        <line class="chart-hover-guide" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" />
+        ${hits}
       </svg>
-      <div class="chart-tooltip hidden" role="status"></div>
+      <div class="chart-tooltip" role="status"></div>
     </div>`;
 }
 
@@ -2641,11 +2643,14 @@ function renderPeakHoursChartSvg(buckets = []) {
             <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isPeak ? '4.5' : '3'}" fill="${isPeak ? '#E59E2C' : '#8B3B08'}" stroke="#FFFFFF" stroke-width="1.5" />
             <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="400" fill="#828C9E">${esc(p.label)}</text>
             <circle class="chart-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="18" fill="transparent" tabindex="0"
-              data-tip="${esc(`${p.label} WIB: ${p.val} aktivitas`)}" />
+              aria-label="${esc(`${p.label} WIB: ${p.val} aktivitas`)}"
+              data-tip="${esc(`${p.label} WIB: ${p.val} aktivitas`)}"
+              data-x-pct="${((p.x / W) * 100).toFixed(2)}"
+              data-y-pct="${((p.y / H) * 100).toFixed(2)}" />
           `;
         }).join('')}
       </svg>
-      <div class="chart-tooltip hidden" role="status"></div>
+      <div class="chart-tooltip" role="status"></div>
     </div>
   `;
 }
@@ -4776,25 +4781,51 @@ function bindViewEvents() {
     };
   });
 
-  document.querySelectorAll('.chart-hit').forEach((pt) => {
-    const wrap = pt.closest('.chart-svg-wrap');
-    const tip = wrap?.querySelector('.chart-tooltip');
-    if (!wrap || !tip) return;
-    const showTip = () => {
+  document.querySelectorAll('.chart-svg-wrap').forEach((wrap) => {
+    const tip = wrap.querySelector('.chart-tooltip');
+    const guide = wrap.querySelector('.chart-hover-guide');
+    if (!tip) return;
+    const showTip = (pt) => {
       tip.textContent = pt.dataset.tip || '';
       const wrapRect = wrap.getBoundingClientRect();
-      const ptRect = pt.getBoundingClientRect();
-      const left = Math.max(8, Math.min(wrapRect.width - 12, ptRect.left - wrapRect.left + ptRect.width / 2));
-      const top = Math.max(4, ptRect.top - wrapRect.top - 32);
+      const xPct = Number(pt.dataset.xPct);
+      const yPct = Number(pt.dataset.yPct);
+      let left;
+      let top;
+      if (Number.isFinite(xPct) && Number.isFinite(yPct)) {
+        left = (xPct / 100) * wrapRect.width;
+        top = Math.max(4, (yPct / 100) * wrapRect.height - 38);
+      } else {
+        const ptRect = pt.getBoundingClientRect();
+        left = ptRect.left - wrapRect.left + ptRect.width / 2;
+        top = Math.max(4, ptRect.top - wrapRect.top - 34);
+      }
+      const halfTip = Math.min(130, (tip.offsetWidth || 180) / 2 + 8);
+      left = Math.max(halfTip, Math.min(wrapRect.width - halfTip, left));
       tip.style.left = `${left}px`;
       tip.style.top = `${top}px`;
-      tip.classList.remove('hidden');
+      tip.classList.add('is-open');
+      if (guide && Number.isFinite(xPct)) {
+        const svg = wrap.querySelector('.chart-svg');
+        const vb = svg?.viewBox?.baseVal;
+        if (vb && vb.width) {
+          const gx = ((xPct / 100) * vb.width).toFixed(1);
+          guide.setAttribute('x1', gx);
+          guide.setAttribute('x2', gx);
+          guide.classList.add('is-open');
+        }
+      }
     };
-    const hideTip = () => tip.classList.add('hidden');
-    pt.addEventListener('mouseenter', showTip);
-    pt.addEventListener('focus', showTip);
-    pt.addEventListener('mouseleave', hideTip);
-    pt.addEventListener('blur', hideTip);
+    const hideTip = () => {
+      tip.classList.remove('is-open');
+      if (guide) guide.classList.remove('is-open');
+    };
+    wrap.addEventListener('mouseleave', hideTip);
+    wrap.querySelectorAll('.chart-hit').forEach((pt) => {
+      pt.addEventListener('mouseenter', () => showTip(pt));
+      pt.addEventListener('focus', () => showTip(pt));
+      pt.addEventListener('blur', hideTip);
+    });
   });
 
   const copyBioBtn = document.getElementById('btn-copy-bio-link');
