@@ -607,6 +607,12 @@ async function loadMerchantStoresAndData() {
     state.mitraMetrics = metricsRes.data;
     state.mitraOrders = ordersRes.data || [];
     state.mitraInsights = insightsRes;
+    if (state.mitraDetail?.package_tier === 'sultan' && state.merchantStores.length > 1) {
+      const bRes = await api('/api/merchant/branches-summary').catch(() => ({ data: [] }));
+      state.mitraBranchSummary = bRes.data || [];
+    } else {
+      state.mitraBranchSummary = [];
+    }
   } catch (err) {
     showToast(err.message);
   }
@@ -1761,6 +1767,17 @@ function renderDetailUmkm() {
           </div>
         ` : ''}
 
+        ${(u.vouchers || []).filter((v) => v.is_active).length > 0 ? `
+          <div class="store-voucher-strip">
+            ${(u.vouchers || []).filter((v) => v.is_active).map((v) => `
+              <button type="button" class="store-voucher-chip" data-copy-voucher="${esc(v.code)}">
+                ${icon('ticket', 14)}
+                <span><strong>${esc(v.code)}</strong> · ${esc(v.title)}</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+
         <div class="detail-actions-row">
           <a class="btn-outline" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.name + ' ' + fullAddress + ' Medan')}" target="_blank" rel="noopener">
             ${icon('map-pin', 17)}<span>Rute</span>
@@ -2713,7 +2730,7 @@ function renderMitra() {
                 <div class="mitra-tier-badge tier-dasar" style="margin-bottom:10px;">${icon('lock', 13)} <span>Khusus paket berbayar</span></div>
                 <h2 class="dash-card-title" style="margin-bottom:6px;">Tren kunjungan &amp; insight pembeli</h2>
                 <p style="font-size:14px;color:var(--text-secondary);max-width:56ch;">
-                  Grafik kunjungan 7 hari, jam ramai pembeli, kecamatan peminat utama, lencana Unggulan, dan kuota cabang tersedia mulai dari paket Usaha Naik Kelas.
+                  Toko Anda sudah dilihat <strong class="tabular" style="color:var(--navy);">${Number(metrics.profile_views || 0).toLocaleString('id-ID')} kali</strong> dengan <strong class="tabular" style="color:var(--sienna);">${Number(metrics.wa_clicks || 0).toLocaleString('id-ID')} klik WhatsApp</strong>. Buka grafik tren 7 hari, jam ramai pembeli, kecamatan peminat, dan voucher toko di paket Usaha Naik Kelas.
                 </p>
               </div>
               <div>
@@ -2757,6 +2774,50 @@ function renderMitra() {
             </div>
           </div>
         </div>
+
+        ${tier === 'sultan' ? `
+          <div class="dash-card" style="margin-top:16px;">
+            <div class="dash-card-head" style="flex-wrap:wrap;gap:12px;">
+              <div>
+                <h2 class="dash-card-title">Rekap cabang &amp; export order</h2>
+                <div style="font-size:12px;color:var(--text-muted);">Khusus Eksklusif Sultan · perbandingan performa antar cabang &amp; unduh rekap kasir</div>
+              </div>
+              <button type="button" class="btn-outline btn-outline-sm" id="btn-export-orders-csv">
+                ${icon('download', 15)}<span>Export CSV order WA (${state.mitraOrders.length})</span>
+              </button>
+            </div>
+            ${(state.mitraBranchSummary || []).length > 1 ? `
+              <div class="branch-compare-table-wrap">
+                <table class="branch-compare-table">
+                  <thead>
+                    <tr>
+                      <th>Cabang</th>
+                      <th>Tayangan</th>
+                      <th>Katalog</th>
+                      <th>Klik WA</th>
+                      <th>Order WA</th>
+                      <th>Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(state.mitraBranchSummary || []).map((b) => `
+                      <tr class="${Number(b.id) === Number(m.id) ? 'is-current' : ''}">
+                        <td><strong>${esc(b.name)}</strong><div style="font-size:12px;color:var(--text-muted);">${esc(b.district)}</div></td>
+                        <td class="tabular">${Number(b.views_count || 0).toLocaleString('id-ID')}</td>
+                        <td class="tabular">${Number(b.catalog_views || 0).toLocaleString('id-ID')}</td>
+                        <td class="tabular">${Number(b.wa_clicks || 0).toLocaleString('id-ID')}</td>
+                        <td class="tabular">${Number(b.orders_count || 0)}</td>
+                        <td class="tabular">${formatRating(b.rating, b.review_count)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `
+              <p style="font-size:13px;color:var(--text-secondary);">Tambahkan cabang dari menu sidebar untuk melihat tabel perbandingan antar cabang di sini.</p>
+            `}
+          </div>
+        ` : ''}
       ` : ''}
 
       ${state.mitraSubTab === 'katalog' ? `
@@ -2931,6 +2992,74 @@ function renderMitra() {
               </div>
             </div>
           `)}
+        </div>
+        <div class="card-box" style="margin-top:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h3 style="font-size:16px;color:var(--navy);">Voucher promo toko</h3>
+              <p style="font-size:13px;color:var(--text-muted);">
+                ${tier === 'dasar'
+                  ? 'Buat kode diskon sendiri untuk menarik pembeli checkout'
+                  : tier === 'naik_kelas'
+                    ? `Paket Usaha Naik Kelas: maksimal 2 voucher aktif (${(m.vouchers || []).filter((v) => v.is_active).length}/2 terpakai)`
+                    : 'Paket Eksklusif Sultan: voucher toko tanpa batas'}
+              </p>
+            </div>
+          </div>
+          ${tier === 'dasar' ? `
+            <p style="font-size:14px;color:var(--text-secondary);">
+              Pembuatan voucher promo toko tersedia mulai dari paket Usaha Naik Kelas (maks. 2 voucher) dan Eksklusif Sultan (tanpa batas).
+            </p>
+          ` : `
+            ${(m.vouchers || []).length > 0 ? `
+              <div class="mitra-voucher-list">
+                ${(m.vouchers || []).map((v) => `
+                  <div class="mitra-voucher-row">
+                    <div>
+                      <div style="font-size:14px;font-weight:600;color:var(--navy);">${esc(v.code)} · ${esc(v.title)}</div>
+                      <div style="font-size:12px;color:var(--text-muted);" class="tabular">
+                        ${v.discount_type === 'percent' ? `Diskon ${v.discount_value}%` : `Potongan ${formatRp(v.discount_value)}`}
+                        · Min. ${formatRp(v.min_order)} · Terpakai ${v.used_count}/${v.quota}
+                      </div>
+                    </div>
+                    <button type="button" class="icon-circle-btn" data-del-voucher="${v.id}" aria-label="Hapus voucher">${icon('trash', 15)}</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            <form id="form-add-voucher" class="mitra-voucher-form">
+              <div class="form-group">
+                <label class="form-label" for="v-code">Kode promo</label>
+                <input class="form-input" id="v-code" name="code" placeholder="KOPIMEDAN10" style="text-transform:uppercase;" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="v-title">Judul promo</label>
+                <input class="form-input" id="v-title" name="title" placeholder="Diskon spesial akhir pekan" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="v-type">Tipe diskon</label>
+                <select class="form-select" id="v-type" name="discount_type">
+                  <option value="fixed">Potongan Rp</option>
+                  <option value="percent">Persen (%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="v-val">Nilai diskon</label>
+                <input class="form-input tabular" id="v-val" name="discount_value" type="number" min="1" placeholder="5000" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="v-min">Min. belanja (Rp)</label>
+                <input class="form-input tabular" id="v-min" name="min_order" type="number" min="0" value="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="v-quota">Kuota pemakaian</label>
+                <input class="form-input tabular" id="v-quota" name="quota" type="number" min="1" value="50" />
+              </div>
+              <div style="grid-column:1 / -1;">
+                <button type="submit" class="btn-primary btn-primary-sm">Tambah voucher toko</button>
+              </div>
+            </form>
+          `}
         </div>
       ` : ''}
 
@@ -4134,6 +4263,83 @@ function bindViewEvents() {
 
   document.querySelectorAll('[data-edit-menu]').forEach((b) => {
     b.onclick = () => openEditMenuModal(Number(b.dataset.editMenu));
+  });
+
+  document.querySelectorAll('[data-copy-voucher]').forEach((b) => {
+    b.onclick = async () => {
+      const code = b.dataset.copyVoucher;
+      state.cartVoucherInput = code;
+      try { await navigator.clipboard?.writeText(code); } catch {}
+      showToast(`Kode ${code} disalin untuk keranjang`);
+    };
+  });
+
+  const exportCsvBtn = document.getElementById('btn-export-orders-csv');
+  if (exportCsvBtn) {
+    exportCsvBtn.onclick = () => {
+      const orders = state.mitraOrders || [];
+      if (!orders.length) return showToast('Belum ada pesanan untuk diexport');
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Tanggal', 'Toko', 'Pembeli', 'Metode', 'Jam', 'Total', 'Status'];
+      const rows = orders.map((o) => [
+        o.created_at || '',
+        state.mitraDetail?.name || '',
+        o.buyer_name || '',
+        o.delivery_method || '',
+        o.pickup_time || '',
+        o.total_amount || 0,
+        o.status || 'sent'
+      ]);
+      const csv = [header, ...rows].map((r) => r.map(escCsv).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekap-order-${state.mitraDetail?.slug || 'toko'}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Rekap order CSV diunduh');
+    };
+  }
+
+  const addVoucherForm = document.getElementById('form-add-voucher');
+  if (addVoucherForm && state.mitraUmkmId) {
+    addVoucherForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(addVoucherForm);
+      try {
+        await api(`/api/umkm/${state.mitraUmkmId}/vouchers`, {
+          method: 'POST',
+          body: JSON.stringify({
+            code: fd.get('code'),
+            title: fd.get('title'),
+            discount_type: fd.get('discount_type'),
+            discount_value: Number(fd.get('discount_value')),
+            min_order: Number(fd.get('min_order') || 0),
+            quota: Number(fd.get('quota') || 50)
+          })
+        });
+        await loadMerchantStoresAndData();
+        showToast('Voucher toko ditambahkan');
+        render();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  }
+
+  document.querySelectorAll('[data-del-voucher]').forEach((b) => {
+    b.onclick = async () => {
+      if (!confirm('Hapus voucher ini?')) return;
+      try {
+        await api(`/api/vouchers/${b.dataset.delVoucher}`, { method: 'DELETE' });
+        await loadMerchantStoresAndData();
+        showToast('Voucher dihapus');
+        render();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
   });
 
   document.querySelectorAll('[data-del-menu]').forEach((b) => {

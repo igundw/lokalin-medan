@@ -204,6 +204,7 @@ function getUmkmDetail(db, id, clientId = 'guest') {
   const tags = db.prepare('SELECT kt.label FROM umkm_tags ut JOIN kebutuhan_tags kt ON kt.id = ut.tag_id WHERE ut.umkm_id = ?')
     .all(id).map((t) => t.label);
   const reviews = db.prepare('SELECT * FROM reviews WHERE umkm_id = ? ORDER BY id DESC').all(id);
+  const vouchers = db.prepare('SELECT id, code, title, discount_type, discount_value, min_order, max_discount, quota, used_count, is_active FROM vouchers WHERE umkm_id = ? ORDER BY id DESC').all(id);
   const fav = db.prepare('SELECT 1 AS ok FROM favorites WHERE client_id = ? AND umkm_id = ?').get(clientId, id);
 
   return {
@@ -216,7 +217,8 @@ function getUmkmDetail(db, id, clientId = 'guest') {
     menus,
     schedules,
     special_closures: specialClosures,
-    reviews
+    reviews,
+    vouchers
   };
 }
 
@@ -322,6 +324,23 @@ async function handleApi(req, res, urlObj) {
         ok: true,
         data: rows.map((r) => ({ ...r, is_verified: Boolean(r.is_verified) }))
       });
+    }
+
+    // Merchant Multi-Branch Summary (Sultan comparison)
+    if (method === 'GET' && pathname === '/api/merchant/branches-summary') {
+      const user = getAuthUser(db, req);
+      if (!user) return sendJson(res, 401, { ok: false, error: 'Silakan masuk sebagai Merchant terlebih dahulu.' });
+      const rows = db.prepare(`
+        SELECT u.id, u.name, u.district, u.package_tier, u.views_count, u.catalog_views, u.wa_clicks, u.rating, u.review_count,
+               COUNT(o.id) AS orders_count,
+               COALESCE(SUM(o.total_amount), 0) AS total_revenue
+        FROM umkm u
+        LEFT JOIN wa_orders o ON o.umkm_id = u.id
+        WHERE u.owner_user_id = ? AND COALESCE(u.is_active, 1) = 1
+        GROUP BY u.id
+        ORDER BY u.wa_clicks DESC, u.views_count DESC, u.id DESC
+      `).all(user.id);
+      return sendJson(res, 200, { ok: true, data: rows });
     }
 
     // Auth: Current Session User
@@ -940,6 +959,50 @@ async function handleApi(req, res, urlObj) {
         return sendJson(res, 200, { ok: true, data: getUmkmDetail(db, umkmId) });
       }
 
+      if (method === 'POST' && sub === 'vouchers') {
+        const own = requireStoreOwner(db, req, umkmId);
+        if (!own.ok) return sendJson(res, own.status, { ok: false, error: own.error });
+
+        const uRow = db.prepare('SELECT package_tier FROM umkm WHERE id = ?').get(umkmId);
+        const tier = uRow?.package_tier || 'dasar';
+        if (tier === 'dasar') {
+          return sendJson(res, 403, { ok: false, error: 'Paket Dasar belum mendukung pembuatan voucher toko. Upgrade ke Usaha Naik Kelas atau Eksklusif Sultan.' });
+        }
+        if (tier === 'naik_kelas') {
+          const activeCnt = db.prepare('SELECT COUNT(*) AS cnt FROM vouchers WHERE umkm_id = ? AND is_active = 1').get(umkmId).cnt;
+          if (activeCnt >= 2) {
+            return sendJson(res, 403, { ok: false, error: 'Paket Usaha Naik Kelas mendukung maksimal 2 voucher aktif. Upgrade ke Eksklusif Sultan untuk voucher tanpa batas.' });
+          }
+        }
+
+        const body = await readJsonBody(req);
+        const code = cleanStr(body.code || '', 24).toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        const title = cleanStr(body.title || '', 80);
+        const discountType = body.discount_type === 'percent' ? 'percent' : 'fixed';
+        const discountValue = Math.round(Number(body.discount_value || 0));
+        const minOrder = Math.max(0, Math.round(Number(body.min_order || 0)));
+        const quota = Math.max(1, Math.round(Number(body.quota || 50)));
+        const maxDiscount = discountType === 'percent' ? Math.max(0, Math.round(Number(body.max_discount || 0))) : 0;
+
+        if (code.length < 3 || !title || discountValue <= 0) {
+          return sendJson(res, 400, { ok: false, error: 'Kode minimal 3 karakter, judul promo, dan nilai diskon (> 0) wajib diisi.' });
+        }
+        if (discountType === 'percent' && discountValue > 90) {
+          return sendJson(res, 400, { ok: false, error: 'Diskon persentase maksimal 90%.' });
+        }
+        const dup = db.prepare('SELECT id FROM vouchers WHERE UPPER(code) = ?').get(code);
+        if (dup) {
+          return sendJson(res, 409, { ok: false, error: `Kode voucher "${code}" sudah digunakan. Pilih kode lain.` });
+        }
+
+        const info = db.prepare(`
+          INSERT INTO vouchers (umkm_id, code, title, discount_type, discount_value, min_order, max_discount, quota, is_active)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+        `).run(umkmId, code, title, discountType, discountValue, minOrder, maxDiscount, quota);
+        const created = db.prepare('SELECT * FROM vouchers WHERE id = ?').get(Number(info.lastInsertRowid));
+        return sendJson(res, 201, { ok: true, data: created });
+      }
+
       if (method === 'POST' && sub === 'menus') {
         const own = requireStoreOwner(db, req, umkmId);
         if (!own.ok) return sendJson(res, own.status, { ok: false, error: own.error });
@@ -1165,6 +1228,19 @@ async function handleApi(req, res, urlObj) {
           total_estimate: result.total_estimate
         }
       });
+    }
+
+    // Delete store voucher (Mitra owner only)
+    const voucherDelMatch = pathname.match(/^\/api\/vouchers\/(\d+)$/);
+    if (method === 'DELETE' && voucherDelMatch) {
+      const voucherId = Number(voucherDelMatch[1]);
+      const vRow = db.prepare('SELECT * FROM vouchers WHERE id = ?').get(voucherId);
+      if (!vRow) return sendJson(res, 404, { ok: false, error: 'Voucher tidak ditemukan.' });
+      if (!vRow.umkm_id) return sendJson(res, 403, { ok: false, error: 'Voucher global tidak dapat dihapus oleh merchant.' });
+      const own = requireStoreOwner(db, req, vRow.umkm_id);
+      if (!own.ok) return sendJson(res, own.status, { ok: false, error: own.error });
+      db.prepare('DELETE FROM vouchers WHERE id = ?').run(voucherId);
+      return sendJson(res, 200, { ok: true });
     }
 
     // Read / Update / Clear Cart (requires logged-in account)
