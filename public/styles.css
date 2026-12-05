@@ -3820,6 +3820,52 @@ body.is-mitra .main-wrap.no-dock {
   border-top: 1px solid var(--hairline);
 }
 
+.dash-insight-charts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+@media (min-width: 768px) {
+  .dash-insight-charts {
+    grid-template-columns: 1.2fr 0.8fr;
+  }
+}
+
+.dash-insight-chart-box {
+  min-width: 0;
+}
+
+.insight-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insight-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.insight-bar-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.insight-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--navy);
+}
+
 .dash-locked-card {
   justify-content: space-between;
   background: var(--surface-2);

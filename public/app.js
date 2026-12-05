@@ -2585,6 +2585,66 @@ function renderHealthGaugeSvg(score = 80) {
   `;
 }
 
+function renderPeakHoursChartSvg(buckets = []) {
+  if (!buckets.length || buckets.every((b) => Number(b.count || 0) === 0)) {
+    return '<div class="chart-empty-state" style="padding:16px;">Belum ada pola jam ramai.</div>';
+  }
+  const maxVal = Math.max(1, ...buckets.map((b) => Number(b.count || 0)));
+  const W = 280;
+  const H = 104;
+  const padL = 6;
+  const padR = 6;
+  const padT = 18;
+  const padB = 22;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const slotW = plotW / buckets.length;
+  const barW = Math.min(28, slotW * 0.58);
+
+  return `
+    <svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik jam ramai pembeli WIB" style="display:block;">
+      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(27,37,56,0.08)" />
+      ${buckets.map((b, i) => {
+        const val = Number(b.count || 0);
+        const isPeak = val === maxVal && val > 0;
+        const barH = Math.max(val > 0 ? 4 : 0, (val / maxVal) * plotH);
+        const x = padL + i * slotW + (slotW - barW) / 2;
+        const y = padT + plotH - barH;
+        const fill = isPeak ? '#E59E2C' : 'rgba(47,67,102,0.22)';
+        return `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${fill}" />
+          ${isPeak ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#8B3B08">${val}</text>` : ''}
+          <text x="${(x + barW / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11" font-weight="${isPeak ? '600' : '400'}" fill="${isPeak ? '#1B2538' : '#828C9E'}">${esc(b.label)}</text>
+        `;
+      }).join('')}
+    </svg>
+  `;
+}
+
+function renderDistrictBarsHtml(topKec = []) {
+  if (!topKec.length) return '<div style="font-size:13px;color:var(--text-muted);">Belum ada data kecamatan.</div>';
+  const maxCnt = Math.max(1, ...topKec.map((k) => Number(k.cnt || 0)));
+  return `
+    <div class="insight-bars-list">
+      ${topKec.slice(0, 4).map((k) => {
+        const cnt = Number(k.cnt || 0);
+        const pct = Math.max(8, Math.round((cnt / maxCnt) * 100));
+        return `
+          <div class="insight-bar-row">
+            <div class="insight-bar-head">
+              <span>${esc(k.kecamatan)}</span>
+              <span class="tabular">${cnt}</span>
+            </div>
+            <div class="insight-bar-track">
+              <div class="insight-bar-fill" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
 function renderMitra() {
   if (!state.token || !state.user) {
     return `
@@ -2961,6 +3021,16 @@ function renderMitra() {
                         <div class="dash-insight-val tabular">${Number(ins.voucher_used_total || 0)}x klaim · ${Number(ins.repeat_buyers || 0)} pelanggan ulang</div>
                       </div>
                     ` : ''}
+                    <div class="dash-insight-charts">
+                      <div class="dash-insight-chart-box">
+                        <div class="dash-insight-lbl" style="margin-bottom:8px;">Distribusi jam ramai (WIB)</div>
+                        ${renderPeakHoursChartSvg(ins.hourly_buckets || [])}
+                      </div>
+                      <div class="dash-insight-chart-box">
+                        <div class="dash-insight-lbl" style="margin-bottom:8px;">Kecamatan peminat</div>
+                        ${renderDistrictBarsHtml(ins.top_kecamatan || [])}
+                      </div>
+                    </div>
                     ${ins.action_tip ? `<div class="dash-insight-tip">${esc(ins.action_tip)}</div>` : ''}
                   `;
                 })() : `
