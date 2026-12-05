@@ -632,6 +632,25 @@ async function handleApi(req, res, urlObj) {
       if (!user) {
         return sendJson(res, 401, { ok: false, error: 'Verifikasi akun dengan OTP terlebih dahulu sebelum mendaftarkan merchant.' });
       }
+      // Enforce branch/store quota by merchant's highest active package tier
+      const TIER_RANK = { dasar: 0, naik_kelas: 1, sultan: 2 };
+      const TIER_MAX_STORES = { dasar: 1, naik_kelas: 3, sultan: 5 };
+      const existingStores = db.prepare('SELECT id, package_tier FROM umkm WHERE owner_user_id = ?').all(user.id);
+      let highestTier = 'dasar';
+      for (const st of existingStores) {
+        const t = st.package_tier || 'dasar';
+        if ((TIER_RANK[t] ?? 0) > (TIER_RANK[highestTier] ?? 0)) highestTier = t;
+      }
+      const maxStores = TIER_MAX_STORES[highestTier] ?? 1;
+      if (existingStores.length >= maxStores) {
+        const msg = highestTier === 'dasar'
+          ? 'Paket Dasar (Gratis) hanya mendukung 1 toko. Upgrade ke Usaha Naik Kelas (maks. 3 toko) atau Eksklusif Sultan (maks. 5 toko) untuk menambah cabang.'
+          : highestTier === 'naik_kelas'
+            ? 'Batas paket Usaha Naik Kelas (maksimal 3 toko termasuk cabang) sudah tercapai. Upgrade ke Eksklusif Sultan untuk hingga 5 toko.'
+            : 'Batas maksimal paket Eksklusif Sultan (5 toko termasuk cabang) sudah tercapai.';
+        return sendJson(res, 403, { ok: false, error: msg });
+      }
+      const assignedTier = existingStores.length > 0 ? highestTier : 'dasar';
       const body = await readJsonBody(req);
       const name = cleanStr(body.name, 100);
       const category = cleanStr(body.category, 60);
@@ -661,8 +680,8 @@ async function handleApi(req, res, urlObj) {
           whatsapp, phone, open_time, close_time, is_verified, verification_status,
           is_featured, package_tier, price_range, rating, review_count, lat, lng, emoji, owner_user_id
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'verified', 0, 'dasar', 'Mulai Rp15.000', 0, 0, ?, ?, ?, ?)
-      `).run(slug, name, category, district, address, landmark, description, story, whatsapp, whatsapp, openTime, closeTime, lat, lng, emoji, user.id);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'verified', ?, ?, 'Mulai Rp15.000', 0, 0, ?, ?, ?, ?)
+      `).run(slug, name, category, district, address, landmark, description, story, whatsapp, whatsapp, openTime, closeTime, assignedTier === 'dasar' ? 0 : 1, assignedTier, lat, lng, emoji, user.id);
 
       const umkmId = Number(info.lastInsertRowid);
       db.prepare("UPDATE users SET role = 'mitra' WHERE id = ?").run(user.id);

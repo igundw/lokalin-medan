@@ -911,9 +911,9 @@ function renderLanding() {
   };
   const miniStores = state.umkmList.slice(0, 3);
   const pkgs = state.promoPackages.length > 0 ? state.promoPackages : [
-    { code: 'dasar', name: 'Dasar (Gratis)', price: 0, benefits: ['Listing direktori LOKALIN', 'Katalog menu & varian', 'Checkout otomatis ke WhatsApp'] },
-    { code: 'naik_kelas', name: 'Usaha Naik Kelas', price: 49000, benefits: ['Badge Unggulan di kartu', 'Prioritas pencarian Medan', 'Insight jam ramai pembeli'] },
-    { code: 'sultan', name: 'Eksklusif Sultan', price: 149000, benefits: ['Posisi teratas Beranda', 'Slot sponsor kurasi tematik', 'Insight performa lengkap'] }
+    { code: 'dasar', name: 'Dasar (Gratis)', price: 0, benefits: ['Listing direktori LOKALIN', 'Katalog menu & varian', 'Checkout otomatis ke WhatsApp', '1 toko (tanpa cabang)'] },
+    { code: 'naik_kelas', name: 'Usaha Naik Kelas', price: 49000, benefits: ['Badge Unggulan di kartu', 'Prioritas pencarian Medan', 'Insight jam ramai pembeli', 'Maksimal 3 toko (2 cabang)'] },
+    { code: 'sultan', name: 'Eksklusif Sultan', price: 149000, benefits: ['Posisi teratas Beranda', 'Slot sponsor kurasi tematik', 'Insight performa lengkap', 'Maksimal 5 toko termasuk cabang'] }
   ];
   let playHeroOnce = false;
   try {
@@ -1368,11 +1368,50 @@ function renderRegisterBuyerPage() {
   `;
 }
 
+function getMerchantBranchQuota() {
+  const rank = { dasar: 0, naik_kelas: 1, sultan: 2 };
+  const maxByTier = { dasar: 1, naik_kelas: 3, sultan: 5 };
+  let highestTier = 'dasar';
+  for (const st of (state.mitraStores || [])) {
+    const t = st.package_tier || 'dasar';
+    if ((rank[t] ?? 0) > (rank[highestTier] ?? 0)) highestTier = t;
+  }
+  const count = (state.mitraStores || []).length;
+  const maxStores = maxByTier[highestTier] ?? 1;
+  return { count, maxStores, tier: highestTier, canAdd: count < maxStores };
+}
+
 function renderRegisterMerchantPage() {
   const isAuthed = Boolean(state.token && state.user);
   const isExistingMerchant = Boolean(isAuthed && state.user?.role === 'mitra');
+  const quota = getMerchantBranchQuota();
   const cancelRoute = isExistingMerchant ? 'mitra/dashboard' : 'landing';
   const cancelLabel = isExistingMerchant ? 'Kembali ke Portal Merchant' : 'Kembali ke beranda utama';
+
+  if (isExistingMerchant && !quota.canAdd) {
+    const limitMsg = quota.tier === 'dasar'
+      ? 'Paket Dasar (Gratis) hanya mendukung 1 toko tanpa cabang. Upgrade ke Usaha Naik Kelas (maks. 3 toko / 2 cabang) atau Eksklusif Sultan (maks. 5 toko) untuk menambah cabang.'
+      : quota.tier === 'naik_kelas'
+        ? 'Anda sudah mencapai batas 3 toko (1 utama + 2 cabang) pada paket Usaha Naik Kelas. Upgrade ke Eksklusif Sultan untuk mengelola hingga 5 toko.'
+        : 'Anda sudah mencapai batas maksimal 5 toko termasuk cabang pada paket Eksklusif Sultan.';
+    return `
+      <div class="page-enter auth-page-wrap" style="max-width:540px;">
+        <button type="button" class="btn-text" data-nav-route="${cancelRoute}" style="margin-bottom:12px;">
+          ${icon('chevron-left', 18)}
+          <span>${cancelLabel}</span>
+        </button>
+        <div class="auth-card">
+          <div style="font-size:12px;font-weight:600;color:var(--sienna);margin-bottom:6px;">Batas Paket Cabang</div>
+          <h1 style="font-size:24px;margin-bottom:8px;">Kuota cabang penuh (${quota.count}/${quota.maxStores})</h1>
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:18px;">${esc(limitMsg)}</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            ${quota.tier !== 'sultan' ? `<button type="button" class="btn-primary" data-nav-route="mitra/promosi">Lihat paket promosi</button>` : ''}
+            <button type="button" class="btn-outline" data-nav-route="${cancelRoute}">Kembali ke dasbor</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   return `
     <div class="page-enter auth-page-wrap" style="max-width:540px;">
@@ -2403,10 +2442,18 @@ function renderMitra() {
         </div>
 
         <div class="mitra-sidebar-footer">
-          <button type="button" class="mitra-nav-item" data-nav-route="register-merchant">
-            ${icon('plus', 18)}
-            <span>Tambah cabang</span>
-          </button>
+          ${(() => {
+            const q = getMerchantBranchQuota();
+            return q.canAdd
+              ? `<button type="button" class="mitra-nav-item" data-nav-route="register-merchant">
+                  ${icon('plus', 18)}
+                  <span>Tambah cabang (${q.count}/${q.maxStores})</span>
+                </button>`
+              : `<button type="button" class="mitra-nav-item" id="btn-add-branch-locked">
+                  ${icon('lock', 18)}
+                  <span>Cabang penuh (${q.count}/${q.maxStores})</span>
+                </button>`;
+          })()}
           <button type="button" class="mitra-nav-item" id="btn-sidebar-logout" style="color:var(--danger);">
             ${icon('x', 18)}
             <span>Keluar</span>
@@ -3981,6 +4028,21 @@ function bindViewEvents() {
       navigateTo(`mitra/${state.mitraSubTab}`);
     };
   });
+
+  const addBranchLockedBtn = document.getElementById('btn-add-branch-locked');
+  if (addBranchLockedBtn) {
+    addBranchLockedBtn.onclick = () => {
+      const q = getMerchantBranchQuota();
+      showToast(
+        q.tier === 'dasar'
+          ? 'Paket Dasar hanya mendukung 1 toko. Upgrade paket untuk menambah cabang'
+          : q.tier === 'naik_kelas'
+            ? 'Batas 3 toko (2 cabang) tercapai. Upgrade ke Sultan untuk hingga 5 toko'
+            : 'Batas maksimal 5 toko termasuk cabang sudah tercapai'
+      );
+      if (q.tier !== 'sultan') navigateTo('mitra/promosi');
+    };
+  }
 
   const sidebarLogoutBtn = document.getElementById('btn-sidebar-logout');
   if (sidebarLogoutBtn) sidebarLogoutBtn.onclick = confirmLogout;

@@ -371,9 +371,9 @@ function migrateSchema(db) {
     INSERT OR IGNORE INTO promo_packages (code, name, price, duration_days, benefits_json, sort_order, is_active)
     VALUES (?, ?, ?, ?, ?, ?, 1)
   `);
-  insPkg.run('dasar', 'Dasar (Gratis)', 0, 30, JSON.stringify(['Listing direktori', 'Tombol WhatsApp']), 1);
-  insPkg.run('naik_kelas', 'Usaha Naik Kelas', 49000, 30, JSON.stringify(['Badge Unggulan', 'Prioritas pencarian', 'Insight Data']), 2);
-  insPkg.run('sultan', 'Eksklusif Sultan', 149000, 30, JSON.stringify(['Posisi teratas Beranda', 'Slot Sponsor Kurasi', 'Insight Lengkap']), 3);
+  insPkg.run('dasar', 'Dasar (Gratis)', 0, 30, JSON.stringify(['Listing direktori', 'Tombol WhatsApp', '1 toko (tanpa cabang)']), 1);
+  insPkg.run('naik_kelas', 'Usaha Naik Kelas', 49000, 30, JSON.stringify(['Badge Unggulan', 'Prioritas pencarian', 'Insight Data', 'Maksimal 3 toko (2 cabang)']), 2);
+  insPkg.run('sultan', 'Eksklusif Sultan', 149000, 30, JSON.stringify(['Posisi teratas Beranda', 'Slot Sponsor Kurasi', 'Insight Lengkap', 'Maksimal 5 toko termasuk cabang']), 3);
 
   seedTagsAndCoords(db);
 
