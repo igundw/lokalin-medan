@@ -2537,53 +2537,38 @@ function renderMitra() {
           </div>
         ` : ''}
 
-        <!-- Top Row: 3 KPI Cards with Area Sparklines -->
+        <!-- Top Row: 3 KPI Cards -->
         <div class="dash-kpi-grid">
           <div class="dash-kpi-card">
             <div class="dash-kpi-top">
               <span>Tayangan profil</span>
-              <span class="dash-kpi-icon">${icon('eye', 15)}</span>
+              <span class="dash-kpi-icon-muted">${icon('eye', 16)}</span>
             </div>
-            <div class="dash-kpi-bottom">
-              <div style="min-width:0;">
-                <div class="dash-kpi-val tabular">${Number(metrics.profile_views || 0).toLocaleString('id-ID')}</div>
-                <div class="dash-kpi-delta ${metrics.profile_views > 0 ? '' : 'neutral'} tabular">
-                  ${metrics.profile_views > 0 ? 'Aktif dilihat warga Medan' : 'Belum ada tayangan'}
-                </div>
-              </div>
-              ${renderMiniSparklineSvg(metrics.chart_series, 'views', '#2F4366')}
+            <div class="dash-kpi-val tabular" data-kpi-count="${Number(metrics.profile_views || 0)}">${Number(metrics.profile_views || 0).toLocaleString('id-ID')}</div>
+            <div class="dash-kpi-delta ${metrics.profile_views > 0 ? '' : 'neutral'} tabular">
+              ${metrics.profile_views > 0 ? 'Aktif dilihat' : 'Belum ada tayangan'}
             </div>
           </div>
 
           <div class="dash-kpi-card">
             <div class="dash-kpi-top">
               <span>Kunjungan katalog</span>
-              <span class="dash-kpi-icon">${icon('shopping-bag', 15)}</span>
+              <span class="dash-kpi-icon-muted">${icon('shopping-bag', 16)}</span>
             </div>
-            <div class="dash-kpi-bottom">
-              <div style="min-width:0;">
-                <div class="dash-kpi-val tabular">${Number(metrics.catalog_views || 0).toLocaleString('id-ID')}</div>
-                <div class="dash-kpi-delta ${catRatio > 0 ? '' : 'neutral'} tabular">
-                  ${catRatio}% dari tayangan profil
-                </div>
-              </div>
-              ${renderMiniSparklineSvg(metrics.chart_series, 'catalogs', '#E59E2C')}
+            <div class="dash-kpi-val tabular" data-kpi-count="${Number(metrics.catalog_views || 0)}">${Number(metrics.catalog_views || 0).toLocaleString('id-ID')}</div>
+            <div class="dash-kpi-delta ${catRatio > 0 ? '' : 'neutral'} tabular">
+              ${catRatio}% dari tayangan
             </div>
           </div>
 
           <div class="dash-kpi-card">
             <div class="dash-kpi-top">
               <span>Klik order WhatsApp</span>
-              <span class="dash-kpi-icon">${icon('message-circle', 15)}</span>
+              <span class="dash-kpi-icon-muted">${icon('message-circle', 16)}</span>
             </div>
-            <div class="dash-kpi-bottom">
-              <div style="min-width:0;">
-                <div class="dash-kpi-val tabular">${Number(metrics.wa_clicks || 0).toLocaleString('id-ID')}</div>
-                <div class="dash-kpi-delta ${waRatio > 0 ? '' : 'neutral'} tabular">
-                  ${waRatio}% konversi ke WhatsApp
-                </div>
-              </div>
-              ${renderMiniSparklineSvg(metrics.chart_series, 'wa_clicks', '#8B3B08')}
+            <div class="dash-kpi-val tabular" data-kpi-count="${Number(metrics.wa_clicks || 0)}">${Number(metrics.wa_clicks || 0).toLocaleString('id-ID')}</div>
+            <div class="dash-kpi-delta ${waRatio > 0 ? '' : 'neutral'} tabular">
+              ${waRatio}% konversi
             </div>
           </div>
         </div>
