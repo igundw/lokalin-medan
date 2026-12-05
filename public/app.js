@@ -968,7 +968,7 @@ function renderLanding() {
   const rawPkgs = state.promoPackages.length > 0 ? state.promoPackages : [
     { code: 'dasar', name: 'Dasar (Gratis)', price: 0, benefits: ['Listing direktori LOKALIN', 'Katalog menu & varian', 'Checkout otomatis ke WhatsApp', '1 toko (tanpa cabang)'] },
     { code: 'naik_kelas', name: 'Usaha Naik Kelas', price: 49000, benefits: ['Badge Unggulan di kartu', 'Prioritas pencarian Medan', 'Insight jam ramai pembeli', 'Maksimal 3 toko (2 cabang)'] },
-    { code: 'sultan', name: 'Eksklusif Sultan', price: 149000, benefits: ['Posisi teratas Beranda', 'Slot sponsor kurasi tematik', 'Insight performa lengkap', 'Maksimal 5 toko termasuk cabang'] }
+    { code: 'sultan', name: 'Eksklusif Sultan', price: 149000, benefits: ['Posisi teratas Beranda', 'Slot sponsor rekomendasi pilihan', 'Insight performa lengkap', 'Maksimal 5 toko termasuk cabang'] }
   ];
   const pkgs = rawPkgs.filter((p) => p.code !== 'boost_3d');
   let playHeroOnce = false;
@@ -1192,7 +1192,7 @@ function renderLanding() {
             <h2 class="pro-headline">Lebih banyak jangkauan.<br/>Lebih terasa milikmu.</h2>
             <ul class="promo-benefit-list">
               <li>${icon('check', 16)}<span>Lencana Unggulan di kartu toko dan posisi prioritas pencarian Medan</span></li>
-              <li>${icon('check', 16)}<span>Tampil di slot kurasi tematik (Oleh-oleh Bandara, Spot Nugas, Sarapan)</span></li>
+              <li>${icon('check', 16)}<span>Tampil di slot rekomendasi pilihan (Oleh-oleh Bandara, Spot Nugas, Sarapan)</span></li>
               <li>${icon('check', 16)}<span>Grafik kunjungan profil, jam ramai pembeli, dan kecamatan peminat</span></li>
             </ul>
           </div>
@@ -1679,10 +1679,10 @@ function renderBeranda() {
       ` : ''}
 
       ${!hasFilter && state.curations.length > 0 ? `
-        <section class="section-block" aria-label="Kurasi tematik">
+        <section class="section-block" aria-label="Rekomendasi pilihan">
           <div class="sec-head">
             <div>
-              <h2 class="sec-title">Kurasi tematik</h2>
+              <h2 class="sec-title">Rekomendasi pilihan</h2>
               <p class="sec-sub">Pilihan UMKM Medan berdasarkan rating, lokasi, dan favorit pembeli</p>
             </div>
             <button type="button" class="btn-text" data-jump-tab="kurasi">Lihat semua ${icon('chevron-right', 16)}</button>
@@ -1691,7 +1691,7 @@ function renderBeranda() {
             ${state.curations.map((c) => `
               <button type="button" class="curation-card" data-open-kurasi="${esc(c.slug)}">
                 <div>
-                  <span class="curation-badge">${esc(c.badge || 'Kurasi Medan')}</span>
+                  <span class="curation-badge">${esc(c.badge || 'Pilihan Medan')}</span>
                   <div class="curation-card-title" style="margin-top:8px;">${esc(c.title)}</div>
                   <div class="curation-card-sub" style="margin-top:4px;">${esc(c.subtitle)}</div>
                 </div>
@@ -2366,7 +2366,7 @@ function renderKurasi() {
       </button>
       <div class="sec-head">
         <div>
-          <h1 class="sec-title" style="font-size:26px;">Kurasi tematik Medan</h1>
+          <h1 class="sec-title" style="font-size:26px;">Rekomendasi pilihan Medan</h1>
           <p class="sec-sub">Daftar rekomendasi UMKM Medan pilihan sesuai kebutuhan Anda</p>
         </div>
       </div>
@@ -2374,7 +2374,7 @@ function renderKurasi() {
         ${state.curations.map((c) => `
           <button type="button" class="curation-card" data-open-kurasi="${esc(c.slug)}">
             <div>
-              <span class="curation-badge">${esc(c.badge || 'Kurasi Medan')}</span>
+              <span class="curation-badge">${esc(c.badge || 'Pilihan Medan')}</span>
               <div class="curation-card-title" style="margin-top:8px;">${esc(c.title)}</div>
               <div class="curation-card-sub" style="margin-top:4px;">${esc(c.subtitle)}</div>
             </div>
@@ -2393,10 +2393,10 @@ function renderKurasiDetail() {
   return `
     <div class="page-enter">
       <button type="button" class="btn-text" data-jump-tab="kurasi" style="margin-bottom:8px;">
-        ${icon('chevron-left', 18)}<span>Semua kurasi</span>
+        ${icon('chevron-left', 18)}<span>Semua rekomendasi</span>
       </button>
       <div style="margin-bottom:20px;">
-        <span class="curation-badge" style="margin-bottom:8px;">${esc(c.badge || 'Kurasi Tematik')}</span>
+        <span class="curation-badge" style="margin-bottom:8px;">${esc(c.badge || 'Pilihan Medan')}</span>
         <h1 style="font-size:26px;line-height:1.2;margin-bottom:6px;">${esc(c.title)}</h1>
         <p style="font-size:14px;color:var(--text-secondary);">${esc(c.subtitle)}</p>
       </div>
