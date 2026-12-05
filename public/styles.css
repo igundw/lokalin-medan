@@ -2260,9 +2260,10 @@ a {
 .dash-store-mark {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: var(--navy);
-  color: var(--gold);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--navy);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -3439,57 +3440,31 @@ a {
   margin-top: 2px;
 }
 
-.mitra-shell[data-tier="naik_kelas"] .mitra-sidebar-tier-text {
-  color: var(--sienna);
-}
-
+.mitra-shell[data-tier="naik_kelas"] .mitra-sidebar-tier-text,
 .mitra-shell[data-tier="sultan"] .mitra-sidebar-tier-text {
-  color: var(--gold);
-}
-
-.mitra-tier-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-chip);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.mitra-tier-badge.tier-dasar {
-  background: var(--surface-2);
-  color: var(--text-secondary);
-}
-
-.mitra-tier-badge.tier-naik-kelas {
-  background: var(--amber-wash);
   color: var(--sienna);
 }
 
-.mitra-tier-badge.tier-sultan {
+.mitra-sidebar-store {
+  padding: 12px;
+  border-radius: var(--radius-control);
   background: var(--sand);
-  color: var(--navy);
+  border: 1px solid var(--hairline);
 }
 
-.mitra-shell[data-tier="naik_kelas"] .mitra-sidebar-store {
-  background: var(--amber-wash);
-  border-color: var(--amber);
-}
-
+.mitra-shell[data-tier="naik_kelas"] .mitra-sidebar-store,
 .mitra-shell[data-tier="sultan"] .mitra-sidebar-store {
-  background: var(--navy);
-  border-color: var(--navy);
+  background: var(--sand);
+  border-color: var(--hairline);
 }
 
 .mitra-shell[data-tier="sultan"] .mitra-sidebar-store-name {
-  color: #FFFFFF;
+  color: var(--navy);
 }
 
 .mitra-shell[data-tier="sultan"] .dash-store-mark {
-  background: rgba(255, 255, 255, 0.14);
-  color: var(--gold);
+  background: var(--surface);
+  color: var(--navy);
 }
 
 .tier-spotlight-banner {
@@ -3498,56 +3473,32 @@ a {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 14px 18px;
-  border-radius: var(--radius-card);
+  min-height: 44px;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--amber-wash);
+  border: 1px solid var(--hairline);
+  color: var(--navy);
   margin-bottom: 16px;
 }
 
-.tier-spotlight-banner.is-naik-kelas {
-  background: var(--amber-wash);
-  border: 1px solid var(--amber);
-  color: var(--text-primary);
-}
-
-.tier-spotlight-banner.is-sultan {
-  background: var(--navy);
-  color: #FFFFFF;
-}
-
-.tier-spotlight-kicker {
+.tier-spotlight-text {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.tier-spotlight-text .lucide-icon {
+  color: var(--sienna);
+}
+
+.tier-quota-text {
   font-size: 14px;
   font-weight: 600;
-  margin-bottom: 2px;
-}
-
-.tier-spotlight-banner.is-naik-kelas .tier-spotlight-kicker {
   color: var(--sienna);
-}
-
-.tier-spotlight-banner.is-sultan .tier-spotlight-kicker {
-  color: var(--gold);
-}
-
-.tier-spotlight-desc {
-  font-size: 13px;
-  opacity: 0.9;
-}
-
-.tier-quota-pill {
-  padding: 6px 12px;
-  border-radius: var(--radius-control);
-  font-size: 13px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.tier-spotlight-banner.is-naik-kelas .tier-quota-pill {
-  background: var(--surface);
-  color: var(--sienna);
-  border: 1px solid var(--hairline);
 }
 
 .dash-insight-strip {
