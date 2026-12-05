@@ -3023,41 +3023,54 @@ function renderMitra() {
                 </div>
               </div>
               ${renderMetricsLineChart(metrics.chart_series)}
-              <div class="dash-insight-strip">
-                ${state.mitraInsights && !state.mitraInsights.locked && state.mitraInsights.data?.has_data ? (() => {
-                  const ins = state.mitraInsights.data;
-                  const topOrdered = (ins.top_ordered_menus || []).slice(0, 2).map((x) => `${x.name} (${x.qty}x)`).join(', ');
-                  return `
-                    <div>
-                      <div class="dash-insight-lbl">Jam ramai dicari</div>
-                      <div class="dash-insight-val tabular">${esc((ins.peak_hours || []).join(' · ') || 'Belum tersedia')}</div>
-                    </div>
-                    <div>
-                      <div class="dash-insight-lbl">Kecamatan peminat utama</div>
-                      <div class="dash-insight-val">${esc((ins.top_kecamatan || []).map((x) => x.kecamatan).join(', ') || 'Belum tersedia')}</div>
-                    </div>
-                    <div>
-                      <div class="dash-insight-lbl">Menu paling laku</div>
-                      <div class="dash-insight-val">${esc(topOrdered || 'Belum ada order')}</div>
-                    </div>
-                    <div>
-                      <div class="dash-insight-lbl">Rata-rata order &amp; metode</div>
-                      <div class="dash-insight-val tabular">${ins.avg_order_value > 0 ? `${formatRp(ins.avg_order_value)} · ${ins.pickup_pct}% Ambil` : 'Belum ada order'}</div>
-                    </div>
-        ${tier === 'sultan' ? `
-                      <div>
-                        <div class="dash-insight-lbl">Voucher &amp; repeat order</div>
-                        <div class="dash-insight-val tabular">${Number(ins.voucher_used_total || 0)}x klaim · ${Number(ins.repeat_buyers || 0)} pelanggan ulang</div>
+              ${state.mitraInsights && !state.mitraInsights.locked && state.mitraInsights.data?.has_data ? (() => {
+                const ins = state.mitraInsights.data;
+                const topItem = (ins.top_ordered_menus || [])[0] || null;
+                const peakChips = (ins.peak_hours || []).length ? ins.peak_hours : ['Belum ada pola'];
+                const kecChips = (ins.top_kecamatan || []).length ? ins.top_kecamatan.map((x) => x.kecamatan) : ['Belum tersedia'];
+                const baseTip = String(ins.action_tip || '').replace(/^Rata-rata belanja Rp[\d.]+\.\s*/i, '');
+                const sultanExtra = tier === 'sultan'
+                  ? ` (${Number(ins.voucher_used_total || 0)}x voucher diklaim · ${Number(ins.repeat_buyers || 0)} pelanggan ulang)`
+                  : '';
+                return `
+                  <section class="insight-block" aria-labelledby="insight-title">
+                    <h3 id="insight-title" class="insight-title">Ringkasan performa</h3>
+                    <dl class="insight-grid">
+                      <div class="insight-item">
+                        <dt>Jam ramai dicari</dt>
+                        <dd><ul class="insight-chips">${peakChips.map((h) => `<li class="tabular">${esc(h)}</li>`).join('')}</ul></dd>
+                      </div>
+                      <div class="insight-item">
+                        <dt>Kecamatan peminat utama</dt>
+                        <dd><ul class="insight-chips">${kecChips.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></dd>
+                      </div>
+                      <div class="insight-item">
+                        <dt>Menu paling laku</dt>
+                        <dd class="insight-value">${esc(topItem ? topItem.name : 'Belum ada order')}</dd>
+                        ${topItem ? `<dd class="insight-sub tabular">${Number(topItem.qty || 0)}x terjual</dd>` : ''}
+                      </div>
+                      <div class="insight-item">
+                        <dt>Rata-rata order</dt>
+                        <dd class="insight-value tabular">${ins.avg_order_value > 0 ? formatRp(ins.avg_order_value) : 'Belum ada order'}</dd>
+                        ${ins.avg_order_value > 0 ? `<dd class="insight-sub">${ins.pickup_pct}% ambil</dd>` : ''}
+                      </div>
+                    </dl>
+                    ${baseTip ? `
+                      <div class="insight-tip">
+                        ${icon('sparkles', 16)}
+                        <p>${esc(baseTip + sultanExtra)}</p>
                       </div>
                     ` : ''}
-                    ${ins.action_tip ? `<div class="dash-insight-tip">${esc(ins.action_tip)}</div>` : ''}
-                  `;
-                })() : `
-                  <div style="font-size:13px;color:var(--text-secondary);">
+                  </section>
+                `;
+              })() : `
+                <section class="insight-block" aria-labelledby="insight-title">
+                  <h3 id="insight-title" class="insight-title">Ringkasan performa</h3>
+                  <p style="font-size:14px;color:var(--text-secondary);">
                     Insight jam ramai pembeli dan kecamatan peminat aktif untuk paket ${esc(tierName)}, dan akan terisi otomatis seiring kunjungan pembeli.
-                  </div>
-                `}
-              </div>
+                  </p>
+                </section>
+              `}
             </div>
           ` : `
             <div class="dash-card dash-locked-card">
