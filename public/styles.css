@@ -2363,11 +2363,12 @@ a {
 
 .dash-photo-card {
   position: relative;
-  min-height: 290px;
+  aspect-ratio: 4 / 5;
+  max-height: 360px;
   border-radius: var(--radius-card);
   overflow: hidden;
   border: 1px solid var(--hairline);
-  background: var(--navy);
+  background: var(--sand);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -2385,8 +2386,68 @@ a {
   position: relative;
   z-index: 2;
   padding: 20px;
-  background: rgba(27, 37, 56, 0.78);
+  background: linear-gradient(to top, rgba(27, 37, 56, 0.92) 0%, rgba(27, 37, 56, 0.72) 72%, rgba(27, 37, 56, 0) 100%);
   color: #FFFFFF;
+}
+
+.dash-photo-kicker {
+  font-size: 12px;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.dash-photo-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+
+.dash-photo-sub {
+  font-size: 14px;
+  color: var(--sand);
+  margin-bottom: 16px;
+}
+
+.dash-photo-empty-body {
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dash-photo-empty-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+
+.dash-photo-empty-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.dash-photo-empty-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.2;
 }
 
 .dash-card {

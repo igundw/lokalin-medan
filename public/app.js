@@ -2590,20 +2590,22 @@ function renderMitra() {
 
         <!-- Middle Asymmetric Grid: Photo Highlight | Timeline & Checklist | Health Gauge + 2x2 -->
         <div class="dash-mid-grid">
-          <div class="dash-photo-card">
-            ${highlightImg ? `<img src="${esc(highlightImg)}" alt="${esc(m.name)}" />` : ''}
-            <div class="dash-photo-scrim">
-              <div style="font-size:12px;color:var(--gold);margin-bottom:4px;">${topMenu ? 'Menu unggulan toko' : 'Etalase toko'}</div>
-              <div style="font-size:17px;font-weight:600;line-height:1.25;margin-bottom:4px;">
-                ${esc(topMenu ? topMenu.name : m.name)}
-              </div>
-              <div class="tabular" style="font-size:13px;color:var(--sand);margin-bottom:14px;">
-                ${topMenu ? formatRp(topMenu.price) : `${esc(m.district)} · ${esc(formatCategoryLabel(m.category))}`}
-              </div>
-              <button type="button" class="btn-primary btn-primary-sm" data-mitra-tab="katalog" style="width:100%;">
-                Kelola katalog menu
-              </button>
-            </div>
+          <div class="dash-photo-card ${highlightImg ? '' : 'is-empty'}">
+            ${highlightImg
+              ? `<img src="${esc(highlightImg)}" alt="${esc(m.name)}" />
+                 <div class="dash-photo-scrim">
+                   <div class="dash-photo-kicker">${topMenu ? 'Menu unggulan toko' : 'Etalase toko'}</div>
+                   <div class="dash-photo-title">${esc(topMenu ? topMenu.name : m.name)}</div>
+                   <div class="dash-photo-sub tabular">${topMenu ? formatRp(topMenu.price) : `${esc(m.district)} · ${esc(formatCategoryLabel(m.category))}`}</div>
+                   <button type="button" class="btn-primary btn-primary-sm btn-full" data-mitra-tab="katalog">Kelola katalog menu</button>
+                 </div>`
+              : `<div class="dash-photo-empty-body">
+                   <div class="dash-photo-empty-mark" aria-hidden="true">${esc(getInitials(m.name))}</div>
+                   <div class="dash-photo-empty-meta">${icon('store', 16)} <span>${esc(formatCategoryLabel(m.category))}</span></div>
+                   <div class="dash-photo-empty-title">${esc(m.name)}</div>
+                   <button type="button" class="btn-primary btn-primary-sm btn-full" data-mitra-tab="katalog">Kelola katalog menu</button>
+                 </div>`
+            }
           </div>
 
           <div class="dash-card" style="justify-content:space-between;">
