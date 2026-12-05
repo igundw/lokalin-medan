@@ -235,7 +235,8 @@ const state = {
     needTag: 'Semua',
     openOnly: false,
     nearbyOnly: false,
-    promoOnly: false
+    promoOnly: false,
+    sort: 'featured'
   },
   radarSelectedId: null,
   userCoords: { lat: 3.5896, lng: 98.6738, label: 'Pusat Kota Medan' },
@@ -378,8 +379,15 @@ function getFilteredUmkmList(applyJelajahToggles = false) {
     if (applyJelajahToggles && state.filters.openOnly && !u.is_open_now) return false;
     return true;
   });
-  if (applyJelajahToggles && state.filters.nearbyOnly) {
+  const sortMode = applyJelajahToggles ? (state.filters.nearbyOnly ? 'nearby' : state.filters.sort) : 'featured';
+  if (sortMode === 'nearby') {
     return [...list].sort((a, b) => getDistanceKm(a) - getDistanceKm(b));
+  }
+  if (sortMode === 'rating') {
+    return [...list].sort((a, b) => (Number(b.rating || 0) - Number(a.rating || 0)) || (Number(b.review_count || 0) - Number(a.review_count || 0)));
+  }
+  if (sortMode === 'popular') {
+    return [...list].sort((a, b) => (Number(b.views_count || 0) - Number(a.views_count || 0)) || (Number(b.rating || 0) - Number(a.rating || 0)));
   }
   return list;
 }
@@ -1804,10 +1812,30 @@ function renderJelajah() {
               <span>Kecamatan: ${esc(districtText)}</span>
               ${icon('chevron-down', 15)}
             </button>
-            <button type="button" class="need-chip ${state.filters.openOnly ? 'active' : ''}" id="btn-open-only" style="height:42px;">Sedang buka</button>
-            <button type="button" class="need-chip ${state.filters.nearbyOnly ? 'active' : ''}" id="btn-nearby-only" style="height:42px;">Terdekat</button>
-            <button type="button" class="need-chip ${state.filters.promoOnly ? 'active' : ''}" id="btn-promo-only" style="height:42px;">Sedang promo</button>
+            <select id="jelajah-sort" class="form-select" style="width:auto;height:40px;min-height:40px;padding:0 32px 0 12px;font-size:14px;" aria-label="Urutkan UMKM">
+              <option value="featured" ${state.filters.sort === 'featured' && !state.filters.nearbyOnly ? 'selected' : ''}>Urutkan: Paling sesuai</option>
+              <option value="nearby" ${state.filters.sort === 'nearby' || state.filters.nearbyOnly ? 'selected' : ''}>Urutkan: Terdekat</option>
+              <option value="rating" ${state.filters.sort === 'rating' && !state.filters.nearbyOnly ? 'selected' : ''}>Urutkan: Rating tertinggi</option>
+              <option value="popular" ${state.filters.sort === 'popular' && !state.filters.nearbyOnly ? 'selected' : ''}>Urutkan: Paling ramai</option>
+            </select>
+            <button type="button" class="need-chip ${state.filters.openOnly ? 'active' : ''}" id="btn-open-only" style="height:40px;">Sedang buka</button>
+            <button type="button" class="need-chip ${state.filters.promoOnly ? 'active' : ''}" id="btn-promo-only" style="height:40px;">Sedang promo</button>
           </div>
+        </div>
+        <div class="chip-scroll" aria-label="Kategori">
+          ${CATEGORIES.map((c) => `
+            <button type="button" class="cat-chip ${state.filters.category === c.id ? 'active' : ''}" data-cat="${esc(c.id)}">
+              ${icon(c.icon, 16)}
+              <span>${esc(c.label)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="chip-scroll" aria-label="Kebutuhan">
+          ${KEBUTUHAN_TAGS.map((tag) => `
+            <button type="button" class="need-chip ${state.filters.needTag === tag.id ? 'active' : ''}" data-need="${esc(tag.id)}">
+              ${esc(tag.label)}
+            </button>
+          `).join('')}
         </div>
         ${renderActiveFiltersBar(true)}
       </section>
@@ -4233,7 +4261,7 @@ function bindViewEvents() {
   });
 
   const resetHandler = async () => {
-    state.filters = { q: '', category: 'Semua', district: 'Semua Lokasi', needTag: 'Semua', openOnly: false, nearbyOnly: false, promoOnly: false };
+    state.filters = { q: '', category: 'Semua', district: 'Semua Lokasi', needTag: 'Semua', openOnly: false, nearbyOnly: false, promoOnly: false, sort: 'featured' };
     await fetchUmkmList();
     render();
   };
@@ -4247,6 +4275,15 @@ function bindViewEvents() {
 
   const nearbyBtn = document.getElementById('btn-nearby-only');
   if (nearbyBtn) nearbyBtn.onclick = () => { state.filters.nearbyOnly = !state.filters.nearbyOnly; render(); };
+
+  const jelajahSort = document.getElementById('jelajah-sort');
+  if (jelajahSort) {
+    jelajahSort.onchange = () => {
+      state.filters.sort = jelajahSort.value;
+      state.filters.nearbyOnly = jelajahSort.value === 'nearby';
+      render();
+    };
+  }
 
   const promoOnlyBtn = document.getElementById('btn-promo-only');
   if (promoOnlyBtn) promoOnlyBtn.onclick = () => { state.filters.promoOnly = !state.filters.promoOnly; render(); };
