@@ -515,6 +515,10 @@ async function fetchPromoPackages() {
 }
 
 async function fetchOrderHistory() {
+  if (!state.token || !state.user) {
+    state.orderHistory = [];
+    return;
+  }
   try {
     const res = await api(`/api/orders?clientId=${encodeURIComponent(getActiveScopeId())}`);
     state.orderHistory = Array.isArray(res.data) ? res.data : [];
@@ -2295,11 +2299,19 @@ function renderFavorit() {
 }
 
 function renderRiwayat() {
-  const history = state.orderHistory || [];
+  const isAuthed = Boolean(state.user && state.token);
+  const history = isAuthed ? (state.orderHistory || []) : [];
   return `
     <div class="page-enter">
       <div class="sec-head"><h1 class="sec-title" style="font-size:24px;">Riwayat pesanan</h1></div>
-      ${history.length === 0 ? `
+      ${!isAuthed ? `
+        <div class="empty-state-box">
+          <div class="empty-icon-circle">${icon('receipt', 26)}</div>
+          <div class="empty-title">Masuk untuk melihat riwayat pesanan</div>
+          <p class="empty-desc">Riwayat pesanan WhatsApp tersimpan di akun Anda agar mudah dipesan lagi.</p>
+          <button type="button" class="btn-primary" data-nav-route="login">Masuk</button>
+        </div>
+      ` : history.length === 0 ? `
         <div class="empty-state-box">
           <div class="empty-icon-circle">${icon('receipt', 26)}</div>
           <div class="empty-title">Belum ada riwayat pesanan</div>
