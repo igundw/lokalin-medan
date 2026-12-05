@@ -2449,7 +2449,7 @@ function renderMitra() {
               <div class="dash-store-mark">${icon(tier === 'sultan' ? 'award' : 'store', 16)}</div>
               <div style="min-width:0;">
                 <div class="mitra-sidebar-store-name">${esc(m.name)}</div>
-                <div style="margin-top:4px;">${tierBadgeHtml}</div>
+                <div class="mitra-sidebar-tier-text">${esc(tierName)}</div>
               </div>
             </div>
           </div>
@@ -2944,30 +2944,38 @@ function renderMitra() {
           </div>
         </div>
         <div class="promo-grid">
-          ${pkgs.map((pkg) => {
-            const active = m.package_tier === pkg.code;
-            const isRec = pkg.code === 'naik_kelas';
-            return `
-              <div class="promo-card ${active ? 'active' : ''} ${isRec && !active ? 'recommended' : ''}">
-                <div>
-                  ${isRec && !active ? `<div style="font-size:11.5px;font-weight:600;color:var(--sienna);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Pilihan Populer</div>` : ''}
-                  <div style="font-size:17px;font-weight:600;color:var(--navy);">${esc(pkg.name)}</div>
-                  <div class="tabular" style="font-size:22px;font-weight:800;color:var(--sienna);margin-top:4px;">
-                    ${formatRp(pkg.price)}<span style="font-size:12px;color:var(--text-muted);font-weight:500;"> / ${pkg.duration_days || 30} hari</span>
+          ${(() => {
+            const tierRank = { dasar: 0, naik_kelas: 1, sultan: 2 };
+            const currentRank = tierRank[tier] ?? 0;
+            return pkgs.map((pkg) => {
+              const pkgRank = tierRank[pkg.code] ?? 0;
+              const active = m.package_tier === pkg.code;
+              const isLower = pkgRank < currentRank;
+              const isRec = pkg.code === 'naik_kelas' && !active && !isLower;
+              return `
+                <div class="promo-card ${active ? 'active' : ''} ${isRec ? 'recommended' : ''}">
+                  <div>
+                    ${isRec ? `<div style="font-size:12px;font-weight:600;color:var(--sienna);margin-bottom:4px;">Pilihan populer</div>` : ''}
+                    <div style="font-size:17px;font-weight:600;color:var(--navy);">${esc(pkg.name)}</div>
+                    <div class="tabular" style="font-size:24px;font-weight:600;color:var(--sienna);margin-top:4px;">
+                      ${formatRp(pkg.price)}<span style="font-size:12px;color:var(--text-muted);font-weight:400;"> / ${pkg.duration_days || 30} hari</span>
+                    </div>
                   </div>
+                  <ul class="promo-benefit-list">
+                    ${(pkg.benefits || []).map((b) => `<li>${icon('check-circle', 16)}<span>${esc(b)}</span></li>`).join('')}
+                  </ul>
+                  ${active
+                    ? `<div style="font-size:13px;font-weight:600;color:var(--navy);padding-top:6px;display:inline-flex;align-items:center;gap:6px;">${icon('check-circle', 16)}<span>Paket aktif saat ini</span></div>`
+                    : isLower
+                      ? `<div style="font-size:13px;color:var(--text-muted);padding-top:6px;">Sudah tercakup di paket Anda</div>`
+                      : `<button type="button" class="btn-primary" data-buy-pkg="${esc(pkg.code)}" style="width:100%;">
+                          Checkout &amp; Upgrade
+                        </button>`
+                  }
                 </div>
-                <ul class="promo-benefit-list">
-                  ${(pkg.benefits || []).map((b) => `<li>${icon('check-circle', 16)}<span>${esc(b)}</span></li>`).join('')}
-                </ul>
-                ${active
-                  ? `<div style="font-size:13px;font-weight:600;color:var(--navy);padding-top:6px;">${icon('check-circle', 16)} Paket aktif saat ini</div>`
-                  : `<button type="button" class="${pkg.price > 0 ? 'btn-primary' : 'btn-outline'}" data-buy-pkg="${esc(pkg.code)}" style="width:100%;">
-                      ${pkg.price > 0 ? 'Checkout & Upgrade' : 'Turunkan ke Dasar'}
-                    </button>`
-                }
-              </div>
-            `;
-          }).join('')}
+              `;
+            }).join('');
+          })()}
         </div>
 
         <div class="card-box" style="margin-top:20px;">

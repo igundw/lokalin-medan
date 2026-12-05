@@ -409,6 +409,13 @@ async function handleApi(req, res, urlObj) {
       const pkg = db.prepare('SELECT * FROM promo_packages WHERE code = ? AND is_active = 1').get(packageCode);
       if (!pkg) return sendJson(res, 404, { ok: false, error: 'Paket promosi tidak ditemukan.' });
 
+      const TIER_RANK = { dasar: 0, naik_kelas: 1, sultan: 2 };
+      const curStore = db.prepare('SELECT package_tier FROM umkm WHERE id = ?').get(umkmId);
+      const currentTier = curStore?.package_tier || 'dasar';
+      if ((TIER_RANK[pkg.code] ?? 0) <= (TIER_RANK[currentTier] ?? 0)) {
+        return sendJson(res, 400, { ok: false, error: 'Tidak dapat memilih paket yang sama atau lebih rendah dari paket aktif saat ini.' });
+      }
+
       const subInfo = db.prepare(`
         INSERT INTO promo_subscriptions (umkm_id, package_id, status, price_paid)
         VALUES (?, ?, 'pending', ?)
@@ -952,6 +959,10 @@ async function handleApi(req, res, urlObj) {
 
         const body = await readJsonBody(req);
         const tier = cleanStr(body.package_tier, 30);
+        const curStore = db.prepare('SELECT package_tier FROM umkm WHERE id = ?').get(umkmId);
+        if (curStore && curStore.package_tier !== 'dasar') {
+          return sendJson(res, 403, { ok: false, error: 'Paket berbayar aktif tidak dapat diturunkan ke paket lebih rendah.' });
+        }
         if (tier !== 'dasar') {
           return sendJson(res, 402, { ok: false, error: 'Upgrade paket berbayar wajib melalui alur pembayaran (/api/promo/checkout).' });
         }

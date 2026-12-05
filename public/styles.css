@@ -3381,11 +3381,26 @@ a {
   text-overflow: ellipsis;
 }
 
+.mitra-sidebar-tier-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.mitra-shell[data-tier="naik_kelas"] .mitra-sidebar-tier-text {
+  color: var(--sienna);
+}
+
+.mitra-shell[data-tier="sultan"] .mitra-sidebar-tier-text {
+  color: var(--gold);
+}
+
 .mitra-tier-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: var(--radius-chip);
   font-size: 12px;
   font-weight: 600;
@@ -3400,13 +3415,11 @@ a {
 .mitra-tier-badge.tier-naik-kelas {
   background: var(--amber-wash);
   color: var(--sienna);
-  border: 1px solid var(--amber);
 }
 
 .mitra-tier-badge.tier-sultan {
-  background: var(--navy);
-  color: var(--gold);
-  border: 1px solid var(--gold);
+  background: var(--sand);
+  color: var(--navy);
 }
 
 .mitra-shell[data-tier="naik_kelas"] .mitra-sidebar-store {
