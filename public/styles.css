@@ -2884,7 +2884,7 @@ body.is-mitra .main-wrap.no-dock {
 }
 
 .chart-svg-wrap { position: relative; width: 100%; }
-.chart-svg { width: 100%; min-width: 320px; height: auto; display: block; overflow: visible; }
+.chart-svg { width: 100%; min-width: 0; height: auto; display: block; overflow: visible; }
 
 .chart-grid { stroke: rgba(47, 67, 102, 0.08); stroke-width: 1; }
 .chart-grid.is-base { stroke: rgba(47, 67, 102, 0.18); }
