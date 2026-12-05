@@ -4604,7 +4604,7 @@ function bindViewEvents() {
         await loadMerchantStoresAndData();
         await fetchUmkmList();
         showToast('Profil toko diperbarui');
-        render();
+        navigateTo('mitra/dashboard');
       } catch (err) {
         showToast(err.message);
       } finally {
