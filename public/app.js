@@ -1631,7 +1631,10 @@ function renderRegisterMerchantPage() {
 function renderBeranda() {
   const filtered = getFilteredUmkmList(false);
   const promoStores = state.umkmList.filter((u) => (u.vouchers || []).length > 0);
-  const featured = filtered.filter((u) => u.is_featured);
+  const tierRank = { sultan: 2, naik_kelas: 1, dasar: 0 };
+  const paidFeatured = filtered
+    .filter((u) => u.package_tier === 'naik_kelas' || u.package_tier === 'sultan')
+    .sort((a, b) => ((tierRank[b.package_tier] || 0) - (tierRank[a.package_tier] || 0)) || (Number(b.rating || 0) - Number(a.rating || 0)));
   const hasFilter = Boolean(
     state.filters.q.trim() ||
     state.filters.category !== 'Semua' ||
@@ -1647,7 +1650,7 @@ function renderBeranda() {
 
   return `
     <div class="page-enter">
-      <section class="home-search-group" aria-label="Pencarian dan filter">
+      <section class="home-search-group" aria-label="Pencarian cepat">
         <div class="search-bar-row">
           <div class="search-input-box">
             ${icon('search', 20)}
@@ -1659,25 +1662,7 @@ function renderBeranda() {
               <span>Kecamatan: ${esc(districtText)}</span>
               ${icon('chevron-down', 15)}
             </button>
-            <button type="button" class="need-chip ${state.filters.promoOnly ? 'active' : ''}" id="btn-promo-only" style="height:40px;">Sedang promo</button>
           </div>
-        </div>
-
-        <div class="chip-scroll" aria-label="Kategori">
-          ${CATEGORIES.map((c) => `
-            <button type="button" class="cat-chip ${state.filters.category === c.id ? 'active' : ''}" data-cat="${esc(c.id)}">
-              ${icon(c.icon, 16)}
-              <span>${esc(c.label)}</span>
-            </button>
-          `).join('')}
-        </div>
-
-        <div class="chip-scroll" aria-label="Kebutuhan">
-          ${KEBUTUHAN_TAGS.map((tag) => `
-            <button type="button" class="need-chip ${state.filters.needTag === tag.id ? 'active' : ''}" data-need="${esc(tag.id)}">
-              ${esc(tag.label)}
-            </button>
-          `).join('')}
         </div>
 
         ${renderActiveFiltersBar(false)}
@@ -1731,17 +1716,17 @@ function renderBeranda() {
         </section>
       ` : ''}
 
-      ${!hasFilter && featured.length > 0 ? `
-        <section class="section-block" aria-label="UMKM unggulan">
+      ${!hasFilter && paidFeatured.length > 0 ? `
+        <section class="section-block" aria-label="Resto Pilihan Lokalin">
           <div class="sec-head">
             <div>
-              <h2 class="sec-title">UMKM unggulan Medan</h2>
-              <p class="sec-sub">Pilihan paling dicari warga &amp; wisatawan</p>
+              <h2 class="sec-title">Resto Pilihan Lokalin</h2>
+              <p class="sec-sub">Mitra unggulan paket berbayar di Medan</p>
             </div>
             <button type="button" class="btn-text" data-jump-tab="jelajah">Lihat semua ${icon('chevron-right', 16)}</button>
           </div>
           <div class="featured-carousel">
-            ${featured.map(renderFeaturedCard).join('')}
+            ${paidFeatured.map(renderFeaturedCard).join('')}
           </div>
         </section>
       ` : ''}
@@ -4289,7 +4274,7 @@ function bindViewEvents() {
   if (promoOnlyBtn) promoOnlyBtn.onclick = () => { state.filters.promoOnly = !state.filters.promoOnly; render(); };
 
   const seeAllPromoBtn = document.getElementById('btn-see-all-promo');
-  if (seeAllPromoBtn) seeAllPromoBtn.onclick = () => { state.filters.promoOnly = true; render(); };
+  if (seeAllPromoBtn) seeAllPromoBtn.onclick = () => { state.filters.promoOnly = true; navigateTo('jelajah'); };
 
   document.querySelectorAll('[data-jmode]').forEach((btn) => {
     btn.onclick = () => { state.jelajahMode = btn.dataset.jmode; render(); };
