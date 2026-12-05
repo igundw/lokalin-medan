@@ -3231,8 +3231,12 @@ function initScrollReveal() {
 }
 
 // ---------- RENDER & EVENT BINDINGS ----------
+let lastRenderedTab = null;
 function render() {
   const root = document.getElementById('view-container');
+  const isRefresh = state.tab === lastRenderedTab;
+  root.classList.toggle('is-refresh', isRefresh);
+
   if (state.tab === 'landing') root.innerHTML = renderLanding();
   else if (state.tab === 'login') root.innerHTML = renderLoginPage();
   else if (state.tab === 'register-buyer') root.innerHTML = renderRegisterBuyerPage();
@@ -3247,6 +3251,7 @@ function render() {
   else if (state.tab === 'detail') root.innerHTML = renderDetailUmkm();
   else if (state.tab === 'mitra') root.innerHTML = renderMitra();
 
+  lastRenderedTab = state.tab;
   bindViewEvents();
   updateCartUI();
   initScrollReveal();
