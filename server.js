@@ -1358,7 +1358,7 @@ async function handleApi(req, res, urlObj) {
     if (method === 'GET' && pathname === '/api/orders') {
       const clientId = cleanStr(urlObj.searchParams.get('clientId') || 'guest', 60) || 'guest';
       const rows = db.prepare(`
-        SELECT o.*, u.name AS umkm_name, u.whatsapp AS umkm_whatsapp
+        SELECT o.*, u.name AS umkm_name, u.whatsapp AS umkm_whatsapp, u.package_tier AS umkm_package_tier
         FROM wa_orders o
         JOIN umkm u ON u.id = o.umkm_id
         WHERE o.client_id = ?
@@ -1371,6 +1371,21 @@ async function handleApi(req, res, urlObj) {
         return { ...r, items };
       });
       return sendJson(res, 200, { ok: true, data });
+    }
+
+    // Customer Digital Stamp Counts per Store (Paid Tiers)
+    if (method === 'GET' && pathname === '/api/stamps') {
+      const clientId = cleanStr(urlObj.searchParams.get('clientId') || 'guest', 60) || 'guest';
+      const rows = db.prepare(`
+        SELECT o.umkm_id, COUNT(*) AS stamp_count
+        FROM wa_orders o
+        JOIN umkm u ON u.id = o.umkm_id
+        WHERE o.client_id = ? AND o.status = 'completed' AND u.package_tier IN ('naik_kelas', 'sultan')
+        GROUP BY o.umkm_id
+      `).all(clientId);
+      const map = {};
+      for (const r of rows) map[r.umkm_id] = Number(r.stamp_count || 0);
+      return sendJson(res, 200, { ok: true, data: map });
     }
 
     // Order detail by ID

@@ -176,6 +176,7 @@ const state = {
   selectedKurasiDetail: null,
   promoPackages: [],
   orderHistory: [],
+  stamps: {},
   selectedUmkm: null,
   detailTab: 'menu',
   jelajahMode: 'list',
@@ -195,7 +196,8 @@ const state = {
     district: 'Semua Lokasi',
     needTag: 'Semua',
     openOnly: false,
-    nearbyOnly: false
+    nearbyOnly: false,
+    promoOnly: false
   },
   radarSelectedId: null,
   userCoords: { lat: 3.5896, lng: 98.6738, label: 'Pusat Kota Medan' },
@@ -334,6 +336,7 @@ function getFilteredUmkmList(applyJelajahToggles = false) {
     if (state.filters.category !== 'Semua' && u.category !== state.filters.category) return false;
     if (state.filters.district !== 'Semua Lokasi' && u.district !== state.filters.district) return false;
     if (state.filters.needTag !== 'Semua' && !getUmkmNeedTags(u).includes(state.filters.needTag)) return false;
+    if (state.filters.promoOnly && !(u.vouchers && u.vouchers.length > 0)) return false;
     if (applyJelajahToggles && state.filters.openOnly && !u.is_open_now) return false;
     return true;
   });
@@ -517,6 +520,15 @@ async function fetchOrderHistory() {
     state.orderHistory = Array.isArray(res.data) ? res.data : [];
   } catch {
     state.orderHistory = [];
+  }
+}
+
+async function fetchStamps() {
+  try {
+    const res = await api(`/api/stamps?clientId=${encodeURIComponent(getActiveScopeId())}`);
+    state.stamps = res.data || {};
+  } catch {
+    state.stamps = {};
   }
 }
 
@@ -912,6 +924,7 @@ function renderActiveFiltersBar(includeJelajah = false) {
   if (state.filters.category !== 'Semua') pills.push({ key: 'category', label: formatCategoryLabel(state.filters.category) });
   if (state.filters.district !== 'Semua Lokasi') pills.push({ key: 'district', label: state.filters.district });
   if (state.filters.needTag !== 'Semua') pills.push({ key: 'needTag', label: formatNeedLabel(state.filters.needTag) });
+  if (state.filters.promoOnly) pills.push({ key: 'promoOnly', label: 'Sedang promo' });
   if (includeJelajah && state.filters.openOnly) pills.push({ key: 'openOnly', label: 'Sedang buka' });
   if (includeJelajah && state.filters.nearbyOnly) pills.push({ key: 'nearbyOnly', label: 'Terdekat' });
   if (pills.length === 0) return '';
@@ -1564,9 +1577,14 @@ function renderBeranda() {
     state.filters.q.trim() ||
     state.filters.category !== 'Semua' ||
     state.filters.district !== 'Semua Lokasi' ||
-    state.filters.needTag !== 'Semua'
+    state.filters.needTag !== 'Semua' ||
+    state.filters.promoOnly
   );
   const districtText = state.filters.district === 'Semua Lokasi' ? 'Semua' : state.filters.district;
+  const sultanDistrictPick = state.filters.district !== 'Semua Lokasi'
+    ? state.umkmList.find((u) => u.district === state.filters.district && u.package_tier === 'sultan')
+    : null;
+  const recentOrders = (state.orderHistory || []).slice(0, 2);
 
   return `
     <div class="page-enter">
@@ -1582,6 +1600,7 @@ function renderBeranda() {
               <span>Kecamatan: ${esc(districtText)}</span>
               ${icon('chevron-down', 15)}
             </button>
+            <button type="button" class="need-chip ${state.filters.promoOnly ? 'active' : ''}" id="btn-promo-only" style="height:40px;">Sedang promo</button>
           </div>
         </div>
 
@@ -1604,6 +1623,39 @@ function renderBeranda() {
 
         ${renderActiveFiltersBar(false)}
       </section>
+
+      ${!hasFilter && recentOrders.length > 0 ? `
+        <section class="section-block" aria-label="Terakhir kamu pesan">
+          <div class="sec-head">
+            <h2 class="sec-title">Terakhir kamu pesan</h2>
+            <button type="button" class="btn-text" data-jump-tab="riwayat">Semua riwayat ${icon('chevron-right', 16)}</button>
+          </div>
+          <div class="recent-reorder-strip">
+            ${recentOrders.map((h) => `
+              <div class="recent-reorder-item">
+                <div style="min-width:0;">
+                  <div style="font-size:15px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(h.umkm_name)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    ${(h.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ')}
+                  </div>
+                </div>
+                <button type="button" class="btn-outline btn-outline-sm" data-reorder-id="${h.id}">Pesan lagi</button>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+
+      ${sultanDistrictPick ? `
+        <section class="section-block" aria-label="Pilihan kecamatan">
+          <div class="sec-head">
+            <h2 class="sec-title">Pilihan di ${esc(state.filters.district)}</h2>
+          </div>
+          <div class="featured-carousel">
+            ${renderFeaturedCard(sultanDistrictPick)}
+          </div>
+        </section>
+      ` : ''}
 
       ${!hasFilter && featured.length > 0 ? `
         <section class="section-block" aria-label="UMKM unggulan">
@@ -1688,6 +1740,7 @@ function renderJelajah() {
             </button>
             <button type="button" class="need-chip ${state.filters.openOnly ? 'active' : ''}" id="btn-open-only" style="height:42px;">Sedang buka</button>
             <button type="button" class="need-chip ${state.filters.nearbyOnly ? 'active' : ''}" id="btn-nearby-only" style="height:42px;">Terdekat</button>
+            <button type="button" class="need-chip ${state.filters.promoOnly ? 'active' : ''}" id="btn-promo-only" style="height:42px;">Sedang promo</button>
           </div>
         </div>
         ${renderActiveFiltersBar(true)}
@@ -1807,6 +1860,21 @@ function renderDetailUmkm() {
               </button>
             `).join('')}
           </div>
+        ` : ''}
+
+        ${u.package_tier !== 'dasar' ? `
+          ${(() => {
+            const totalStamps = Number(state.stamps?.[u.id] || 0);
+            const cur = totalStamps % 5;
+            return `
+              <div class="stamp-strip">
+                <div class="stamp-dots" aria-label="${cur} dari 5 stempel">
+                  ${Array.from({ length: 5 }, (_, i) => `<span class="stamp-dot ${i < cur ? 'filled' : ''}"></span>`).join('')}
+                </div>
+                <span class="stamp-label tabular">${cur}/5 stempel · 5x selesai gratis 1 menu</span>
+              </div>
+            `;
+          })()}
         ` : ''}
 
         <div class="detail-actions-row">
@@ -2148,8 +2216,11 @@ function renderKeranjang() {
 
         <div class="form-group">
           <label class="form-label">Jam ambil atau antar</label>
+          ${storeObj && !storeObj.is_open_now ? `
+            <p style="font-size:12px;color:var(--sienna);margin-bottom:8px;">Toko sedang tutup. Pesanan dijadwalkan untuk jam buka berikutnya.</p>
+          ` : ''}
           <div class="chip-scroll">
-            ${['Secepatnya', '12.15 WIB', '17.00 WIB', '19.00 WIB', 'Jam lain'].map((t) => `
+            ${['Secepatnya', 'Besok pagi', '12.15 WIB', '17.00 WIB', '19.00 WIB', 'Jam lain'].map((t) => `
               <button type="button" class="need-chip ${state.cartPickupTime === t ? 'active' : ''}" data-ptime="${t}">${t}</button>
             `).join('')}
           </div>
@@ -2688,12 +2759,15 @@ function renderMitra() {
                       </div>
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
                         <span style="font-size:12px;color:var(--text-muted);">${esc(o.delivery_method)} · ${esc(o.pickup_time || 'Secepatnya')}</span>
-                        <select class="dash-order-status-select" data-order-status="${o.id}" aria-label="Ubah status pesanan">
-                          <option value="sent" ${(o.status || 'sent') === 'sent' ? 'selected' : ''}>Terkirim WA</option>
-                          <option value="processing" ${o.status === 'processing' ? 'selected' : ''}>Diproses</option>
-                          <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>Siap diambil</option>
-                          <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Selesai</option>
-                        </select>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                          <select class="dash-order-status-select" data-order-status="${o.id}" aria-label="Ubah status pesanan">
+                            <option value="sent" ${(o.status || 'sent') === 'sent' ? 'selected' : ''}>Terkirim WA</option>
+                            <option value="processing" ${o.status === 'processing' ? 'selected' : ''}>Diproses</option>
+                            <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>Siap diambil</option>
+                            <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Selesai</option>
+                          </select>
+                          <button type="button" class="btn-outline btn-outline-sm" data-copy-order-msg="${o.id}" style="min-height:28px;padding:0 8px;font-size:12px;">Salin info</button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2839,6 +2913,9 @@ function renderMitra() {
                   </a>
                   <button type="button" class="btn-outline btn-outline-sm" id="btn-print-qr-card">
                     <span>Cetak kartu meja</span>
+                  </button>
+                  <button type="button" class="btn-outline btn-outline-sm" id="btn-copy-bio-link">
+                    <span>Salin link bio</span>
                   </button>
                 </div>
               </div>
@@ -4073,6 +4150,7 @@ function bindViewEvents() {
       else if (k === 'category') { state.filters.category = 'Semua'; refetch = true; }
       else if (k === 'district') { state.filters.district = 'Semua Lokasi'; refetch = true; }
       else if (k === 'needTag') state.filters.needTag = 'Semua';
+      else if (k === 'promoOnly') state.filters.promoOnly = false;
       else if (k === 'openOnly') state.filters.openOnly = false;
       else if (k === 'nearbyOnly') state.filters.nearbyOnly = false;
       if (refetch) await fetchUmkmList();
@@ -4081,7 +4159,7 @@ function bindViewEvents() {
   });
 
   const resetHandler = async () => {
-    state.filters = { q: '', category: 'Semua', district: 'Semua Lokasi', needTag: 'Semua', openOnly: false, nearbyOnly: false };
+    state.filters = { q: '', category: 'Semua', district: 'Semua Lokasi', needTag: 'Semua', openOnly: false, nearbyOnly: false, promoOnly: false };
     await fetchUmkmList();
     render();
   };
@@ -4095,6 +4173,9 @@ function bindViewEvents() {
 
   const nearbyBtn = document.getElementById('btn-nearby-only');
   if (nearbyBtn) nearbyBtn.onclick = () => { state.filters.nearbyOnly = !state.filters.nearbyOnly; render(); };
+
+  const promoOnlyBtn = document.getElementById('btn-promo-only');
+  if (promoOnlyBtn) promoOnlyBtn.onclick = () => { state.filters.promoOnly = !state.filters.promoOnly; render(); };
 
   document.querySelectorAll('[data-jmode]').forEach((btn) => {
     btn.onclick = () => { state.jelajahMode = btn.dataset.jmode; render(); };
@@ -4416,6 +4497,28 @@ function bindViewEvents() {
       document.getElementById('btn-apply-voucher')?.click();
     };
   });
+
+  document.querySelectorAll('[data-copy-order-msg]').forEach((b) => {
+    b.onclick = async () => {
+      const id = Number(b.dataset.copyOrderMsg);
+      const ord = (state.mitraOrders || []).find((o) => Number(o.id) === id);
+      if (!ord) return;
+      const statusLabels = { sent: 'tercatat', processing: 'sedang diproses', ready: 'siap diambil atau diantar', completed: 'selesai' };
+      const stText = statusLabels[ord.status || 'sent'] || 'sedang diproses';
+      const msg = `Halo ${ord.buyer_name}, pesanan Anda di ${state.mitraDetail?.name || 'toko kami'} saat ini ${stText}.`;
+      try { await navigator.clipboard?.writeText(msg); } catch {}
+      showToast('Pesan status disalin untuk dikirim ke pembeli');
+    };
+  });
+
+  const copyBioBtn = document.getElementById('btn-copy-bio-link');
+  if (copyBioBtn && state.mitraDetail) {
+    copyBioBtn.onclick = async () => {
+      const url = `${window.location.origin}/toko/${state.mitraDetail.slug}`;
+      try { await navigator.clipboard?.writeText(url); } catch {}
+      showToast('Link etalase toko disalin');
+    };
+  }
 
   document.querySelectorAll('[data-order-status]').forEach((sel) => {
     sel.onchange = async () => {
@@ -4863,9 +4966,20 @@ document.getElementById('modal-backdrop').onclick = (e) => {
     fetchPlatformStats(),
     fetchUmkmList(),
     fetchCurations(),
-    fetchPromoPackages()
+    fetchPromoPackages(),
+    fetchOrderHistory(),
+    fetchStamps()
   ]);
   await loadCartFromServer();
+
+  const tokoMatch = window.location.pathname.match(/^\/toko\/([a-z0-9-]+)$/i);
+  if (tokoMatch) {
+    const found = state.umkmList.find((u) => u.slug === tokoMatch[1]);
+    if (found) {
+      await openUmkmDetail(found.id);
+      return;
+    }
+  }
 
   const initialHash = window.location.hash.replace('#', '') || 'landing';
   await navigateTo(initialHash, false);
