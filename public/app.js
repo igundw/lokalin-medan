@@ -3603,6 +3603,31 @@ function render() {
   bindViewEvents();
   updateCartUI();
   initScrollReveal();
+  if (!isRefresh && state.tab === 'mitra' && state.mitraSubTab === 'dashboard') {
+    animateDashboardKpis();
+  }
+}
+
+let kpiAnimatedOnce = false;
+function animateDashboardKpis() {
+  if (kpiAnimatedOnce) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const els = document.querySelectorAll('[data-kpi-count]');
+  if (!els.length) return;
+  kpiAnimatedOnce = true;
+  els.forEach((el) => {
+    const target = Number(el.dataset.kpiCount || 0);
+    if (!Number.isFinite(target) || target <= 0) return;
+    const start = performance.now();
+    const duration = 600;
+    function tick(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString('id-ID');
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
 }
 
 function bindViewEvents() {

@@ -196,6 +196,10 @@ a {
   transition: none;
 }
 
+#view-container.is-refresh .dash-gauge-arc {
+  animation: none;
+}
+
 @keyframes badgeBump {
   0% { transform: scale(1); }
   50% { transform: scale(1.26); }
@@ -3720,10 +3724,18 @@ body.is-mitra .main-wrap.no-dock {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .dash-check-row:hover {
+    border-color: var(--navy);
+    transform: translateY(-2px);
+  }
   .umkm-card:hover .photo-frame img,
   .featured-card:hover .photo-frame img {
     transform: scale(1.03);
   }
+}
+
+.dash-check-row:active {
+  transform: scale(0.98);
 }
 
 @media (prefers-reduced-motion: reduce) {
