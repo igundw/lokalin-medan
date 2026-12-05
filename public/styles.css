@@ -2122,6 +2122,31 @@ a {
 body.is-mitra .topbar-inner {
   max-width: none;
   padding: 0 16px;
+  justify-content: flex-start;
+}
+
+body.is-mitra .brand-btn {
+  margin-right: auto;
+}
+
+.mitra-sidebar-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--navy);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.mitra-sidebar-toggle:hover {
+  background: var(--bg);
+}
+
+body.mitra-sidebar-collapsed .mitra-sidebar {
+  display: none;
 }
 
 body.is-mitra #view-container {
@@ -3219,6 +3244,7 @@ body.is-mitra .main-wrap.no-dock {
   .mitra-shell {
     display: block;
     padding-left: 264px;
+    transition: padding-left var(--dur-med) var(--ease);
   }
 
   .mitra-sidebar {
@@ -3236,6 +3262,21 @@ body.is-mitra .main-wrap.no-dock {
     overflow-y: auto;
     justify-content: space-between;
     z-index: 30;
+    transition: transform var(--dur-med) var(--ease);
+  }
+
+  body.mitra-sidebar-collapsed .mitra-sidebar {
+    display: flex;
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+
+  body.mitra-sidebar-collapsed .mitra-shell {
+    padding-left: 0;
+  }
+
+  body.mitra-sidebar-collapsed .mitra-main {
+    margin: 0 auto;
   }
 
   .mitra-main {

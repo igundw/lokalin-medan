@@ -42,6 +42,7 @@ const LUCIDE_PATHS = {
   'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
   'calendar': '<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
   'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  'menu': '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
   'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>'
 };
 
@@ -711,6 +712,32 @@ function syncHeaderAndNav() {
   if (dock) dock.classList.toggle('hidden', isPublicOrAuth || isMerchantArea);
   if (mainWrap) mainWrap.classList.toggle('no-dock', isPublicOrAuth || isMerchantArea);
   document.body.classList.toggle('is-mitra', isMerchantArea);
+  document.body.classList.toggle('mitra-sidebar-collapsed', Boolean(isMerchantArea && state.mitraSidebarCollapsed));
+
+  const topbarInner = document.querySelector('.topbar-inner');
+  if (topbarInner) {
+    let toggleBtn = document.getElementById('btn-mitra-sidebar-toggle');
+    if (isMerchantArea) {
+      if (!toggleBtn) {
+        toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.id = 'btn-mitra-sidebar-toggle';
+        toggleBtn.className = 'mitra-sidebar-toggle';
+        toggleBtn.setAttribute('aria-label', 'Buka atau tutup menu toko');
+        toggleBtn.innerHTML = icon('menu', 20);
+        toggleBtn.onclick = () => {
+          state.mitraSidebarCollapsed = !state.mitraSidebarCollapsed;
+          document.body.classList.toggle('mitra-sidebar-collapsed', state.mitraSidebarCollapsed);
+          toggleBtn.setAttribute('aria-expanded', String(!state.mitraSidebarCollapsed));
+        };
+        topbarInner.insertBefore(toggleBtn, topbarInner.firstChild);
+      }
+      toggleBtn.classList.remove('hidden');
+      toggleBtn.setAttribute('aria-expanded', String(!state.mitraSidebarCollapsed));
+    } else if (toggleBtn) {
+      toggleBtn.classList.add('hidden');
+    }
+  }
 
   if (navCenter) {
     if (isPublicOrAuth) {
