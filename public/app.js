@@ -2498,11 +2498,8 @@ function renderMitra() {
         <!-- Clean Workspace Header -->
         <div class="dash-header-bar">
           <div>
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <h1 style="font-size:22px;line-height:1.2;">${esc(activeTabObj.label)}</h1>
-              ${tierBadgeHtml}
-            </div>
-            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
+            <h1 class="dash-page-title">${esc(activeTabObj.label)}</h1>
+            <div class="dash-page-sub">
               ${state.mitraSubTab === 'profil'
                 ? `Perbarui informasi ${esc(m.name)} yang tampil di halaman pembeli`
                 : `${esc(m.name)} · ${esc(m.district)} · Terverifikasi WhatsApp`}
@@ -2520,20 +2517,14 @@ function renderMitra() {
 
       ${state.mitraSubTab === 'dashboard' ? `
         ${tier === 'sultan' ? `
-          <div class="tier-spotlight-banner is-sultan">
-            <div>
-              <div class="tier-spotlight-kicker">${icon('award', 15)} <span>Eksklusif Sultan aktif</span></div>
-              <div class="tier-spotlight-desc">Posisi teratas Beranda, slot sponsor kurasi tematik, insight lengkap, dan kuota hingga 5 toko termasuk cabang.</div>
-            </div>
-            <span class="tier-quota-pill tabular">${state.merchantStores.length}/5 toko</span>
+          <div class="tier-spotlight-banner">
+            <span class="tier-spotlight-text">${icon('award', 16)} <span>Posisi teratas Beranda, slot sponsor kurasi, dan insight lengkap</span></span>
+            <span class="tier-quota-text tabular">${state.merchantStores.length}/5 toko</span>
           </div>
         ` : tier === 'naik_kelas' ? `
-          <div class="tier-spotlight-banner is-naik-kelas">
-            <div>
-              <div class="tier-spotlight-kicker">${icon('trending-up', 15)} <span>Usaha Naik Kelas aktif</span></div>
-              <div class="tier-spotlight-desc">Lencana Unggulan di kartu toko, prioritas pencarian Medan, insight jam ramai, dan kuota hingga 3 toko (2 cabang).</div>
-            </div>
-            <span class="tier-quota-pill tabular">${state.merchantStores.length}/3 toko</span>
+          <div class="tier-spotlight-banner">
+            <span class="tier-spotlight-text">${icon('trending-up', 16)} <span>Lencana Unggulan, prioritas pencarian Medan, dan insight jam ramai</span></span>
+            <span class="tier-quota-text tabular">${state.merchantStores.length}/3 toko</span>
           </div>
         ` : ''}
 
