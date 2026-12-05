@@ -436,8 +436,14 @@ async function handleApi(req, res, urlObj) {
         const expiresAt = new Date(now.getTime() + Number(sub.duration_days || 30) * 86400000).toISOString();
         db.prepare("UPDATE payments SET status = 'paid', paid_at = ? WHERE id = ?").run(now.toISOString(), payment.id);
         db.prepare("UPDATE promo_subscriptions SET status = 'active', started_at = ?, expires_at = ? WHERE id = ?").run(now.toISOString(), expiresAt, sub.id);
-        db.prepare('UPDATE umkm SET package_tier = ?, is_featured = ?, featured_until = ? WHERE id = ?')
-          .run(sub.package_code, sub.package_code === 'dasar' ? 0 : 1, expiresAt, sub.umkm_id);
+        const targetStore = db.prepare('SELECT owner_user_id FROM umkm WHERE id = ?').get(sub.umkm_id);
+        if (targetStore?.owner_user_id) {
+          db.prepare('UPDATE umkm SET package_tier = ?, is_featured = ?, featured_until = ? WHERE owner_user_id = ?')
+            .run(sub.package_code, sub.package_code === 'dasar' ? 0 : 1, expiresAt, targetStore.owner_user_id);
+        } else {
+          db.prepare('UPDATE umkm SET package_tier = ?, is_featured = ?, featured_until = ? WHERE id = ?')
+            .run(sub.package_code, sub.package_code === 'dasar' ? 0 : 1, expiresAt, sub.umkm_id);
+        }
 
         return sendJson(res, 200, { ok: true, status: 'paid', package_tier: sub.package_code, expires_at: expiresAt });
       }
