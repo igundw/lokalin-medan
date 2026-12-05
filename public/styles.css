@@ -2151,6 +2151,11 @@ body.is-mitra .main-wrap.no-dock {
   gap: 12px;
 }
 
+.mitra-sidebar > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .mitra-sidebar-store {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--hairline);
