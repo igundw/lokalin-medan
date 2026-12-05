@@ -400,7 +400,7 @@ function showOtpSimBanner(method, identifier, code) {
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
       <div>
-        <div style="font-size:11.5px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.04em;">
+        <div style="font-size:11.5px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:0.04em;">
           Pesan ${method === 'email' ? 'Email' : 'WhatsApp'} Masuk
         </div>
         <div style="font-size:13px;margin-top:4px;color:var(--sand);">
@@ -566,6 +566,11 @@ async function toggleFavorite(umkmId, e) {
     }
     showToast(nextFav ? 'Disimpan ke favorit' : 'Dihapus dari favorit');
     render();
+    document.querySelectorAll(`[data-fav-id="${umkmId}"]`).forEach((btn) => {
+      btn.classList.remove('heart-pop');
+      void btn.offsetWidth;
+      btn.classList.add('heart-pop');
+    });
   } catch (err) {
     showToast(err.message);
   }
@@ -662,6 +667,7 @@ function renderBottomNav() {
   });
 }
 
+let lastCartQty = 0;
 function updateCartUI() {
   const totalQty = state.cart.items.reduce((s, it) => s + it.qty, 0);
   const totalPrice = state.cart.items.reduce((s, it) => s + it.qty * it.price, 0);
@@ -669,8 +675,20 @@ function updateCartUI() {
   if (!sticky) return;
   const showSticky = totalQty > 0 && state.role === 'buyer' && state.tab === 'detail';
   sticky.classList.toggle('hidden', !showSticky);
-  document.getElementById('sticky-cart-count').textContent = `${totalQty} item`;
+  const countEl = document.getElementById('sticky-cart-count');
+  countEl.textContent = `${totalQty} item`;
   document.getElementById('sticky-cart-total').textContent = formatRp(totalPrice);
+  if (totalQty !== lastCartQty) {
+    lastCartQty = totalQty;
+    countEl.classList.remove('badge-bump');
+    void countEl.offsetWidth;
+    countEl.classList.add('badge-bump');
+    document.querySelectorAll('.bnav-cart-badge').forEach((b) => {
+      b.classList.remove('badge-bump');
+      void b.offsetWidth;
+      b.classList.add('badge-bump');
+    });
+  }
 }
 
 function syncHeaderAndNav() {
@@ -839,7 +857,7 @@ function renderUmkmRowCard(u, showDistance = false) {
         <p class="umkm-row-desc">${esc(u.description)}</p>
         <div class="meta-inline" style="margin-top:2px;">
           ${icon('star', 14, { fill: '#E59E2C', stroke: '#E59E2C' })}
-          <span class="tabular" style="color:var(--navy);font-weight:700;">${formatRating(u.rating, u.review_count)}</span>
+          <span class="tabular" style="color:var(--navy);font-weight:600;">${formatRating(u.rating, u.review_count)}</span>
           <span class="tabular" style="color:var(--text-muted);">(${u.review_count || 0})</span>
           <span class="meta-dot">·</span>
           ${renderStatusInline(u)}
@@ -897,20 +915,26 @@ function renderLanding() {
     { code: 'naik_kelas', name: 'Usaha Naik Kelas', price: 49000, benefits: ['Badge Unggulan di kartu', 'Prioritas pencarian Medan', 'Insight jam ramai pembeli'] },
     { code: 'sultan', name: 'Eksklusif Sultan', price: 149000, benefits: ['Posisi teratas Beranda', 'Slot sponsor kurasi tematik', 'Insight performa lengkap'] }
   ];
+  let playHeroOnce = false;
+  try {
+    if (!sessionStorage.getItem('lokalin_hero_seen')) {
+      playHeroOnce = true;
+      sessionStorage.setItem('lokalin_hero_seen', '1');
+    }
+  } catch {}
 
   return `
     <div class="page-enter">
       <!-- HERO EDITORIAL -->
-      <section class="landing-hero">
-        <div>
-          <div class="hero-kicker stagger-1">Direktori UMKM Kota Medan</div>
-          <h1 class="landing-h1 stagger-2">
-            Dari jelajah kuliner Medan, jadi <span class="landing-h1-accent">pesanan WhatsApp</span> yang rapi
+      <section class="landing-hero ${playHeroOnce ? 'hero-entrance' : ''}">
+        <div class="hero-copy-col">
+          <h1 class="landing-h1">
+            Dari jelajah kuliner Medan, jadi pesanan WhatsApp yang rapi
           </h1>
-          <p class="landing-sub stagger-3">
-            Temukan kedai kopi Sidikalang, oleh-oleh Kualanamu, kuliner khas, hingga jasa servis lokal Medan. Pesan langsung ke WhatsApp kasir tanpa potongan komisi.
+          <p class="landing-sub">
+            Temukan kedai kopi Sidikalang, oleh-oleh Kualanamu, kuliner khas, hingga jasa servis lokal Medan langsung ke WhatsApp kasir tanpa potongan komisi.
           </p>
-          <div class="landing-cta-row stagger-3">
+          <div class="landing-cta-row">
             <button type="button" class="btn-primary" data-nav-route="beranda">
               <span>Jelajah UMKM Medan</span>
               ${icon('chevron-right', 18)}
@@ -920,21 +944,17 @@ function renderLanding() {
               <span>Daftar merchant UMKM</span>
             </button>
           </div>
-          <div class="landing-trust-row stagger-3">
-            <span class="landing-trust-item">${icon('check', 15)} Tanpa komisi transaksi</span>
-            <span class="landing-trust-item">${icon('check', 15)} Langsung ke WA kasir</span>
-            <span class="landing-trust-item">${icon('check', 15)} Bisa pesan sebagai tamu</span>
-          </div>
+          <p class="landing-trust-line">Tanpa komisi transaksi · Langsung ke WhatsApp kasir · Bisa pesan sebagai tamu</p>
         </div>
 
-        <div class="hero-photo-stage stagger-2">
+        <div class="hero-photo-stage">
           <div class="hero-main-photo" data-open-umkm="${previewStore.id}" role="button" tabindex="0" aria-label="Buka ${esc(previewStore.name)}">
             <img src="${esc(getUmkmPhoto(previewStore) || '/images/bika-ambon.jpg')}" alt="${esc(previewStore.name)}" />
           </div>
           <div class="hero-photo-bar">
             <div>
-              <div style="font-size:12px;font-weight:600;color:var(--sienna);">${esc(formatCategoryLabel(previewStore.category))} · ${esc(previewStore.district)}</div>
-              <div style="font-size:15.5px;font-weight:700;color:var(--navy);">${esc(previewStore.name)}</div>
+              <div class="hero-photo-meta">${esc(formatCategoryLabel(previewStore.category))} · ${esc(previewStore.district)}</div>
+              <div class="hero-photo-title">${esc(previewStore.name)}</div>
             </div>
             <button type="button" class="btn-primary btn-primary-sm" data-open-umkm="${previewStore.id}">Lihat menu</button>
           </div>
@@ -942,7 +962,7 @@ function renderLanding() {
             <div class="hero-mini-strip">
               ${miniStores.map((s) => `
                 <div class="hero-mini-card" data-open-umkm="${s.id}" role="button" tabindex="0">
-                  <img src="${esc(getUmkmPhoto(s) || '/images/kopi-medan.jpg')}" alt="${esc(s.name)}" />
+                  <img src="${esc(getUmkmPhoto(s) || '/images/kopi-medan.jpg')}" alt="${esc(s.name)}" loading="lazy" />
                   <div class="hero-mini-label">${esc(s.name)}</div>
                 </div>
               `).join('')}
@@ -954,20 +974,45 @@ function renderLanding() {
       <!-- LIVE STATS -->
       <section class="landing-stats-ribbon reveal" aria-label="Statistik langsung LOKALIN">
         <div class="landing-stat-item">
-          <span class="landing-stat-num tabular">${state.stats.umkm_count}+</span>
+          <span class="landing-stat-num tabular" data-count-to="${state.stats.umkm_count}" data-count-suffix="+">${state.stats.umkm_count}+</span>
           <span class="landing-stat-label">UMKM Aktif Medan</span>
         </div>
         <div class="landing-stat-item">
-          <span class="landing-stat-num tabular">${state.stats.menu_count}+</span>
+          <span class="landing-stat-num tabular" data-count-to="${state.stats.menu_count}" data-count-suffix="+">${state.stats.menu_count}+</span>
           <span class="landing-stat-label">Menu &amp; Jasa Katalog</span>
         </div>
         <div class="landing-stat-item">
-          <span class="landing-stat-num tabular">${state.stats.district_count}</span>
+          <span class="landing-stat-num tabular" data-count-to="${state.stats.district_count}">${state.stats.district_count}</span>
           <span class="landing-stat-label">Kecamatan Terjangkau</span>
         </div>
         <div class="landing-stat-item">
           <span class="landing-stat-num tabular">0%</span>
           <span class="landing-stat-label">Komisi Transaksi</span>
+        </div>
+      </section>
+
+      <!-- KATEGORI CHIPS HORIZONTAL -->
+      <section class="landing-section reveal">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Kategori UMKM Kota Medan</h2>
+            <p class="sec-sub">Mulai dari sarapan pagi di Kesawan hingga oleh-oleh sebelum ke Kualanamu</p>
+          </div>
+          <button type="button" class="btn-text" data-nav-route="beranda">Buka direktori ${icon('chevron-right', 16)}</button>
+        </div>
+        <div class="landing-cat-scroll">
+          ${CATEGORIES.filter((c) => c.id !== 'Semua').map((c) => {
+            const cnt = state.umkmList.filter((u) => u.category === c.id).length;
+            return `
+              <button type="button" class="landing-cat-chip" data-landing-cat="${esc(c.id)}">
+                <img class="landing-cat-thumb" src="${esc(c.img)}" alt="${esc(c.label)}" loading="lazy" />
+                <span class="landing-cat-chip-text">
+                  <span class="landing-cat-chip-title">${esc(c.label)}</span>
+                  <span class="landing-cat-chip-count tabular">${cnt} UMKM</span>
+                </span>
+              </button>
+            `;
+          }).join('')}
         </div>
       </section>
 
@@ -982,49 +1027,24 @@ function renderLanding() {
         <div class="why-grid">
           <div class="why-card">
             <div class="card-icon-badge">${icon('zap', 18)}</div>
-            <h3 style="font-size:15px;">Tanpa potongan komisi</h3>
-            <p style="font-size:13.5px;color:var(--text-secondary);">Harga menu sama dengan harga toko. Seluruh pendapatan langsung masuk ke kasir Anda.</p>
+            <h3 class="card-title-sm">Tanpa potongan komisi</h3>
+            <p class="card-desc-sm">Harga menu sama dengan harga toko. Seluruh pendapatan langsung masuk ke kasir Anda.</p>
           </div>
           <div class="why-card">
             <div class="card-icon-badge">${icon('message-circle', 18)}</div>
-            <h3 style="font-size:15px;">Rekap order WhatsApp rapi</h3>
-            <p style="font-size:13.5px;color:var(--text-secondary);">Pembeli memilih varian, catatan, dan jam ambil sendiri sebelum pesan terkirim ke WhatsApp kasir.</p>
+            <h3 class="card-title-sm">Rekap order WhatsApp rapi</h3>
+            <p class="card-desc-sm">Pembeli memilih varian, catatan, dan jam ambil sendiri sebelum pesan terkirim ke WhatsApp kasir.</p>
           </div>
           <div class="why-card">
             <div class="card-icon-badge">${icon('qr-code', 18)}</div>
-            <h3 style="font-size:15px;">Etalase dan QR meja</h3>
-            <p style="font-size:13.5px;color:var(--text-secondary);">Sekali daftar, toko langsung memiliki link katalog digital dan QR Code siap cetak untuk meja kasir.</p>
+            <h3 class="card-title-sm">Etalase dan QR meja</h3>
+            <p class="card-desc-sm">Sekali daftar, toko langsung memiliki link katalog digital dan QR Code siap cetak untuk meja kasir.</p>
           </div>
           <div class="why-card">
             <div class="card-icon-badge">${icon('map-pin', 18)}</div>
-            <h3 style="font-size:15px;">Fokus warga dan wisatawan Medan</h3>
-            <p style="font-size:13.5px;color:var(--text-secondary);">Pencarian per kecamatan Medan, jam buka WIB, hingga kurasi oleh-oleh dan tempat nugas.</p>
+            <h3 class="card-title-sm">Fokus warga dan wisatawan Medan</h3>
+            <p class="card-desc-sm">Pencarian per kecamatan Medan, jam buka WIB, hingga kurasi oleh-oleh dan tempat nugas.</p>
           </div>
-        </div>
-      </section>
-
-      <!-- KATEGORI BERGAMBAR -->
-      <section class="landing-section reveal">
-        <div class="sec-head">
-          <div>
-            <h2 class="sec-title">Kategori UMKM Kota Medan</h2>
-            <p class="sec-sub">Mulai dari sarapan pagi di Kesawan hingga oleh-oleh sebelum ke Kualanamu</p>
-          </div>
-          <button type="button" class="btn-text" data-nav-route="beranda">Buka direktori ${icon('chevron-right', 16)}</button>
-        </div>
-        <div class="landing-cat-grid">
-          ${CATEGORIES.filter((c) => c.id !== 'Semua').map((c) => {
-            const cnt = state.umkmList.filter((u) => u.category === c.id).length;
-            return `
-              <button type="button" class="landing-cat-tile" data-landing-cat="${esc(c.id)}">
-                <img src="${esc(c.img)}" alt="${esc(c.label)}" loading="lazy" />
-                <div class="landing-cat-tile-content">
-                  <div class="landing-cat-tile-title">${esc(c.label)}</div>
-                  <div class="landing-cat-tile-count tabular">${cnt} UMKM</div>
-                </div>
-              </button>
-            `;
-          }).join('')}
         </div>
       </section>
 
@@ -1038,28 +1058,28 @@ function renderLanding() {
         </div>
         <div class="landing-steps-grid">
           <div class="landing-step-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="step-card-top">
               <span class="step-num-line tabular">Langkah 1</span>
               <span class="card-icon-badge">${icon('search', 16)}</span>
             </div>
-            <h3 style="font-size:16px;">Cari sesuai kebutuhan</h3>
-            <p style="font-size:14px;color:var(--text-secondary);">Filter berdasarkan kategori, kecamatan di Medan, status buka sekarang, atau tag seperti sarapan pagi dan spot nugas.</p>
+            <h3 class="card-title-md">Cari sesuai kebutuhan</h3>
+            <p class="card-desc-sm">Filter berdasarkan kategori, kecamatan di Medan, status buka sekarang, atau tag seperti sarapan pagi dan spot nugas.</p>
           </div>
           <div class="landing-step-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="step-card-top">
               <span class="step-num-line tabular">Langkah 2</span>
               <span class="card-icon-badge">${icon('shopping-bag', 16)}</span>
             </div>
-            <h3 style="font-size:16px;">Susun keranjang dan voucher</h3>
-            <p style="font-size:14px;color:var(--text-secondary);">Pilih varian, tentukan jam ambil atau pesan antar, dan klaim kode promo toko langsung dari katalog.</p>
+            <h3 class="card-title-md">Susun keranjang dan voucher</h3>
+            <p class="card-desc-sm">Pilih varian, tentukan jam ambil atau pesan antar, dan klaim kode promo toko langsung dari katalog.</p>
           </div>
           <div class="landing-step-card">
-            <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="step-card-top">
               <span class="step-num-line tabular">Langkah 3</span>
               <span class="card-icon-badge">${icon('message-circle', 16)}</span>
             </div>
-            <h3 style="font-size:16px;">Kirim ke WhatsApp kasir</h3>
-            <p style="font-size:14px;color:var(--text-secondary);">Rincian pesanan dan estimasi total tersusun rapi untuk langsung dikonfirmasi dengan penjual.</p>
+            <h3 class="card-title-md">Kirim ke WhatsApp kasir</h3>
+            <p class="card-desc-sm">Rincian pesanan dan estimasi total tersusun rapi untuk langsung dikonfirmasi dengan penjual.</p>
           </div>
         </div>
       </section>
@@ -1075,14 +1095,14 @@ function renderLanding() {
         <div class="split-role-grid">
           <div class="role-feature-card">
             <div>
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div class="role-kicker-row">
                 <span class="card-icon-badge">${icon('shopping-bag', 18)}</span>
-                <span style="font-size:13px;font-weight:500;color:var(--sienna);">Untuk pembeli</span>
+                <span class="role-kicker-label">Untuk pembeli</span>
               </div>
-              <h3 style="font-size:19px;margin-bottom:8px;">Temukan UMKM sekitar dan pesan tanpa ribet</h3>
-              <p style="font-size:14px;color:var(--text-secondary);">Simpan UMKM favorit, lihat status buka atau tutup WIB, dan ulangi pesanan lama dalam satu ketukan.</p>
+              <h3 class="role-card-title">Temukan UMKM sekitar dan pesan tanpa ribet</h3>
+              <p class="card-desc-sm">Simpan UMKM favorit, lihat status buka atau tutup WIB, dan ulangi pesanan lama dalam satu ketukan.</p>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="role-cta-row">
               <button type="button" class="btn-primary" data-nav-route="register-buyer">Daftar sebagai pembeli</button>
               <button type="button" class="btn-outline" data-nav-route="beranda">Jelajah sebagai tamu</button>
             </div>
@@ -1090,22 +1110,22 @@ function renderLanding() {
 
           <div class="role-feature-card merchant-highlight">
             <div>
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                <span class="card-icon-badge" style="background:rgba(255,255,255,0.12);color:var(--gold);">${icon('store', 18)}</span>
-                <span style="font-size:13px;font-weight:500;color:var(--gold);">Untuk merchant UMKM</span>
+              <div class="role-kicker-row">
+                <span class="card-icon-badge badge-on-navy">${icon('store', 18)}</span>
+                <span class="role-kicker-label-gold">Untuk merchant UMKM</span>
               </div>
-              <h3 style="font-size:19px;margin-bottom:8px;">Kelola katalog, jam buka, dan ulasan toko</h3>
-              <p style="font-size:14px;">Daftarkan usaha Anda agar tampil di direktori Medan, pantau grafik pengunjung toko, dan unduh QR code meja kasir.</p>
+              <h3 class="role-card-title">Kelola katalog, jam buka, dan ulasan toko</h3>
+              <p class="card-desc-sm">Daftarkan usaha Anda agar tampil di direktori Medan, pantau grafik pengunjung toko, dan unduh QR code meja kasir.</p>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="role-cta-row">
               <button type="button" class="btn-primary" data-nav-route="register-merchant">Daftar merchant UMKM</button>
-              <button type="button" class="btn-outline" data-nav-route="login-mitra" style="background:transparent;color:#FFFFFF;border-color:var(--gold);">Masuk merchant</button>
+              <button type="button" class="btn-outline btn-outline-on-navy" data-nav-route="login-mitra">Masuk merchant</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- PAKET LANGGANAN MITRA -->
+      <!-- PAKET LANGGANAN MITRA (PLAIN COMPARISON) -->
       <section class="landing-section reveal" id="paket-mitra">
         <div class="pro-spotlight-card">
           <div>
@@ -1131,7 +1151,7 @@ function renderLanding() {
                 <div class="pro-price-sub">/paket Sultan · 30 hari</div>
               </div>
             </div>
-            <button type="button" class="btn-navy" data-nav-route="register-merchant" style="width:100%;">
+            <button type="button" class="btn-navy btn-full" data-nav-route="register-merchant">
               <span>Mulai gratis atau pilih paket</span>
               ${icon('chevron-right', 16)}
             </button>
@@ -1141,27 +1161,26 @@ function renderLanding() {
           </div>
         </div>
 
-        <div class="promo-grid">
+        <div class="promo-compare-list">
           ${pkgs.map((pkg) => {
             const isRec = pkg.code === 'naik_kelas';
             return `
-              <div class="promo-card ${isRec ? 'recommended' : ''}">
-                <div>
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-                    <span class="card-icon-badge">${icon(pkg.code === 'sultan' ? 'award' : pkg.code === 'naik_kelas' ? 'trending-up' : 'store', 18)}</span>
-                    ${isRec ? `<span style="font-size:12px;font-weight:500;color:var(--sienna);">Pilihan populer</span>` : ''}
+              <div class="promo-compare-row ${isRec ? 'recommended' : ''}">
+                <div class="promo-compare-info">
+                  <div class="promo-compare-name-row">
+                    <span class="promo-compare-name">${esc(pkg.name)}</span>
+                    ${isRec ? `<span class="promo-compare-tag">Pilihan populer</span>` : ''}
                   </div>
-                  <div style="font-size:16px;font-weight:600;color:var(--text-primary);">${esc(pkg.name)}</div>
-                  <div class="tabular" style="font-size:20px;font-weight:600;color:var(--sienna);margin-top:4px;">
-                    ${formatRp(pkg.price)}<span style="font-size:12.5px;color:var(--text-muted);font-weight:400;"> / bulan</span>
-                  </div>
+                  <ul class="promo-compare-benefits">
+                    ${(pkg.benefits || []).map((b) => `<li>${icon('check', 14)}<span>${esc(b)}</span></li>`).join('')}
+                  </ul>
                 </div>
-                <ul class="promo-benefit-list">
-                  ${(pkg.benefits || []).map((b) => `<li>${icon('check', 16)}<span>${esc(b)}</span></li>`).join('')}
-                </ul>
-                <button type="button" class="${isRec ? 'btn-primary' : 'btn-outline'}" data-nav-route="register-merchant" style="width:100%;">
-                  Daftar merchant
-                </button>
+                <div class="promo-compare-action">
+                  <div class="promo-compare-price tabular">${formatRp(pkg.price)}<span>/bulan</span></div>
+                  <button type="button" class="${isRec ? 'btn-primary' : 'btn-outline'} btn-primary-sm" data-nav-route="register-merchant">
+                    Daftar merchant
+                  </button>
+                </div>
               </div>
             `;
           }).join('')}
@@ -1194,10 +1213,10 @@ function renderLanding() {
 
       <footer class="landing-footer">
         <div>
-          <strong style="font-family:var(--font-display);font-size:18px;color:#FFFFFF;">LOKALIN<span style="color:var(--amber);">.</span></strong>
-          <span style="margin-left:8px;">Direktori &amp; Katalog UMKM Kota Medan</span>
+          <strong class="footer-brand">LOKALIN<span class="footer-brand-dot">.</span></strong>
+          <span class="footer-tagline">Direktori &amp; Katalog UMKM Kota Medan</span>
         </div>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <div class="footer-links">
           <button type="button" class="btn-text" data-nav-route="beranda">Jelajah UMKM</button>
           <button type="button" class="btn-text" data-nav-route="login">Masuk</button>
           <button type="button" class="btn-text" data-nav-route="register-buyer">Daftar pembeli</button>
@@ -1362,7 +1381,7 @@ function renderRegisterMerchantPage() {
         <span>${cancelLabel}</span>
       </button>
       <div class="auth-card">
-        <div style="font-size:12px;font-weight:700;color:var(--sienna);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">
+        <div style="font-size:12px;font-weight:600;color:var(--sienna);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">
           ${isExistingMerchant ? 'Tambah Cabang / Usaha Baru' : (isAuthed ? 'Langkah 2 dari 2 · Data Usaha' : 'Langkah 1 dari 2 · Buat Akun Pemilik')}
         </div>
         <h1 style="font-size:24px;margin-bottom:4px;">${isExistingMerchant ? 'Daftarkan cabang atau usaha baru' : 'Daftar merchant UMKM Medan'}</h1>
@@ -1620,7 +1639,7 @@ function renderJelajah() {
             <div class="map-bottom-card" data-open-umkm="${activePin.id}" style="cursor:pointer;">
               ${renderPhoto(getUmkmPhoto(activePin), activePin.name, 'cart-thumb', activePin.name, 16)}
               <div style="flex:1;min-width:0;">
-                <div style="font-size:15px;font-weight:700;color:var(--navy);">${esc(activePin.name)}</div>
+                <div style="font-size:15px;font-weight:600;color:var(--navy);">${esc(activePin.name)}</div>
                 <div class="meta-inline" style="font-size:12px;">
                   <span class="tabular" style="font-weight:600;color:var(--sienna);">${getDistanceKm(activePin).toFixed(1).replace('.', ',')} km</span>
                   <span class="meta-dot">·</span>
@@ -1844,7 +1863,7 @@ function renderDetailUmkm() {
               <strong style="font-size:14.5px;color:var(--navy);">${esc(r.author_name)}</strong>
               <span class="meta-inline">
                 ${icon('star', 14, { fill: '#E59E2C', stroke: '#E59E2C' })}
-                <span class="tabular" style="font-weight:700;color:var(--navy);">${formatRating(r.rating, 1)}</span>
+                <span class="tabular" style="font-weight:600;color:var(--navy);">${formatRating(r.rating, 1)}</span>
               </span>
             </div>
             <p style="font-size:14px;color:var(--text-secondary);">${esc(r.comment)}</p>
@@ -1923,29 +1942,57 @@ function renderKeranjang() {
 
   const { subtotal, discount, total } = getCartTotals();
   const storeObj = state.umkmList.find((u) => Number(u.id) === Number(state.cart.umkmId));
+  const isCheckout = state.cartStep === 'checkout';
+  const stepIndicator = `
+    <div class="checkout-steps" aria-label="Tahap pesanan">
+      <div class="checkout-step-item ${!isCheckout ? 'active' : 'done'}">
+        <span class="checkout-step-dot tabular">1</span>
+        <span>Keranjang</span>
+      </div>
+      <span class="checkout-step-sep" aria-hidden="true"></span>
+      <div class="checkout-step-item ${!isCheckout ? 'active' : 'done'}">
+        <span class="checkout-step-dot tabular">2</span>
+        <span>Data pemesan</span>
+      </div>
+      <span class="checkout-step-sep" aria-hidden="true"></span>
+      <div class="checkout-step-item ${isCheckout ? 'active' : ''}">
+        <span class="checkout-step-dot tabular">3</span>
+        <span>Kirim</span>
+      </div>
+    </div>
+  `;
 
-  if (state.cartStep === 'checkout') {
+  if (isCheckout) {
     const previewText = buildCartWaPreview();
     return `
       <div class="page-enter">
         <button type="button" class="btn-text" id="btn-back-to-cart" style="margin-bottom:8px;">
           ${icon('chevron-left', 18)}<span>Kembali ke keranjang</span>
         </button>
-        <div class="sec-head"><h1 class="sec-title" style="font-size:24px;">Checkout WhatsApp</h1></div>
+        ${stepIndicator}
+        <div class="sec-head"><h1 class="sec-title">Checkout WhatsApp</h1></div>
 
-        <div class="card-box">
-          <div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:4px;">Pratinjau pesan untuk ${esc(state.cart.umkmName)}</div>
+        <div class="nota-paper">
+          <div class="nota-header-strip">
+            <span>Nota pesanan · ${esc(state.cart.umkmName)}</span>
+            <span class="tabular">${state.cart.items.reduce((s, it) => s + it.qty, 0)} item</span>
+          </div>
           <div class="wa-preview-card">${esc(previewText)}</div>
-          <div class="summary-row"><span>Subtotal</span><span class="tabular">${formatRp(subtotal)}</span></div>
-          ${discount > 0 ? `<div class="summary-row"><span>Diskon (${esc(state.cartVoucher.code)})</span><span class="tabular" style="color:var(--status-open);font-weight:600;">-${formatRp(discount)}</span></div>` : ''}
-          <div class="summary-total-row"><span>Total estimasi</span><span class="tabular" style="color:var(--sienna);">${formatRp(total)}</span></div>
+          <hr class="nota-divider" />
+          <div class="nota-row"><span>Subtotal</span><span class="tabular">${formatRp(subtotal)}</span></div>
+          ${discount > 0 ? `<div class="nota-row"><span>Diskon (${esc(state.cartVoucher.code)})</span><span class="tabular" style="color:var(--status-open);font-weight:600;">-${formatRp(discount)}</span></div>` : ''}
+          <hr class="nota-divider" />
+          <div class="nota-total-row">
+            <span style="font-weight:600;color:var(--navy);">Total estimasi</span>
+            <span class="nota-total-amount tabular">${formatRp(total)}</span>
+          </div>
         </div>
 
-        <button type="button" class="btn-wa-final" id="btn-checkout-wa">
+        <button type="button" class="btn-wa-final" id="btn-checkout-wa" style="margin-top:20px;">
           ${icon('message-circle', 20)}
-          <span>Buka WhatsApp &amp; kirim pesan</span>
+          <span>Kirim ke WhatsApp</span>
         </button>
-        <p style="text-align:center;font-size:12.5px;color:var(--text-muted);margin-top:12px;">
+        <p style="text-align:center;font-size:14px;color:var(--text-muted);margin-top:12px;">
           Pesanan dicatat di riwayat Anda dan diteruskan langsung ke WhatsApp penjual.
         </p>
       </div>
@@ -1954,33 +2001,46 @@ function renderKeranjang() {
 
   return `
     <div class="page-enter">
+      ${stepIndicator}
       <div class="sec-head">
         <div>
-          <h1 class="sec-title" style="font-size:24px;">Keranjang</h1>
+          <h1 class="sec-title">Keranjang</h1>
           <p class="sec-sub">${esc(state.cart.umkmName)}</p>
         </div>
         <button type="button" class="btn-text" id="btn-clear-cart">Kosongkan</button>
       </div>
 
-      <div class="card-box">
+      <div class="nota-paper" style="margin-bottom:16px;">
+        <div class="nota-header-strip">
+          <span>Nota pesanan · ${esc(state.cart.umkmName)}</span>
+          <span class="tabular">${state.cart.items.reduce((s, it) => s + it.qty, 0)} item</span>
+        </div>
         ${state.cart.items.map((it, idx) => `
-          <div class="cart-item-row">
+          <div class="cart-item-row ${idx < 8 ? 'nota-row-enter' : ''}" style="${idx < 8 ? `animation-delay:${idx * 40}ms;` : ''}">
             ${renderPhoto(getMenuPhoto(it, storeObj), it.name, 'cart-thumb', it.name, 15)}
             <div style="flex:1;min-width:0;">
-              <div style="font-size:14.5px;font-weight:700;color:var(--navy);">${esc(it.name)}</div>
+              <div style="font-size:15px;font-weight:600;color:var(--navy);">${esc(it.name)}</div>
               ${it.variant || it.note ? `<div style="font-size:12px;color:var(--text-muted);">${esc([it.variant, it.note].filter(Boolean).join(' · '))}</div>` : ''}
-              <div class="stepper" style="margin-top:6px;">
+              <div class="stepper" style="margin-top:8px;">
                 <button type="button" data-cdec="${idx}" aria-label="Kurangi jumlah">${icon('minus', 15)}</button>
                 <span class="tabular">${it.qty}</span>
                 <button type="button" data-cinc="${idx}" aria-label="Tambah jumlah">${icon('plus', 15)}</button>
               </div>
             </div>
             <div style="text-align:right;">
-              <div class="tabular" style="font-size:14.5px;font-weight:700;color:var(--sienna);">${formatRp(it.price * it.qty)}</div>
-              <button type="button" class="btn-text" data-crem="${idx}" aria-label="Hapus item" style="color:var(--text-muted);min-height:28px;">${icon('trash', 15)}</button>
+              <div class="tabular" style="font-size:15px;font-weight:600;color:var(--sienna);">${formatRp(it.price * it.qty)}</div>
+              <button type="button" class="btn-text" data-crem="${idx}" aria-label="Hapus item" style="color:var(--text-muted);min-height:44px;min-width:44px;justify-content:flex-end;">${icon('trash', 16)}</button>
             </div>
           </div>
         `).join('')}
+        <hr class="nota-divider" />
+        <div class="nota-row"><span>Subtotal</span><span class="tabular">${formatRp(subtotal)}</span></div>
+        ${discount > 0 ? `<div class="nota-row"><span>Diskon</span><span class="tabular" style="color:var(--status-open);font-weight:600;">-${formatRp(discount)}</span></div>` : ''}
+        <hr class="nota-divider" />
+        <div class="nota-total-row">
+          <span style="font-weight:600;color:var(--navy);">Total estimasi</span>
+          <span class="nota-total-amount tabular">${formatRp(total)}</span>
+        </div>
       </div>
 
       <div class="card-box">
@@ -2017,28 +2077,22 @@ function renderKeranjang() {
 
       <div class="card-box">
         <label class="form-label" for="cart-voucher-input">Kode voucher</label>
-        <div style="display:flex;gap:8px;margin-top:6px;">
+        <div style="display:flex;gap:8px;margin-top:8px;">
           <input class="form-input" id="cart-voucher-input" value="${esc(state.cartVoucherInput)}" placeholder="Coba: KOPIMEDAN10 atau MEDANHEMAT" style="text-transform:uppercase;" />
-          <button type="button" class="btn-navy" id="btn-apply-voucher" style="height:44px;">Klaim</button>
+          <button type="button" class="btn-outline" id="btn-apply-voucher" style="height:48px;">Klaim</button>
         </div>
         ${state.cartVoucher && discount > 0 ? `
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--gold-soft);border:1px solid var(--amber);font-size:13px;">
-            <span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--amber-wash);border:1px solid var(--amber);font-size:14px;">
+            <span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--navy);">
               ${icon('ticket', 18)}
               <span>${esc(state.cartVoucher.code)} · ${esc(state.cartVoucher.title || '')}</span>
             </span>
-            <span class="tabular" style="font-weight:700;color:var(--sienna);">-${formatRp(discount)}</span>
+            <span class="tabular" style="font-weight:600;color:var(--sienna);">-${formatRp(discount)}</span>
           </div>
-        ` : (state.cartVoucherMsg ? `<div style="font-size:12.5px;font-weight:600;margin-top:8px;color:${state.cartVoucherErr ? 'var(--danger)' : 'var(--status-open)'};">${esc(state.cartVoucherMsg)}</div>` : '')}
-
-        <div style="margin-top:16px;">
-          <div class="summary-row"><span>Subtotal</span><span class="tabular">${formatRp(subtotal)}</span></div>
-          ${discount > 0 ? `<div class="summary-row"><span>Diskon</span><span class="tabular" style="color:var(--status-open);font-weight:600;">-${formatRp(discount)}</span></div>` : ''}
-          <div class="summary-total-row"><span>Total estimasi</span><span class="tabular" style="color:var(--sienna);">${formatRp(total)}</span></div>
-        </div>
+        ` : (state.cartVoucherMsg ? `<div style="font-size:14px;font-weight:500;margin-top:8px;color:${state.cartVoucherErr ? 'var(--danger)' : 'var(--status-open)'};">${esc(state.cartVoucherMsg)}</div>` : '')}
       </div>
 
-      <button type="button" class="btn-primary" id="btn-go-checkout" style="width:100%;height:50px;">Lanjut ke checkout WhatsApp</button>
+      <button type="button" class="btn-primary btn-full" id="btn-go-checkout" style="height:48px;">Lanjut ke checkout WhatsApp</button>
     </div>
   `;
 }
@@ -2076,24 +2130,26 @@ function renderRiwayat() {
           <button type="button" class="btn-primary" data-jump-tab="beranda">Jelajahi UMKM</button>
         </div>
       ` : `
-        <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;flex-direction:column;gap:16px;">
           ${history.map((h) => `
-            <div class="card-box" style="margin-bottom:0;">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px;">
-                <div>
-                  <div style="font-size:15.5px;font-weight:700;color:var(--navy);">${esc(h.umkm_name)}</div>
-                  <div style="font-size:12px;color:var(--text-muted);" class="tabular">
-                    Terkirim ke WhatsApp · ${esc(h.delivery_method)} · ${esc(h.pickup_time || 'Secepatnya')}
-                  </div>
-                </div>
-                <div class="tabular" style="font-size:16px;font-weight:700;color:var(--sienna);">${formatRp(h.total_amount)}</div>
+            <div class="nota-paper">
+              <div class="nota-header-strip">
+                <span>${esc(h.umkm_name)}</span>
+                <span class="tabular">${esc(h.pickup_time || 'Secepatnya')}</span>
               </div>
-              <div style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px;">
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;" class="tabular">
+                Terkirim ke WhatsApp · ${esc(h.delivery_method)}
+              </div>
+              <div style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">
                 ${(h.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ')}
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn-primary btn-primary-sm" data-reorder-id="${h.id}">Pesan lagi</button>
-                <a class="btn-outline btn-outline-sm" href="https://wa.me/${esc(h.umkm_whatsapp)}?text=${encodeURIComponent(h.wa_message || '')}" target="_blank" rel="noopener">Buka pesan WA</a>
+              <hr class="nota-divider" />
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:4px;">
+                <div class="nota-total-amount tabular" style="font-size:20px;">${formatRp(h.total_amount)}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-primary btn-primary-sm" data-reorder-id="${h.id}">Pesan lagi</button>
+                  <a class="btn-outline btn-outline-sm" href="https://wa.me/${esc(h.umkm_whatsapp)}?text=${encodeURIComponent(h.wa_message || '')}" target="_blank" rel="noopener">Buka pesan WA</a>
+                </div>
               </div>
             </div>
           `).join('')}
@@ -2271,7 +2327,19 @@ function renderMitra() {
   }
 
   const m = state.mitraDetail;
-  if (!m) return `<div class="card-box">Memuat data portal merchant...</div>`;
+  if (!m) {
+    return `
+      <div class="card-box" aria-busy="true" aria-label="Memuat data portal merchant">
+        <div class="skeleton-block" style="height:24px;width:45%;margin-bottom:16px;"></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+          <div class="skeleton-block" style="height:76px;"></div>
+          <div class="skeleton-block" style="height:76px;"></div>
+          <div class="skeleton-block" style="height:76px;"></div>
+        </div>
+        <div class="skeleton-block" style="height:140px;"></div>
+      </div>
+    `;
+  }
 
   const metrics = state.mitraMetrics || {
     profile_views: m.views_count || 0,
@@ -2590,8 +2658,8 @@ function renderMitra() {
           <div class="mitra-catalog-row">
             ${renderPhoto(getMenuPhoto(it, m), it.name, 'mitra-menu-thumb', it.name, 14)}
             <div style="flex:1;min-width:0;">
-              <div style="font-size:15px;font-weight:700;color:var(--navy);">${esc(it.name)}</div>
-              <div class="tabular" style="font-size:13.5px;color:var(--sienna);font-weight:700;">${formatRp(it.price)}</div>
+              <div style="font-size:15px;font-weight:600;color:var(--navy);">${esc(it.name)}</div>
+              <div class="tabular" style="font-size:13.5px;color:var(--sienna);font-weight:600;">${formatRp(it.price)}</div>
             </div>
             <button type="button" class="btn-outline btn-outline-sm" data-toggle-menu="${it.id}" data-active="${it.is_active ? '1' : '0'}">${it.is_active ? 'Aktif' : 'Stok habis'}</button>
             <button type="button" class="icon-circle-btn" data-edit-menu="${it.id}" aria-label="Edit harga">${icon('edit', 16)}</button>
@@ -2671,7 +2739,7 @@ function renderMitra() {
               <span class="meta-inline">
                 ${r.reply ? `<span class="badge-terlaris">Sudah dibalas</span>` : ''}
                 ${icon('star', 14, { fill: '#E59E2C', stroke: '#E59E2C' })}
-                <span class="tabular" style="font-weight:700;">${formatRating(r.rating, 1)}</span>
+                <span class="tabular" style="font-weight:600;">${formatRating(r.rating, 1)}</span>
               </span>
             </div>
             <p style="font-size:14px;color:var(--text-secondary);margin-bottom:10px;">${esc(r.comment)}</p>
@@ -2702,8 +2770,8 @@ function renderMitra() {
             return `
               <div class="promo-card ${active ? 'active' : ''} ${isRec && !active ? 'recommended' : ''}">
                 <div>
-                  ${isRec && !active ? `<div style="font-size:11.5px;font-weight:700;color:var(--sienna);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Pilihan Populer</div>` : ''}
-                  <div style="font-size:17px;font-weight:700;color:var(--navy);">${esc(pkg.name)}</div>
+                  ${isRec && !active ? `<div style="font-size:11.5px;font-weight:600;color:var(--sienna);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;">Pilihan Populer</div>` : ''}
+                  <div style="font-size:17px;font-weight:600;color:var(--navy);">${esc(pkg.name)}</div>
                   <div class="tabular" style="font-size:22px;font-weight:800;color:var(--sienna);margin-top:4px;">
                     ${formatRp(pkg.price)}<span style="font-size:12px;color:var(--text-muted);font-weight:500;"> / ${pkg.duration_days || 30} hari</span>
                   </div>
@@ -2712,7 +2780,7 @@ function renderMitra() {
                   ${(pkg.benefits || []).map((b) => `<li>${icon('check-circle', 16)}<span>${esc(b)}</span></li>`).join('')}
                 </ul>
                 ${active
-                  ? `<div style="font-size:13px;font-weight:700;color:var(--navy);padding-top:6px;">${icon('check-circle', 16)} Paket aktif saat ini</div>`
+                  ? `<div style="font-size:13px;font-weight:600;color:var(--navy);padding-top:6px;">${icon('check-circle', 16)} Paket aktif saat ini</div>`
                   : `<button type="button" class="${pkg.price > 0 ? 'btn-primary' : 'btn-outline'}" data-buy-pkg="${esc(pkg.code)}" style="width:100%;">
                       ${pkg.price > 0 ? 'Checkout & Upgrade' : 'Turunkan ke Dasar'}
                     </button>`
@@ -2736,11 +2804,11 @@ function renderMitra() {
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;font-size:13.5px;">
               <div>
                 <div style="color:var(--text-muted);">Jam ramai dicari</div>
-                <div class="tabular" style="font-weight:700;color:var(--navy);margin-top:3px;">${esc((state.mitraInsights.data.peak_hours || []).join(' · '))}</div>
+                <div class="tabular" style="font-weight:600;color:var(--navy);margin-top:3px;">${esc((state.mitraInsights.data.peak_hours || []).join(' · '))}</div>
               </div>
               <div>
                 <div style="color:var(--text-muted);">Kecamatan peminat utama</div>
-                <div style="font-weight:700;color:var(--navy);margin-top:3px;">${esc((state.mitraInsights.data.top_kecamatan || []).map((x) => x.kecamatan).join(', '))}</div>
+                <div style="font-weight:600;color:var(--navy);margin-top:3px;">${esc((state.mitraInsights.data.top_kecamatan || []).map((x) => x.kecamatan).join(', '))}</div>
               </div>
             </div>
           `)}
@@ -2855,9 +2923,9 @@ function openAccountModal() {
       <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
     </div>
     <div class="card-box" style="background:var(--sand-light);">
-      <div style="font-size:16px;font-weight:700;color:var(--navy);">${esc(state.user.name)}</div>
+      <div style="font-size:16px;font-weight:600;color:var(--navy);">${esc(state.user.name)}</div>
       <div style="font-size:13px;color:var(--text-secondary);">${esc(state.user.phone || state.user.email || '')}</div>
-      <div style="font-size:12px;font-weight:700;color:var(--sienna);margin-top:4px;text-transform:uppercase;">Peran: ${esc(state.user.role)}</div>
+      <div style="font-size:12px;font-weight:600;color:var(--sienna);margin-top:4px;text-transform:uppercase;">Peran: ${esc(state.user.role)}</div>
     </div>
     <button type="button" class="btn-outline" id="btn-logout-user" style="width:100%;">Keluar dari akun</button>
   `);
@@ -2905,7 +2973,7 @@ function openMenuItemModal(menuId) {
       ${renderPhoto(getMenuPhoto(m, u), m.name, 'mitra-menu-thumb', m.name, 18)}
       <div style="flex:1;min-width:0;">
         <h2 style="font-size:19px;line-height:1.2;">${esc(m.name)}</h2>
-        <div class="tabular" style="font-size:16px;font-weight:700;color:var(--sienna);margin-top:2px;">${formatRp(m.price)}</div>
+        <div class="tabular" style="font-size:16px;font-weight:600;color:var(--sienna);margin-top:2px;">${formatRp(m.price)}</div>
       </div>
       <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
     </div>
@@ -2975,9 +3043,14 @@ function openMenuItemModal(menuId) {
     if (existing) existing.qty += qty;
     else state.cart.items.push({ menuId: m.id, name: m.name, price: m.price, variant: selectedVar, note, qty });
     await syncCartToServer();
-    closeModal();
+    const addBtn = document.getElementById('m-add-btn');
+    if (addBtn) {
+      addBtn.textContent = 'Ditambahkan';
+      addBtn.disabled = true;
+    }
     showToast(`${qty}x ${m.name} ditambahkan ke keranjang`);
     render();
+    setTimeout(() => closeModal(), 450);
   };
 }
 
@@ -3139,7 +3212,7 @@ function openPromoCheckoutModal(pkg) {
           <button type="button" class="icon-circle-btn" id="modal-close" aria-label="Tutup">${icon('x', 18)}</button>
         </div>
         <div class="card-box" style="background:var(--sand-light);">
-          <div style="font-weight:700;color:var(--navy);">${esc(pkg.name)}</div>
+          <div style="font-weight:600;color:var(--navy);">${esc(pkg.name)}</div>
           <div class="tabular" style="font-size:22px;font-weight:800;color:var(--sienna);margin-top:2px;">${formatRp(pkg.price)}</div>
           <div style="font-size:12.5px;color:var(--text-secondary);">Berlaku ${pkg.duration_days || 30} hari untuk ${esc(state.mitraDetail?.name || '')}</div>
         </div>
@@ -3180,7 +3253,7 @@ function openPromoCheckoutModal(pkg) {
       </div>
       <div class="card-box" style="background:var(--sand-light);">
         <div style="font-size:12px;color:var(--text-muted);">No. Referensi</div>
-        <div class="tabular" style="font-weight:700;color:var(--navy);margin-bottom:8px;">${esc(invoice.gateway_ref)}</div>
+        <div class="tabular" style="font-weight:600;color:var(--navy);margin-bottom:8px;">${esc(invoice.gateway_ref)}</div>
         <div style="font-size:12px;color:var(--text-muted);">Total Tagihan (${esc(invoice.method)})</div>
         <div class="tabular" style="font-size:24px;font-weight:800;color:var(--sienna);">${formatRp(invoice.amount)}</div>
       </div>
@@ -3199,7 +3272,7 @@ function openPromoCheckoutModal(pkg) {
         await loadMerchantStoresAndData();
         await fetchUmkmList();
         closeModal();
-        showToast(`Pembayaran lunas! Paket ${pkg.name} aktif.`);
+        showToast(`Pembayaran lunas. Paket ${pkg.name} aktif.`);
         render();
       } catch (err) {
         showToast(err.message);
@@ -3209,20 +3282,46 @@ function openPromoCheckoutModal(pkg) {
   renderStep();
 }
 
-// ---------- SCROLL REVEAL OBSERVER ----------
+// ---------- SCROLL REVEAL & STATS COUNT-UP OBSERVER ----------
 let revealObserver = null;
+let statsCounted = false;
+function animateStatsCountUp() {
+  if (statsCounted) return;
+  statsCounted = true;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const nums = document.querySelectorAll('[data-count-to]');
+  nums.forEach((el) => {
+    const target = parseInt(el.dataset.countTo, 10);
+    if (!Number.isFinite(target) || target <= 0) return;
+    const suffix = el.dataset.countSuffix || '';
+    const start = performance.now();
+    const duration = 700;
+    function tick(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = `${Math.round(target * eased)}${suffix}`;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
 function initScrollReveal() {
   if (revealObserver) revealObserver.disconnect();
   const els = document.querySelectorAll('.reveal');
   if (!els.length) return;
   if (!('IntersectionObserver' in window)) {
     els.forEach((el) => el.classList.add('is-visible'));
+    animateStatsCountUp();
     return;
   }
   revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add('is-visible');
+        if (entry.target.classList.contains('landing-stats-ribbon')) {
+          animateStatsCountUp();
+        }
         revealObserver.unobserve(entry.target);
       }
     });
@@ -3338,7 +3437,7 @@ function bindViewEvents() {
           })
         });
         saveSession(res.data.token, res.data.user);
-        showToast(`Selamat datang, ${res.data.user.name}!`);
+        showToast(`Selamat datang, ${res.data.user.name}.`);
         navigateTo(state.loginRole === 'mitra' ? 'mitra' : 'beranda');
       } catch (err) {
         state.authError = err.message;
@@ -3392,7 +3491,7 @@ function bindViewEvents() {
         saveSession(res.data.token, res.data.user);
         hideOtpSimBanner();
         state.authStep = 'form';
-        showToast(`Selamat datang, ${res.data.user.name}!`);
+        showToast(`Selamat datang, ${res.data.user.name}.`);
         navigateTo(state.loginRole === 'mitra' ? 'mitra' : 'beranda');
       } catch (err) {
         state.authError = err.message;
@@ -3450,7 +3549,7 @@ function bindViewEvents() {
         hideOtpSimBanner();
         state.authStep = 'form';
         state.authPassword = '';
-        showToast('Akun pembeli berhasil didaftarkan!');
+        showToast('Akun pembeli berhasil didaftarkan.');
         navigateTo('beranda');
       } catch (err) {
         state.authError = err.message;
@@ -3508,7 +3607,7 @@ function bindViewEvents() {
         hideOtpSimBanner();
         state.authStep = 'form';
         state.authPassword = '';
-        showToast('Akun terverifikasi! Lengkapi data usaha Anda.');
+        showToast('Akun terverifikasi. Lengkapi data usaha Anda.');
         render();
       } catch (err) {
         state.authError = err.message;
@@ -3542,7 +3641,7 @@ function bindViewEvents() {
         }
         state.mitraUmkmId = res.data.id;
         await Promise.all([fetchUmkmList(), fetchPlatformStats()]);
-        showToast('Usaha UMKM Anda berhasil didaftarkan!');
+        showToast('Usaha UMKM Anda berhasil didaftarkan.');
         navigateTo('mitra/dashboard');
       } catch (err) {
         state.authError = err.message;
@@ -3685,7 +3784,7 @@ function bindViewEvents() {
             comment: String(fd.get('comment') || '').trim()
           })
         });
-        showToast('Ulasan terkirim!');
+        showToast('Ulasan terkirim');
         await openUmkmDetail(state.selectedUmkm.id, 'ulasan');
         await fetchUmkmList();
       } catch (err) {
@@ -3771,7 +3870,7 @@ function bindViewEvents() {
         state.cartVoucher = res.data;
         state.cartVoucherMsg = '';
         state.cartVoucherErr = false;
-        showToast(`Voucher ${res.data.code} diterapkan!`);
+        showToast(`Voucher ${res.data.code} diterapkan.`);
         render();
       } catch (err) {
         state.cartVoucher = null;
@@ -3812,7 +3911,7 @@ function bindViewEvents() {
         await syncCartToServer();
         await fetchOrderHistory();
         window.open(res.data.wa_url, '_blank', 'noopener');
-        showToast('Pesanan siap dikirim ke WhatsApp & tersimpan di riwayat!');
+        showToast('Pesanan siap dikirim ke WhatsApp & tersimpan di riwayat.');
         navigateTo('riwayat');
       } catch (err) {
         showToast(err.message);
@@ -3861,7 +3960,7 @@ function bindViewEvents() {
           body: JSON.stringify({ file_name: 'foto-depan-toko.jpg', note: 'Pengajuan verifikasi merchant' })
         });
         await loadMerchantStoresAndData();
-        showToast(res.is_verified ? 'Toko Anda telah terverifikasi!' : 'Pengajuan verifikasi terkirim (menunggu peninjauan).');
+        showToast(res.is_verified ? 'Toko Anda telah terverifikasi.' : 'Pengajuan verifikasi terkirim (menunggu peninjauan).');
         render();
       } catch (err) {
         showToast(err.message);
