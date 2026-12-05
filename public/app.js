@@ -855,6 +855,8 @@ async function handleLogout() {
   saveSession('', null);
   state.merchantStores = [];
   state.mitraDetail = null;
+  state.orderHistory = [];
+  state.stamps = {};
   state.role = 'buyer';
   closeModal();
   showToast('Berhasil keluar dari akun');
@@ -1584,7 +1586,7 @@ function renderBeranda() {
   const sultanDistrictPick = state.filters.district !== 'Semua Lokasi'
     ? state.umkmList.find((u) => u.district === state.filters.district && u.package_tier === 'sultan')
     : null;
-  const recentOrders = (state.orderHistory || []).slice(0, 2);
+  const recentOrders = (state.user && state.token) ? (state.orderHistory || []).slice(0, 2) : [];
 
   return `
     <div class="page-enter">
@@ -4967,8 +4969,7 @@ document.getElementById('modal-backdrop').onclick = (e) => {
     fetchUmkmList(),
     fetchCurations(),
     fetchPromoPackages(),
-    fetchOrderHistory(),
-    fetchStamps()
+    ...(state.token && state.user ? [fetchOrderHistory(), fetchStamps()] : [])
   ]);
   await loadCartFromServer();
 
