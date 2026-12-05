@@ -2518,7 +2518,25 @@ body.is-mitra .main-wrap.no-dock {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
+}
+
+.dash-card-head-spaced {
+  margin-bottom: 16px;
+}
+
+.dash-card-link {
+  min-height: 24px;
+  padding: 0;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.dash-checklist-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
 }
 
 .dash-card-title {
