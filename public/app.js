@@ -2503,16 +2503,17 @@ function renderMitra() {
             <div class="dash-page-sub">
               ${state.mitraSubTab === 'profil'
                 ? `Perbarui informasi ${esc(m.name)} yang tampil di halaman pembeli`
-                : `${esc(m.name)} · ${esc(m.district)} · Terverifikasi WhatsApp`}
+                : `<span>${esc(m.name)}, ${esc(m.district)}</span>
+                   <span class="dash-verified-inline">${icon('check-circle', 14)} <span>Terverifikasi WhatsApp</span></span>`}
             </div>
           </div>
           <div class="dash-controls">
             ${state.merchantStores.length > 1 ? `
-              <select id="mitra-store-select" class="form-select" style="width:auto;min-height:36px;padding:4px 12px;font-size:13px;" aria-label="Pilih toko Anda">
+              <select id="mitra-store-select" class="form-select dash-store-select" aria-label="Pilih toko Anda">
                 ${state.merchantStores.map((u) => `<option value="${u.id}" ${Number(u.id) === Number(state.mitraUmkmId) ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}
               </select>
             ` : ''}
-            ${state.mitraSubTab === 'dashboard' ? `<span class="dash-pill-chip">${icon('calendar', 15)} <span>30 hari terakhir</span></span>` : ''}
+            ${state.mitraSubTab === 'dashboard' ? `<span class="dash-date-label">${icon('calendar', 15)} <span>30 hari terakhir</span></span>` : ''}
           </div>
         </div>
 
