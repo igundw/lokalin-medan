@@ -10,12 +10,27 @@ const { requestOtp, verifyOtp, loginWithPassword, getSessionUser, revokeSession,
 const { renderQrSvg } = require('./services/qrGenerator');
 
 const DISTRICT_COORDS = {
-  'Medan Kota': [3.5852, 98.6889],
+  'Medan Amplas': [3.5392, 98.7115],
+  'Medan Area': [3.5795, 98.7042],
+  'Medan Barat': [3.6062, 98.6685],
   'Medan Baru': [3.5688, 98.6562],
+  'Medan Belawan': [3.7785, 98.6836],
+  'Medan Deli': [3.6584, 98.6689],
+  'Medan Denai': [3.5692, 98.7204],
+  'Medan Helvetia': [3.6054, 98.6348],
+  'Medan Johor': [3.5322, 98.6651],
+  'Medan Kota': [3.5852, 98.6889],
+  'Medan Labuhan': [3.7138, 98.6815],
+  'Medan Maimun': [3.5701, 98.6845],
+  'Medan Marelan': [3.6945, 98.6495],
+  'Medan Perjuangan': [3.6041, 98.6982],
   'Medan Petisah': [3.5917, 98.6624],
   'Medan Polonia': [3.5675, 98.6786],
   'Medan Selayang': [3.5535, 98.6345],
-  'Medan Sunggal': [3.5835, 98.6275]
+  'Medan Sunggal': [3.5835, 98.6275],
+  'Medan Tembung': [3.6025, 98.7195],
+  'Medan Timur': [3.6088, 98.6852],
+  'Medan Tuntungan': [3.5236, 98.6152]
 };
 
 function getAuthUser(db, req) {

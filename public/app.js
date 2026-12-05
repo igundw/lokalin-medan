@@ -128,7 +128,30 @@ const CATEGORIES = [
   { id: 'Jasa & Servis', label: 'Jasa & servis', icon: 'wrench', img: '/images/servis-laptop.jpg' }
 ];
 
-const DISTRICTS = ['Semua Lokasi', 'Medan Kota', 'Medan Baru', 'Medan Petisah', 'Medan Polonia', 'Medan Selayang', 'Medan Sunggal'];
+const DISTRICTS = [
+  'Semua Lokasi',
+  'Medan Amplas',
+  'Medan Area',
+  'Medan Barat',
+  'Medan Baru',
+  'Medan Belawan',
+  'Medan Deli',
+  'Medan Denai',
+  'Medan Helvetia',
+  'Medan Johor',
+  'Medan Kota',
+  'Medan Labuhan',
+  'Medan Maimun',
+  'Medan Marelan',
+  'Medan Perjuangan',
+  'Medan Petisah',
+  'Medan Polonia',
+  'Medan Selayang',
+  'Medan Sunggal',
+  'Medan Tembung',
+  'Medan Timur',
+  'Medan Tuntungan'
+];
 
 const KEBUTUHAN_TAGS = [
   { id: 'Sarapan Pagi', label: 'Sarapan pagi' },
@@ -139,12 +162,27 @@ const KEBUTUHAN_TAGS = [
 ];
 
 const DISTRICT_COORDS = {
-  'Medan Kota': { lat: 3.5852, lng: 98.6889 },
+  'Medan Amplas': { lat: 3.5392, lng: 98.7115 },
+  'Medan Area': { lat: 3.5795, lng: 98.7042 },
+  'Medan Barat': { lat: 3.6062, lng: 98.6685 },
   'Medan Baru': { lat: 3.5688, lng: 98.6562 },
+  'Medan Belawan': { lat: 3.7785, lng: 98.6836 },
+  'Medan Deli': { lat: 3.6584, lng: 98.6689 },
+  'Medan Denai': { lat: 3.5692, lng: 98.7204 },
+  'Medan Helvetia': { lat: 3.6054, lng: 98.6348 },
+  'Medan Johor': { lat: 3.5322, lng: 98.6651 },
+  'Medan Kota': { lat: 3.5852, lng: 98.6889 },
+  'Medan Labuhan': { lat: 3.7138, lng: 98.6815 },
+  'Medan Maimun': { lat: 3.5701, lng: 98.6845 },
+  'Medan Marelan': { lat: 3.6945, lng: 98.6495 },
+  'Medan Perjuangan': { lat: 3.6041, lng: 98.6982 },
   'Medan Petisah': { lat: 3.5917, lng: 98.6624 },
   'Medan Polonia': { lat: 3.5675, lng: 98.6786 },
   'Medan Selayang': { lat: 3.5535, lng: 98.6345 },
-  'Medan Sunggal': { lat: 3.5835, lng: 98.6275 }
+  'Medan Sunggal': { lat: 3.5835, lng: 98.6275 },
+  'Medan Tembung': { lat: 3.6025, lng: 98.7195 },
+  'Medan Timur': { lat: 3.6088, lng: 98.6852 },
+  'Medan Tuntungan': { lat: 3.5236, lng: 98.6152 }
 };
 
 function loadSession() {
