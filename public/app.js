@@ -41,6 +41,7 @@ const LUCIDE_PATHS = {
   'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
   'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
   'calendar': '<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+  'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>'
 };
 
@@ -2645,41 +2646,39 @@ function renderMitra() {
             </div>
           </div>
 
-          <div class="dash-right-stack">
-            <div class="dash-card">
-              <div class="dash-card-head">
-                <h2 class="dash-card-title">Kelengkapan toko</h2>
-              </div>
-              <div class="dash-gauge-wrap">
-                ${renderHealthGaugeSvg(metrics.health_score)}
-                ${(() => {
-                  const sc = Number(metrics.health_score || 0);
-                  const bandCls = sc >= 80 ? 'band-high' : sc >= 55 ? 'band-mid' : 'band-low';
-                  return `<span class="dash-status-pill ${bandCls}">${esc(metrics.health_label || (sc >= 80 ? 'Baik' : sc >= 55 ? 'Cukup' : 'Perlu dilengkapi'))}</span>`;
-                })()}
-              </div>
+          <div class="dash-card">
+            <div class="dash-card-head">
+              <h2 class="dash-card-title">Kelengkapan toko</h2>
             </div>
+            <div class="dash-gauge-wrap">
+              ${renderHealthGaugeSvg(metrics.health_score)}
+              ${(() => {
+                const sc = Number(metrics.health_score || 0);
+                const bandCls = sc >= 80 ? 'band-high' : sc >= 55 ? 'band-mid' : 'band-low';
+                return `<span class="dash-status-pill ${bandCls}">${esc(metrics.health_label || (sc >= 80 ? 'Baik' : sc >= 55 ? 'Cukup' : 'Perlu dilengkapi'))}</span>`;
+              })()}
+            </div>
+          </div>
+        </div>
 
-            <div class="dash-card" style="gap:10px;flex:1;justify-content:space-between;">
-              <h2 class="dash-card-title">Ringkasan toko</h2>
-              <div class="dash-mini-2x2">
-                <div class="dash-mini-box">
-                  <div class="dash-mini-lbl">Menu aktif</div>
-                  <div class="dash-mini-val tabular">${metrics.active_menus}/${metrics.total_menus}</div>
-                </div>
-                <div class="dash-mini-box">
-                  <div class="dash-mini-lbl">Order WA</div>
-                  <div class="dash-mini-val tabular">${metrics.orders_count}</div>
-                </div>
-                <div class="dash-mini-box">
-                  <div class="dash-mini-lbl">Rating</div>
-                  <div class="dash-mini-val tabular">${formatRating(metrics.avg_rating, metrics.review_count)}</div>
-                </div>
-                <div class="dash-mini-box">
-                  <div class="dash-mini-lbl">Ulasan</div>
-                  <div class="dash-mini-val tabular">${metrics.review_count}</div>
-                </div>
-              </div>
+        <div class="dash-card dash-summary-card">
+          <h2 class="dash-card-title">Ringkasan toko</h2>
+          <div class="dash-mini-4">
+            <div class="dash-mini-box">
+              <div class="dash-mini-lbl">Menu aktif</div>
+              <div class="dash-mini-val tabular">${metrics.active_menus}/${metrics.total_menus}</div>
+            </div>
+            <div class="dash-mini-box">
+              <div class="dash-mini-lbl">Order WA</div>
+              <div class="dash-mini-val tabular">${metrics.orders_count}</div>
+            </div>
+            <div class="dash-mini-box">
+              <div class="dash-mini-lbl">Rating</div>
+              <div class="dash-mini-val tabular">${formatRating(metrics.avg_rating, metrics.review_count)}</div>
+            </div>
+            <div class="dash-mini-box">
+              <div class="dash-mini-lbl">Ulasan</div>
+              <div class="dash-mini-val tabular">${metrics.review_count}</div>
             </div>
           </div>
         </div>

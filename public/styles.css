@@ -2671,6 +2671,22 @@ body.is-mitra .main-wrap.no-dock {
   padding: 4px 0;
 }
 
+.dash-summary-card {
+  margin-bottom: 16px;
+}
+
+.dash-mini-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .dash-mini-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 .dash-mini-2x2 {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
