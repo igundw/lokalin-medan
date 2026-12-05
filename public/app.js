@@ -1371,15 +1371,17 @@ function renderRegisterBuyerPage() {
 function getMerchantBranchQuota() {
   const rank = { dasar: 0, naik_kelas: 1, sultan: 2 };
   const maxByTier = { dasar: 1, naik_kelas: 3, sultan: 5 };
-  let highestTier = 'dasar';
   const stores = state.merchantStores || [];
-  for (const st of stores) {
-    const t = st.package_tier || 'dasar';
-    if ((rank[t] ?? 0) > (rank[highestTier] ?? 0)) highestTier = t;
+  let tier = state.mitraDetail?.package_tier || 'dasar';
+  if (!state.mitraDetail) {
+    for (const st of stores) {
+      const t = st.package_tier || 'dasar';
+      if ((rank[t] ?? 0) > (rank[tier] ?? 0)) tier = t;
+    }
   }
   const count = stores.length;
-  const maxStores = maxByTier[highestTier] ?? 1;
-  return { count, maxStores, tier: highestTier, canAdd: count > 0 && count < maxStores };
+  const maxStores = maxByTier[tier] ?? 1;
+  return { count, maxStores, tier, canAdd: count > 0 && count < maxStores };
 }
 
 function renderRegisterMerchantPage() {
