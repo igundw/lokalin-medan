@@ -1827,12 +1827,11 @@ function renderDetailUmkm() {
       ${state.detailTab === 'ulasan' ? `
         <div class="card-box">
           <h2 class="sec-title" style="font-size:18px;margin-bottom:12px;">Tulis ulasan</h2>
-          <form id="form-add-review">
-            <div style="display:grid;grid-template-columns:1fr 120px;gap:8px;">
-              <div class="form-group">
-                <label class="form-label" for="rev-author">Nama</label>
-                <input class="form-input" id="rev-author" name="author_name" value="${esc(state.user?.name || '')}" placeholder="Nama Anda" required />
-              </div>
+          ${state.user && state.user.name ? `
+            <p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">
+              Mengulas sebagai <strong style="color:var(--navy);">${esc(state.user.name)}</strong>
+            </p>
+            <form id="form-add-review">
               <div class="form-group">
                 <label class="form-label" for="rev-rating">Rating</label>
                 <select class="form-select tabular" id="rev-rating" name="rating">
@@ -1843,13 +1842,18 @@ function renderDetailUmkm() {
                   <option value="1">1,0</option>
                 </select>
               </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="rev-comment">Ulasan</label>
-              <textarea class="form-textarea" id="rev-comment" name="comment" placeholder="Tulis pengalaman pesan di toko ini" required></textarea>
-            </div>
-            <button type="submit" class="btn-primary">Kirim ulasan</button>
-          </form>
+              <div class="form-group">
+                <label class="form-label" for="rev-comment">Ulasan</label>
+                <textarea class="form-textarea" id="rev-comment" name="comment" placeholder="Tulis pengalaman pesan di toko ini" required></textarea>
+              </div>
+              <button type="submit" class="btn-primary">Kirim ulasan</button>
+            </form>
+          ` : `
+            <p style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">
+              Masuk ke akun Anda untuk menulis ulasan dengan nama akun Anda.
+            </p>
+            <button type="button" class="btn-primary" data-nav-route="login">Masuk</button>
+          `}
         </div>
         ${(u.reviews || []).length === 0 ? `
           <div class="empty-state-box">
@@ -3779,7 +3783,7 @@ function bindViewEvents() {
         await api(`/api/umkm/${state.selectedUmkm.id}/reviews`, {
           method: 'POST',
           body: JSON.stringify({
-            author_name: String(fd.get('author_name') || '').trim(),
+            author_name: String(state.user?.name || '').trim() || 'Warga Medan',
             rating: Number(fd.get('rating')),
             comment: String(fd.get('comment') || '').trim()
           })
