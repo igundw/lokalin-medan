@@ -2114,22 +2114,37 @@ a {
   border-top: 1px solid var(--hairline);
 }
 
-/* ---------- PORTAL MITRA (LEFT SIDEBAR + HYDRAFLOW DASHBOARD) ---------- */
+/* ---------- PORTAL MITRA (LEFT SIDEBAR + DASHBOARD) ---------- */
+body.is-mitra .topbar-inner {
+  max-width: none;
+  padding: 0 16px;
+}
+
+body.is-mitra #view-container {
+  max-width: none;
+  padding: 0;
+}
+
+body.is-mitra .main-wrap.no-dock {
+  padding-top: 0;
+}
+
 .mitra-shell {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
 }
 
 .mitra-sidebar {
+  min-width: 0;
+  max-width: 100%;
   background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-card);
+  border-bottom: 1px solid var(--hairline);
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .mitra-sidebar-store {
@@ -2240,6 +2255,7 @@ a {
 
 .mitra-main {
   min-width: 0;
+  padding: 16px;
 }
 
 .dash-header-bar {
@@ -3072,9 +3088,13 @@ a {
   .why-grid { grid-template-columns: repeat(4, 1fr); }
   .umkm-list-grid { grid-template-columns: repeat(3, 1fr); }
 
+  body.is-mitra .topbar-inner {
+    padding: 0 24px;
+  }
+
   .mitra-shell {
     display: block;
-    padding-left: 248px;
+    padding-left: 264px;
   }
 
   .mitra-sidebar {
@@ -3082,20 +3102,21 @@ a {
     top: var(--header-h);
     left: 0;
     bottom: 0;
-    width: 248px;
+    width: 264px;
     border-radius: 0;
     border-top: none;
     border-bottom: none;
     border-left: none;
     border-right: 1px solid var(--hairline);
-    padding: 20px 16px;
+    padding: 20px 24px;
     overflow-y: auto;
     justify-content: space-between;
     z-index: 30;
   }
 
   .mitra-main {
-    padding-left: 24px;
+    padding: 32px;
+    max-width: 1200px;
   }
 
   .mitra-nav-list {

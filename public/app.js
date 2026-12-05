@@ -708,6 +708,7 @@ function syncHeaderAndNav() {
 
   if (dock) dock.classList.toggle('hidden', isPublicOrAuth || isMerchantArea);
   if (mainWrap) mainWrap.classList.toggle('no-dock', isPublicOrAuth || isMerchantArea);
+  document.body.classList.toggle('is-mitra', isMerchantArea);
 
   if (navCenter) {
     if (isPublicOrAuth) {
