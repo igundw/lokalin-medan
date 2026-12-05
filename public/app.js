@@ -931,6 +931,12 @@ function renderFeaturedCard(u) {
         <span class="meta-dot">·</span>
         ${renderStatusInline(u)}
       </div>
+      ${(u.vouchers || []).length > 0 ? `
+        <div class="featured-promo-line">
+          ${icon('ticket', 13)}
+          <span>${esc(u.vouchers[0].code)} · ${esc(u.vouchers[0].title)}</span>
+        </div>
+      ` : ''}
     </article>
   `;
 }
@@ -1616,6 +1622,7 @@ function renderRegisterMerchantPage() {
 // ---------- BERANDA ----------
 function renderBeranda() {
   const filtered = getFilteredUmkmList(false);
+  const promoStores = state.umkmList.filter((u) => (u.vouchers || []).length > 0);
   const featured = filtered.filter((u) => u.is_featured);
   const hasFilter = Boolean(
     state.filters.q.trim() ||
@@ -1697,6 +1704,21 @@ function renderBeranda() {
           </div>
           <div class="featured-carousel">
             ${renderFeaturedCard(sultanDistrictPick)}
+          </div>
+        </section>
+      ` : ''}
+
+      ${!hasFilter && promoStores.length > 0 ? `
+        <section class="section-block" aria-label="Sedang promo">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">Sedang promo di Medan</h2>
+              <p class="sec-sub">Klaim kode diskon langsung di keranjang toko</p>
+            </div>
+            <button type="button" class="btn-text" id="btn-see-all-promo">Lihat semua ${icon('chevron-right', 16)}</button>
+          </div>
+          <div class="featured-carousel">
+            ${promoStores.map(renderFeaturedCard).join('')}
           </div>
         </section>
       ` : ''}
@@ -4228,6 +4250,9 @@ function bindViewEvents() {
 
   const promoOnlyBtn = document.getElementById('btn-promo-only');
   if (promoOnlyBtn) promoOnlyBtn.onclick = () => { state.filters.promoOnly = !state.filters.promoOnly; render(); };
+
+  const seeAllPromoBtn = document.getElementById('btn-see-all-promo');
+  if (seeAllPromoBtn) seeAllPromoBtn.onclick = () => { state.filters.promoOnly = true; render(); };
 
   document.querySelectorAll('[data-jmode]').forEach((btn) => {
     btn.onclick = () => { state.jelajahMode = btn.dataset.jmode; render(); };

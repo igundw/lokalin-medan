@@ -2828,6 +2828,20 @@ body.is-mitra .main-wrap.no-dock {
   color: var(--text-secondary);
 }
 
+.featured-promo-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sienna);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
 /* Bottom Grid: 7-Day Line Chart + Segmented Menu Status / QR */
 .dash-bottom-grid {
   display: grid;
