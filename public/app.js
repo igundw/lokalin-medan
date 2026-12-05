@@ -2351,18 +2351,18 @@ function renderMiniSparklineSvg(series = [], key = 'views', color = '#2F4366') {
 
 function renderHealthGaugeSvg(score = 80) {
   const s = Math.max(0, Math.min(100, Number(score || 0)));
-  const r = 56;
-  const cx = 72;
-  const cy = 68;
+  const r = 72;
+  const cx = 90;
+  const cy = 86;
   const halfCirc = Math.PI * r;
   const dashOffset = halfCirc * (1 - s / 100);
-  const strokeColor = s >= 80 ? '#1B8A50' : s >= 55 ? '#E59E2C' : '#8B3B08';
+  const strokeColor = s >= 80 ? '#146C3E' : s >= 55 ? '#E59E2C' : '#8B3B08';
   return `
-    <svg width="144" height="84" viewBox="0 0 144 84" aria-label="Skor kelengkapan toko ${s} persen">
-      <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#EFEDE8" stroke-width="10" stroke-linecap="round" />
-      <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${strokeColor}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${halfCirc.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" />
-      <text x="${cx}" y="${cy - 10}" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="24" font-weight="600" fill="#1B2538">${s}%</text>
-      <text x="${cx}" y="${cy + 8}" text-anchor="middle" font-size="11" fill="#828C9E">/ 100</text>
+    <svg width="180" height="104" viewBox="0 0 180 104" aria-label="Skor kelengkapan toko ${s} persen">
+      <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#EFEDE8" stroke-width="12" stroke-linecap="round" />
+      <path class="dash-gauge-arc" d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${strokeColor}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${halfCirc.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" style="--gauge-circ:${halfCirc.toFixed(1)};--gauge-offset:${dashOffset.toFixed(1)};" />
+      <text x="${cx}" y="${cy - 14}" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-size="32" font-weight="600" fill="#1B2538">${s}%</text>
+      <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="12" fill="#828C9E">/ 100</text>
     </svg>
   `;
 }
@@ -2637,13 +2637,17 @@ function renderMitra() {
           </div>
 
           <div class="dash-right-stack">
-            <div class="dash-card" style="gap:8px;">
+            <div class="dash-card">
               <div class="dash-card-head">
-                <h2 class="dash-card-title">Skor kelengkapan toko</h2>
-                <span class="dash-status-pill">${esc(metrics.health_label || 'Baik')}</span>
+                <h2 class="dash-card-title">Kelengkapan toko</h2>
               </div>
               <div class="dash-gauge-wrap">
                 ${renderHealthGaugeSvg(metrics.health_score)}
+                ${(() => {
+                  const sc = Number(metrics.health_score || 0);
+                  const bandCls = sc >= 80 ? 'band-high' : sc >= 55 ? 'band-mid' : 'band-low';
+                  return `<span class="dash-status-pill ${bandCls}">${esc(metrics.health_label || (sc >= 80 ? 'Baik' : sc >= 55 ? 'Cukup' : 'Perlu dilengkapi'))}</span>`;
+                })()}
               </div>
             </div>
 
