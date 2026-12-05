@@ -338,7 +338,7 @@ async function handleApi(req, res, urlObj) {
         LEFT JOIN wa_orders o ON o.umkm_id = u.id
         WHERE u.owner_user_id = ? AND COALESCE(u.is_active, 1) = 1
         GROUP BY u.id
-        ORDER BY u.wa_clicks DESC, u.views_count DESC, u.id DESC
+        ORDER BY total_revenue DESC, orders_count DESC, u.wa_clicks DESC, u.views_count DESC, u.id DESC
       `).all(user.id);
       return sendJson(res, 200, { ok: true, data: rows });
     }

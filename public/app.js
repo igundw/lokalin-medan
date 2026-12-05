@@ -2798,12 +2798,19 @@ function renderMitra() {
           <div class="dash-card" style="margin-top:16px;">
             <div class="dash-card-head" style="flex-wrap:wrap;gap:12px;">
               <div>
-                <h2 class="dash-card-title">Rekap cabang &amp; export order</h2>
-                <div style="font-size:12px;color:var(--text-muted);">Khusus Eksklusif Sultan · perbandingan performa antar cabang &amp; unduh rekap kasir</div>
+                <h2 class="dash-card-title">Rekap cabang &amp; laporan omzet</h2>
+                <div style="font-size:12px;color:var(--text-muted);">Khusus Eksklusif Sultan · perbandingan performa &amp; omzet antar cabang</div>
               </div>
-              <button type="button" class="btn-outline btn-outline-sm" id="btn-export-orders-csv">
-                ${icon('download', 15)}<span>Export CSV order WA (${state.mitraOrders.length})</span>
-              </button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${(state.mitraBranchSummary || []).length > 0 ? `
+                  <button type="button" class="btn-primary btn-primary-sm" id="btn-export-branches-csv">
+                    ${icon('download', 15)}<span>Export laporan semua cabang</span>
+                  </button>
+                ` : ''}
+                <button type="button" class="btn-outline btn-outline-sm" id="btn-export-orders-csv">
+                  ${icon('download', 15)}<span>Export order toko ini (${state.mitraOrders.length})</span>
+                </button>
+              </div>
             </div>
             ${(state.mitraBranchSummary || []).length > 1 ? `
               <div class="branch-compare-table-wrap">
@@ -2815,17 +2822,23 @@ function renderMitra() {
                       <th>Katalog</th>
                       <th>Klik WA</th>
                       <th>Order WA</th>
+                      <th>Omzet WA</th>
                       <th>Rating</th>
                     </tr>
                   </thead>
                   <tbody>
-                    ${(state.mitraBranchSummary || []).map((b) => `
+                    ${(state.mitraBranchSummary || []).map((b, idx) => `
                       <tr class="${Number(b.id) === Number(m.id) ? 'is-current' : ''}">
-                        <td><strong>${esc(b.name)}</strong><div style="font-size:12px;color:var(--text-muted);">${esc(b.district)}</div></td>
+                        <td>
+                          <strong>${esc(b.name)}</strong>
+                          ${idx === 0 && Number(b.total_revenue || 0) > 0 ? `<span class="badge-terlaris" style="margin-left:6px;">Paling untung</span>` : ''}
+                          <div style="font-size:12px;color:var(--text-muted);">${esc(b.district)}</div>
+                        </td>
                         <td class="tabular">${Number(b.views_count || 0).toLocaleString('id-ID')}</td>
                         <td class="tabular">${Number(b.catalog_views || 0).toLocaleString('id-ID')}</td>
                         <td class="tabular">${Number(b.wa_clicks || 0).toLocaleString('id-ID')}</td>
                         <td class="tabular">${Number(b.orders_count || 0)}</td>
+                        <td class="tabular" style="font-weight:600;color:var(--sienna);">${formatRp(b.total_revenue || 0)}</td>
                         <td class="tabular">${formatRating(b.rating, b.review_count)}</td>
                       </tr>
                     `).join('')}
@@ -4325,6 +4338,47 @@ function bindViewEvents() {
       showToast(`Kode ${code} disalin untuk keranjang`);
     };
   });
+
+  const exportBranchesBtn = document.getElementById('btn-export-branches-csv');
+  if (exportBranchesBtn) {
+    exportBranchesBtn.onclick = () => {
+      const branches = state.mitraBranchSummary || [];
+      if (!branches.length) return showToast('Data cabang belum tersedia');
+      const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Peringkat', 'Cabang', 'Kecamatan', 'Tayangan', 'Katalog', 'Klik WA', 'Order WA', 'Omzet WA (Rp)', 'Rating', 'Ulasan'];
+      const rows = branches.map((b, i) => [
+        i + 1,
+        b.name || '',
+        b.district || '',
+        Number(b.views_count || 0),
+        Number(b.catalog_views || 0),
+        Number(b.wa_clicks || 0),
+        Number(b.orders_count || 0),
+        Number(b.total_revenue || 0),
+        Number(b.rating || 0),
+        Number(b.review_count || 0)
+      ]);
+      const totals = branches.reduce((acc, b) => {
+        acc.views += Number(b.views_count || 0);
+        acc.catalogs += Number(b.catalog_views || 0);
+        acc.wa += Number(b.wa_clicks || 0);
+        acc.orders += Number(b.orders_count || 0);
+        acc.rev += Number(b.total_revenue || 0);
+        acc.reviews += Number(b.review_count || 0);
+        return acc;
+      }, { views: 0, catalogs: 0, wa: 0, orders: 0, rev: 0, reviews: 0 });
+      rows.push(['TOTAL', `${branches.length} cabang`, '', totals.views, totals.catalogs, totals.wa, totals.orders, totals.rev, '', totals.reviews]);
+      const csv = [header, ...rows].map((r) => r.map(escCsv).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `laporan-semua-cabang-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Laporan semua cabang diunduh');
+    };
+  }
 
   const exportCsvBtn = document.getElementById('btn-export-orders-csv');
   if (exportCsvBtn) {
