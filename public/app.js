@@ -2542,8 +2542,11 @@ function renderMetricsLineChart(series = []) {
 
         ${pts.map((p, i) => `
           <text x="${xFor(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="400" fill="#828C9E">${esc(p.label)}</text>
+          <circle class="chart-hit" cx="${xFor(i).toFixed(1)}" cy="${yFor(p.views).toFixed(1)}" r="16" fill="transparent" tabindex="0"
+            data-tip="${esc(`${p.label}: ${p.views} profil · ${p.catalogs} katalog · ${p.wa_clicks} klik WA`)}" />
         `).join('')}
       </svg>
+      <div class="chart-tooltip hidden" role="status"></div>
     </div>
   `;
 }
@@ -2590,34 +2593,53 @@ function renderPeakHoursChartSvg(buckets = []) {
     return '<div class="chart-empty-state" style="padding:16px;">Belum ada pola jam ramai.</div>';
   }
   const maxVal = Math.max(1, ...buckets.map((b) => Number(b.count || 0)));
-  const W = 280;
-  const H = 104;
-  const padL = 6;
-  const padR = 6;
+  const W = 420;
+  const H = 150;
+  const padL = 32;
+  const padR = 16;
   const padT = 18;
-  const padB = 22;
+  const padB = 26;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
-  const slotW = plotW / buckets.length;
-  const barW = Math.min(28, slotW * 0.58);
+  const stepX = buckets.length > 1 ? plotW / (buckets.length - 1) : plotW;
+  const pts = buckets.map((b, i) => {
+    const val = Number(b.count || 0);
+    return {
+      label: b.label,
+      val,
+      x: padL + i * stepX,
+      y: padT + plotH - (val / maxVal) * plotH
+    };
+  });
+  const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+  const gridLevels = [0, 0.5, 1];
 
   return `
-    <svg width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik jam ramai pembeli WIB" style="display:block;">
-      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(27,37,56,0.08)" />
-      ${buckets.map((b, i) => {
-        const val = Number(b.count || 0);
-        const isPeak = val === maxVal && val > 0;
-        const barH = Math.max(val > 0 ? 4 : 0, (val / maxVal) * plotH);
-        const x = padL + i * slotW + (slotW - barW) / 2;
-        const y = padT + plotH - barH;
-        const fill = isPeak ? '#E59E2C' : 'rgba(47,67,102,0.22)';
-        return `
-          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="${fill}" />
-          ${isPeak ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#8B3B08">${val}</text>` : ''}
-          <text x="${(x + barW / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11" font-weight="${isPeak ? '600' : '400'}" fill="${isPeak ? '#1B2538' : '#828C9E'}">${esc(b.label)}</text>
-        `;
-      }).join('')}
-    </svg>
+    <div class="chart-svg-wrap">
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik jam ramai pembeli WIB">
+        ${gridLevels.map((g) => {
+          const y = padT + plotH * (1 - g);
+          const lbl = Math.round(maxVal * g);
+          return `
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(27,37,56,0.08)" />
+            <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="400" fill="#828C9E">${lbl}</text>
+          `;
+        }).join('')}
+        <path d="${areaPath}" fill="rgba(229, 158, 44, 0.14)" />
+        <path d="${linePath}" fill="none" stroke="#8B3B08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        ${pts.map((p) => {
+          const isPeak = p.val === maxVal && p.val > 0;
+          return `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isPeak ? '4.5' : '3'}" fill="${isPeak ? '#E59E2C' : '#8B3B08'}" stroke="#FFFFFF" stroke-width="1.5" />
+            <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="400" fill="#828C9E">${esc(p.label)}</text>
+            <circle class="chart-hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="18" fill="transparent" tabindex="0"
+              data-tip="${esc(`${p.label} WIB: ${p.val} aktivitas`)}" />
+          `;
+        }).join('')}
+      </svg>
+      <div class="chart-tooltip hidden" role="status"></div>
+    </div>
   `;
 }
 
@@ -3015,22 +3037,12 @@ function renderMitra() {
                       <div class="dash-insight-lbl">Rata-rata order &amp; metode</div>
                       <div class="dash-insight-val tabular">${ins.avg_order_value > 0 ? `${formatRp(ins.avg_order_value)} · ${ins.pickup_pct}% Ambil` : 'Belum ada order'}</div>
                     </div>
-                    ${tier === 'sultan' ? `
+        ${tier === 'sultan' ? `
                       <div>
                         <div class="dash-insight-lbl">Voucher &amp; repeat order</div>
                         <div class="dash-insight-val tabular">${Number(ins.voucher_used_total || 0)}x klaim · ${Number(ins.repeat_buyers || 0)} pelanggan ulang</div>
                       </div>
                     ` : ''}
-                    <div class="dash-insight-charts">
-                      <div class="dash-insight-chart-box">
-                        <div class="dash-insight-lbl" style="margin-bottom:8px;">Distribusi jam ramai (WIB)</div>
-                        ${renderPeakHoursChartSvg(ins.hourly_buckets || [])}
-                      </div>
-                      <div class="dash-insight-chart-box">
-                        <div class="dash-insight-lbl" style="margin-bottom:8px;">Kecamatan peminat</div>
-                        ${renderDistrictBarsHtml(ins.top_kecamatan || [])}
-                      </div>
-                    </div>
                     ${ins.action_tip ? `<div class="dash-insight-tip">${esc(ins.action_tip)}</div>` : ''}
                   `;
                 })() : `
@@ -3098,6 +3110,51 @@ function renderMitra() {
             </div>
           </div>
         </div>
+
+        ${isPaidTier && state.mitraInsights && !state.mitraInsights.locked && state.mitraInsights.data?.has_data ? (() => {
+          const ins = state.mitraInsights.data;
+          const orderedRows = (ins.top_ordered_menus || []).length > 0
+            ? ins.top_ordered_menus
+            : (ins.top_menus || []).map((tm) => ({ name: tm.name, qty: 0 }));
+          return `
+            <div class="dash-analytics-grid">
+              <div class="dash-card">
+                <div class="dash-card-head">
+                  <div>
+                    <h2 class="dash-card-title">Grafik jam ramai pembeli (WIB)</h2>
+                    <div style="font-size:12px;color:var(--text-muted);">Arahkan kursor ke titik grafik untuk melihat angka</div>
+                  </div>
+                </div>
+                ${renderPeakHoursChartSvg(ins.hourly_buckets || [])}
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-head">
+                  <h2 class="dash-card-title">Tabel menu paling laku</h2>
+                </div>
+                ${orderedRows.length > 0 ? `
+                  <div class="branch-compare-table-wrap" style="margin-top:0;">
+                    <table class="branch-compare-table">
+                      <thead>
+                        <tr>
+                          <th>Menu</th>
+                          <th>Terjual</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${orderedRows.map((row, idx) => `
+                          <tr class="${idx === 0 && row.qty > 0 ? 'is-current' : ''}">
+                            <td><strong>${esc(row.name)}</strong></td>
+                            <td class="tabular" style="font-weight:600;color:var(--sienna);">${row.qty > 0 ? `${row.qty} porsi` : 'Unggulan'}</td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                ` : '<p style="font-size:13px;color:var(--text-muted);">Belum ada data menu terjual.</p>'}
+              </div>
+            </div>
+          `;
+        })() : ''}
 
         ${tier === 'sultan' ? `
           <div class="dash-card" style="margin-top:16px;">
@@ -4697,6 +4754,27 @@ function bindViewEvents() {
       try { await navigator.clipboard?.writeText(msg); } catch {}
       showToast('Pesan status disalin untuk dikirim ke pembeli');
     };
+  });
+
+  document.querySelectorAll('.chart-hit').forEach((pt) => {
+    const wrap = pt.closest('.chart-svg-wrap');
+    const tip = wrap?.querySelector('.chart-tooltip');
+    if (!wrap || !tip) return;
+    const showTip = () => {
+      tip.textContent = pt.dataset.tip || '';
+      const wrapRect = wrap.getBoundingClientRect();
+      const ptRect = pt.getBoundingClientRect();
+      const left = Math.max(8, Math.min(wrapRect.width - 12, ptRect.left - wrapRect.left + ptRect.width / 2));
+      const top = Math.max(4, ptRect.top - wrapRect.top - 32);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+      tip.classList.remove('hidden');
+    };
+    const hideTip = () => tip.classList.add('hidden');
+    pt.addEventListener('mouseenter', showTip);
+    pt.addEventListener('focus', showTip);
+    pt.addEventListener('mouseleave', hideTip);
+    pt.addEventListener('blur', hideTip);
   });
 
   const copyBioBtn = document.getElementById('btn-copy-bio-link');
