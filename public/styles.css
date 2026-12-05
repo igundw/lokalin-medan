@@ -2738,6 +2738,37 @@ body.is-mitra .main-wrap.no-dock {
   color: var(--text-primary);
 }
 
+.dash-mini-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sienna);
+  margin-top: 2px;
+}
+
+.dash-order-status-select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.boost-addon-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 16px 20px;
+  border-radius: var(--radius-card);
+  background: var(--amber-wash);
+  border: 1px solid var(--hairline);
+}
+
 /* Bottom Grid: 7-Day Line Chart + Segmented Menu Status / QR */
 .dash-bottom-grid {
   display: grid;

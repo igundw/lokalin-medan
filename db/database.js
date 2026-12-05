@@ -374,6 +374,7 @@ function migrateSchema(db) {
   insPkg.run('dasar', 'Dasar (Gratis)', 0, 30, JSON.stringify(['Listing direktori', 'Tombol WhatsApp', '1 toko (tanpa cabang)']), 1);
   insPkg.run('naik_kelas', 'Usaha Naik Kelas', 49000, 30, JSON.stringify(['Badge Unggulan', 'Prioritas pencarian', 'Insight Data', 'Maksimal 3 toko (2 cabang)']), 2);
   insPkg.run('sultan', 'Eksklusif Sultan', 149000, 30, JSON.stringify(['Posisi teratas Beranda', 'Slot Sponsor Kurasi', 'Insight Lengkap', 'Maksimal 5 toko termasuk cabang']), 3);
+  insPkg.run('boost_3d', 'Boost Akhir Pekan', 15000, 3, JSON.stringify(['Status Unggulan 3 hari', 'Prioritas pencarian Medan']), 4);
 
   seedTagsAndCoords(db);
 

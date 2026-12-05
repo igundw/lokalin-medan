@@ -412,7 +412,11 @@ async function handleApi(req, res, urlObj) {
       const TIER_RANK = { dasar: 0, naik_kelas: 1, sultan: 2 };
       const curStore = db.prepare('SELECT package_tier FROM umkm WHERE id = ?').get(umkmId);
       const currentTier = curStore?.package_tier || 'dasar';
-      if ((TIER_RANK[pkg.code] ?? 0) <= (TIER_RANK[currentTier] ?? 0)) {
+      if (pkg.code === 'boost_3d') {
+        if (currentTier !== 'dasar') {
+          return sendJson(res, 400, { ok: false, error: 'Boost Akhir Pekan khusus untuk toko paket Dasar.' });
+        }
+      } else if ((TIER_RANK[pkg.code] ?? 0) <= (TIER_RANK[currentTier] ?? 0)) {
         return sendJson(res, 400, { ok: false, error: 'Tidak dapat memilih paket yang sama atau lebih rendah dari paket aktif saat ini.' });
       }
 
@@ -463,7 +467,9 @@ async function handleApi(req, res, urlObj) {
         db.prepare("UPDATE payments SET status = 'paid', paid_at = ? WHERE id = ?").run(now.toISOString(), payment.id);
         db.prepare("UPDATE promo_subscriptions SET status = 'active', started_at = ?, expires_at = ? WHERE id = ?").run(now.toISOString(), expiresAt, sub.id);
         const targetStore = db.prepare('SELECT owner_user_id FROM umkm WHERE id = ?').get(sub.umkm_id);
-        if (targetStore?.owner_user_id) {
+        if (sub.package_code === 'boost_3d') {
+          db.prepare('UPDATE umkm SET is_featured = 1, featured_until = ? WHERE id = ?').run(expiresAt, sub.umkm_id);
+        } else if (targetStore?.owner_user_id) {
           db.prepare('UPDATE umkm SET package_tier = ?, is_featured = ?, featured_until = ? WHERE owner_user_id = ?')
             .run(sub.package_code, sub.package_code === 'dasar' ? 0 : 1, expiresAt, targetStore.owner_user_id);
         } else {
@@ -872,7 +878,9 @@ async function handleApi(req, res, urlObj) {
         if (!own.ok) return sendJson(res, own.status, { ok: false, error: own.error });
 
         const uRow = db.prepare('SELECT views_count, catalog_views, wa_clicks, rating, review_count, description, story FROM umkm WHERE id = ?').get(umkmId);
-        const orderCnt = db.prepare('SELECT COUNT(*) AS cnt FROM wa_orders WHERE umkm_id = ?').get(umkmId).cnt;
+        const orderRow = db.prepare('SELECT COUNT(*) AS cnt, COALESCE(SUM(total_amount), 0) AS rev FROM wa_orders WHERE umkm_id = ?').get(umkmId);
+        const orderCnt = orderRow.cnt;
+        const totalRevenue = Number(orderRow.rev || 0);
         const menuRows = db.prepare('SELECT is_active, image_url FROM menus WHERE umkm_id = ?').all(umkmId);
         const schedOpenCnt = db.prepare('SELECT COUNT(*) AS cnt FROM schedules WHERE umkm_id = ? AND is_open = 1').get(umkmId).cnt;
         const unrepliedCnt = db.prepare("SELECT COUNT(*) AS cnt FROM reviews WHERE umkm_id = ? AND (reply IS NULL OR reply = '')").get(umkmId).cnt;
@@ -911,6 +919,7 @@ async function handleApi(req, res, urlObj) {
             catalog_views: catalogs,
             wa_clicks: waClicks,
             orders_count: orderCnt,
+            total_revenue: totalRevenue,
             active_menus: activeMenus,
             total_menus: totalMenus,
             photo_menus: photoMenus,
@@ -936,7 +945,9 @@ async function handleApi(req, res, urlObj) {
         const body = await readJsonBody(req);
         const fileName = cleanStr(body.file_name || 'bukti-toko.jpg', 120);
         const note = cleanStr(body.note || '', 250);
-        const orderCnt = db.prepare('SELECT COUNT(*) AS cnt FROM wa_orders WHERE umkm_id = ?').get(umkmId).cnt;
+        const orderRow = db.prepare('SELECT COUNT(*) AS cnt, COALESCE(SUM(total_amount), 0) AS rev FROM wa_orders WHERE umkm_id = ?').get(umkmId);
+        const orderCnt = orderRow.cnt;
+        const totalRevenue = Number(orderRow.rev || 0);
         const autoVerified = orderCnt >= 1 ? 1 : 0;
         const status = autoVerified ? 'verified' : 'pending';
         db.prepare('INSERT INTO verification_proofs (umkm_id, file_name, note, status) VALUES (?, ?, ?, ?)').run(umkmId, fileName, note, status);
@@ -1219,6 +1230,22 @@ async function handleApi(req, res, urlObj) {
         .run(reply, new Date().toISOString(), reviewId);
       const updated = db.prepare('SELECT * FROM reviews WHERE id = ?').get(reviewId);
       return sendJson(res, 200, { ok: true, data: updated });
+    }
+
+    // Update order status (Mitra owner only)
+    const orderStatusMatch = pathname.match(/^\/api\/orders\/(\d+)\/status$/);
+    if (method === 'PATCH' && orderStatusMatch) {
+      const orderId = Number(orderStatusMatch[1]);
+      const order = db.prepare('SELECT * FROM wa_orders WHERE id = ?').get(orderId);
+      if (!order) return sendJson(res, 404, { ok: false, error: 'Pesanan tidak ditemukan.' });
+      const own = requireStoreOwner(db, req, order.umkm_id);
+      if (!own.ok) return sendJson(res, own.status, { ok: false, error: own.error });
+      const body = await readJsonBody(req);
+      const allowed = ['sent', 'processing', 'ready', 'completed'];
+      const nextStatus = allowed.includes(body.status) ? body.status : null;
+      if (!nextStatus) return sendJson(res, 400, { ok: false, error: 'Status pesanan tidak valid.' });
+      db.prepare('UPDATE wa_orders SET status = ? WHERE id = ?').run(nextStatus, orderId);
+      return sendJson(res, 200, { ok: true, data: { id: orderId, status: nextStatus } });
     }
 
     // Validate Voucher

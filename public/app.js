@@ -946,11 +946,12 @@ function renderLanding() {
     id: 2, name: 'Bika Ambon Bunda Petisah', slug: 'bika-ambon-bunda-petisah', district: 'Medan Petisah', category: 'Oleh-Oleh'
   };
   const miniStores = state.umkmList.slice(0, 3);
-  const pkgs = state.promoPackages.length > 0 ? state.promoPackages : [
+  const rawPkgs = state.promoPackages.length > 0 ? state.promoPackages : [
     { code: 'dasar', name: 'Dasar (Gratis)', price: 0, benefits: ['Listing direktori LOKALIN', 'Katalog menu & varian', 'Checkout otomatis ke WhatsApp', '1 toko (tanpa cabang)'] },
     { code: 'naik_kelas', name: 'Usaha Naik Kelas', price: 49000, benefits: ['Badge Unggulan di kartu', 'Prioritas pencarian Medan', 'Insight jam ramai pembeli', 'Maksimal 3 toko (2 cabang)'] },
     { code: 'sultan', name: 'Eksklusif Sultan', price: 149000, benefits: ['Posisi teratas Beranda', 'Slot sponsor kurasi tematik', 'Insight performa lengkap', 'Maksimal 5 toko termasuk cabang'] }
   ];
+  const pkgs = rawPkgs.filter((p) => p.code !== 'boost_3d');
   let playHeroOnce = false;
   try {
     if (!sessionStorage.getItem('lokalin_hero_seen')) {
@@ -2224,14 +2225,22 @@ function renderRiwayat() {
         </div>
       ` : `
         <div style="display:flex;flex-direction:column;gap:16px;">
-          ${history.map((h) => `
+          ${history.map((h) => {
+            const statusMap = {
+              sent: 'Terkirim ke WhatsApp',
+              processing: 'Diproses toko',
+              ready: 'Siap diambil',
+              completed: 'Selesai'
+            };
+            const stLabel = statusMap[h.status || 'sent'] || 'Terkirim ke WhatsApp';
+            return `
             <div class="nota-paper">
               <div class="nota-header-strip">
                 <span>${esc(h.umkm_name)}</span>
                 <span class="tabular">${esc(h.pickup_time || 'Secepatnya')}</span>
               </div>
               <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;" class="tabular">
-                Terkirim ke WhatsApp · ${esc(h.delivery_method)}
+                ${esc(stLabel)} · ${esc(h.delivery_method)}
               </div>
               <div style="font-size:14px;color:var(--text-secondary);margin-bottom:12px;">
                 ${(h.items || []).map((it) => `${it.qty}x ${esc(it.name)}`).join(', ')}
@@ -2245,7 +2254,8 @@ function renderRiwayat() {
                 </div>
               </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `}
     </div>
@@ -2558,17 +2568,35 @@ function renderMitra() {
         </div>
 
       ${state.mitraSubTab === 'dashboard' ? `
-        ${tier === 'sultan' ? `
-          <div class="tier-spotlight-banner">
-            <span class="tier-spotlight-text">${icon('award', 16)} <span>Posisi teratas Beranda, slot sponsor kurasi, dan insight lengkap</span></span>
-            <span class="tier-quota-text tabular">${state.merchantStores.length}/5 toko</span>
-          </div>
-        ` : tier === 'naik_kelas' ? `
-          <div class="tier-spotlight-banner">
-            <span class="tier-spotlight-text">${icon('trending-up', 16)} <span>Lencana Unggulan, prioritas pencarian Medan, dan insight jam ramai</span></span>
-            <span class="tier-quota-text tabular">${state.merchantStores.length}/3 toko</span>
-          </div>
-        ` : ''}
+        ${(() => {
+          const daysLeft = m.featured_until ? Math.max(0, Math.ceil((new Date(m.featured_until) - Date.now()) / 86400000)) : null;
+          const daysText = daysLeft !== null ? ` · Sisa ${daysLeft} hari` : '';
+          if (tier === 'sultan') {
+            return `
+              <div class="tier-spotlight-banner">
+                <span class="tier-spotlight-text">${icon('award', 16)} <span>Posisi teratas Beranda, slot sponsor kurasi, dan insight lengkap</span></span>
+                <span class="tier-quota-text tabular">${state.merchantStores.length}/5 toko${daysText}</span>
+              </div>
+            `;
+          }
+          if (tier === 'naik_kelas') {
+            return `
+              <div class="tier-spotlight-banner">
+                <span class="tier-spotlight-text">${icon('trending-up', 16)} <span>Lencana Unggulan, prioritas pencarian Medan, dan insight jam ramai</span></span>
+                <span class="tier-quota-text tabular">${state.merchantStores.length}/3 toko${daysText}</span>
+              </div>
+            `;
+          }
+          if (m.is_featured && daysLeft !== null && daysLeft > 0) {
+            return `
+              <div class="tier-spotlight-banner">
+                <span class="tier-spotlight-text">${icon('zap', 16)} <span>Boost Akhir Pekan aktif · prioritas pencarian Medan</span></span>
+                <span class="tier-quota-text tabular">Sisa ${daysLeft} hari</span>
+              </div>
+            `;
+          }
+          return '';
+        })()}
 
         <!-- Top Row: 3 KPI Cards -->
         <div class="dash-kpi-grid">
@@ -2644,11 +2672,19 @@ function renderMitra() {
                   <div class="dash-tl-item">
                     <span class="dash-tl-dot ${idx === 0 ? 'green' : 'amber'}"></span>
                     <div style="flex:1;min-width:0;">
-                      <div style="display:flex;justify-content:space-between;gap:8px;">
-                        <span style="font-size:13.5px;font-weight:500;color:var(--text-primary);">${esc(o.buyer_name)}</span>
-                        <span class="tabular" style="font-size:13px;font-weight:600;color:var(--sienna);">${formatRp(o.total_amount)}</span>
+                      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                        <span style="font-size:14px;font-weight:500;color:var(--text-primary);">${esc(o.buyer_name)}</span>
+                        <span class="tabular" style="font-size:14px;font-weight:600;color:var(--sienna);">${formatRp(o.total_amount)}</span>
                       </div>
-                      <div style="font-size:12px;color:var(--text-muted);">${esc(o.delivery_method)} · ${esc(o.pickup_time || 'Secepatnya')}</div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
+                        <span style="font-size:12px;color:var(--text-muted);">${esc(o.delivery_method)} · ${esc(o.pickup_time || 'Secepatnya')}</span>
+                        <select class="dash-order-status-select" data-order-status="${o.id}" aria-label="Ubah status pesanan">
+                          <option value="sent" ${(o.status || 'sent') === 'sent' ? 'selected' : ''}>Terkirim WA</option>
+                          <option value="processing" ${o.status === 'processing' ? 'selected' : ''}>Diproses</option>
+                          <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>Siap diambil</option>
+                          <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Selesai</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
                 `).join('')}
@@ -2698,6 +2734,7 @@ function renderMitra() {
             <div class="dash-mini-box">
               <div class="dash-mini-lbl">Order WA</div>
               <div class="dash-mini-val tabular">${metrics.orders_count}</div>
+              <div class="dash-mini-sub tabular">${formatRp(metrics.total_revenue || 0)}</div>
             </div>
             <div class="dash-mini-box">
               <div class="dash-mini-lbl">Rating</div>
@@ -2786,9 +2823,14 @@ function renderMitra() {
               <div style="flex:1;min-width:0;">
                 <div style="font-size:13px;font-weight:500;color:var(--text-primary);">QR etalase toko</div>
                 <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Cetak untuk meja kasir</div>
-                <a class="btn-outline btn-outline-sm" href="/api/umkm/${m.id}/qrcode?download=1" download="qr-${esc(m.slug || 'toko')}.svg">
-                  ${icon('download', 15)}<span>Unduh QR</span>
-                </a>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a class="btn-outline btn-outline-sm" href="/api/umkm/${m.id}/qrcode?download=1" download="qr-${esc(m.slug || 'toko')}.svg">
+                    ${icon('download', 15)}<span>Unduh QR</span>
+                  </a>
+                  <button type="button" class="btn-outline btn-outline-sm" id="btn-print-qr-card">
+                    <span>Cetak kartu meja</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -2979,7 +3021,7 @@ function renderMitra() {
           ${(() => {
             const tierRank = { dasar: 0, naik_kelas: 1, sultan: 2 };
             const currentRank = tierRank[tier] ?? 0;
-            return pkgs.map((pkg) => {
+            return pkgs.filter((p) => p.code !== 'boost_3d').map((pkg) => {
               const pkgRank = tierRank[pkg.code] ?? 0;
               const active = m.package_tier === pkg.code;
               const isLower = pkgRank < currentRank;
@@ -3009,6 +3051,22 @@ function renderMitra() {
             }).join('');
           })()}
         </div>
+
+        ${(() => {
+          const boostPkg = pkgs.find((p) => p.code === 'boost_3d');
+          if (tier !== 'dasar' || !boostPkg) return '';
+          return `
+            <div class="boost-addon-strip">
+              <div>
+                <div style="font-size:14px;font-weight:600;color:var(--navy);">Belum siap langganan bulanan? Coba ${esc(boostPkg.name)}</div>
+                <div style="font-size:13px;color:var(--text-secondary);">Tampil di posisi Unggulan selama ${boostPkg.duration_days || 3} hari saat ramai akhir pekan.</div>
+              </div>
+              <button type="button" class="btn-outline btn-outline-sm" data-buy-pkg="boost_3d">
+                Coba ${formatRp(boostPkg.price)} / ${boostPkg.duration_days || 3} hari
+              </button>
+            </div>
+          `;
+        })()}
 
         <div class="card-box" style="margin-top:20px;">
           <h3 style="font-size:16px;color:var(--navy);margin-bottom:8px;">Insight performa usaha</h3>
@@ -4338,6 +4396,57 @@ function bindViewEvents() {
       showToast(`Kode ${code} disalin untuk keranjang`);
     };
   });
+
+  document.querySelectorAll('[data-order-status]').forEach((sel) => {
+    sel.onchange = async () => {
+      const id = Number(sel.dataset.orderStatus);
+      const status = sel.value;
+      try {
+        await api(`/api/orders/${id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+        });
+        const ord = (state.mitraOrders || []).find((o) => Number(o.id) === id);
+        if (ord) ord.status = status;
+        showToast('Status pesanan diperbarui');
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  });
+
+  const printQrBtn = document.getElementById('btn-print-qr-card');
+  if (printQrBtn && state.mitraDetail) {
+    printQrBtn.onclick = () => {
+      const m = state.mitraDetail;
+      const qrSrc = `${window.location.origin}/api/umkm/${m.id}/qrcode`;
+      const win = window.open('', '_blank', 'width=480,height=640');
+      if (!win) return showToast('Izinkan popup browser untuk mencetak kartu meja');
+      win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Kartu Meja QR - ${esc(m.name)}</title>
+        <style>
+          body { font-family: 'Figtree', sans-serif; margin: 0; padding: 32px; display: flex; justify-content: center; background: #F6F5F2; color: #1B2538; }
+          .tent { width: 320px; background: #FFFFFF; border: 1px solid rgba(27,37,56,0.14); border-radius: 16px; padding: 28px 24px; text-align: center; }
+          .brand { font-weight: 700; font-size: 16px; color: #2F4366; margin-bottom: 16px; }
+          .brand span { color: #E59E2C; }
+          h1 { font-size: 22px; margin: 0 0 4px; color: #1B2538; }
+          .dist { font-size: 13px; color: #525D70; margin-bottom: 20px; }
+          .qr { width: 200px; height: 200px; margin: 0 auto 16px; border: 1px solid rgba(27,37,56,0.1); border-radius: 12px; padding: 8px; background: #FFFFFF; }
+          .cta { font-size: 14px; font-weight: 600; color: #8B3B08; margin-bottom: 4px; }
+          .sub { font-size: 12px; color: #828C9E; }
+          @media print { body { background: #FFFFFF; padding: 0; } .tent { border: 1px solid #CCC; } }
+        </style></head><body>
+        <div class="tent">
+          <div class="brand">LOKALIN<span>.</span></div>
+          <h1>${esc(m.name)}</h1>
+          <div class="dist">${esc(m.district)}, Medan</div>
+          <img class="qr" src="${qrSrc}" alt="QR ${esc(m.name)}" onload="setTimeout(() => window.print(), 200)" />
+          <div class="cta">Scan untuk lihat menu &amp; pesan</div>
+          <div class="sub">Langsung terhubung ke WhatsApp kasir toko</div>
+        </div>
+      </body></html>`);
+      win.document.close();
+    };
+  }
 
   const exportBranchesBtn = document.getElementById('btn-export-branches-csv');
   if (exportBranchesBtn) {
