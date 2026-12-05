@@ -3812,6 +3812,14 @@ body.is-mitra .main-wrap.no-dock {
   margin-top: 2px;
 }
 
+.dash-insight-tip {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
 .dash-locked-card {
   justify-content: space-between;
   background: var(--surface-2);

@@ -844,17 +844,65 @@ async function handleApi(req, res, urlObj) {
         }
         const topMenus = db.prepare('SELECT id, name, price, is_bestseller FROM menus WHERE umkm_id = ? AND is_active = 1 ORDER BY is_bestseller DESC, id ASC LIMIT 3').all(umkmId);
         const originRows = db.prepare("SELECT origin_kecamatan AS kecamatan, COUNT(*) AS cnt FROM umkm_events WHERE umkm_id = ? AND origin_kecamatan != '' GROUP BY origin_kecamatan ORDER BY cnt DESC LIMIT 3").all(umkmId);
-        const hasTraffic = Number(uRow.views_count || 0) > 0;
+        const orders = db.prepare('SELECT client_id, delivery_method, voucher_code, total_amount, items_json FROM wa_orders WHERE umkm_id = ?').all(umkmId);
+        const voucherAgg = db.prepare('SELECT COALESCE(SUM(used_count), 0) AS total_used FROM vouchers WHERE umkm_id = ?').get(umkmId);
+
+        const ordersCount = orders.length;
+        const totalRev = orders.reduce((s, o) => s + Number(o.total_amount || 0), 0);
+        const avgOrderValue = ordersCount > 0 ? Math.round(totalRev / ordersCount) : 0;
+        const pickupCount = orders.filter((o) => String(o.delivery_method || '').toLowerCase().includes('ambil')).length;
+        const pickupPct = ordersCount > 0 ? Math.round((pickupCount / ordersCount) * 100) : 0;
+        const deliveryPct = ordersCount > 0 ? (100 - pickupPct) : 0;
+
+        const itemTotals = {};
+        const clientCounts = {};
+        for (const o of orders) {
+          if (o.client_id && o.client_id !== 'guest' && o.client_id !== 'demo-seed') {
+            clientCounts[o.client_id] = (clientCounts[o.client_id] || 0) + 1;
+          }
+          try {
+            const arr = JSON.parse(o.items_json || '[]');
+            for (const it of arr) {
+              const nm = String(it.name || '').trim();
+              if (!nm) continue;
+              itemTotals[nm] = (itemTotals[nm] || 0) + Number(it.qty || 1);
+            }
+          } catch {}
+        }
+        const topOrderedMenus = Object.entries(itemTotals)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([name, qty]) => ({ name, qty }));
+        const repeatBuyers = Object.values(clientCounts).filter((c) => c > 1).length;
+        const topKec = originRows.length > 0
+          ? originRows
+          : (Number(uRow.views_count || 0) > 0 ? [{ kecamatan: uRow.district, cnt: Number(uRow.views_count) }] : []);
+        const hasTraffic = Number(uRow.views_count || 0) > 0 || ordersCount > 0;
+
+        let actionTip = 'Bagikan link bio toko agar pembeli mulai melihat menu Anda.';
+        if (avgOrderValue > 0) {
+          const nextTarget = Math.ceil((avgOrderValue * 1.15) / 5000) * 5000;
+          actionTip = `Rata-rata belanja Rp${avgOrderValue.toLocaleString('id-ID')}. Pasang voucher minimal Rp${nextTarget.toLocaleString('id-ID')} untuk menaikkan nilai transaksi.`;
+        } else if (hasTraffic) {
+          actionTip = `Peminat terbanyak dari ${topKec[0]?.kecamatan || uRow.district}. Aktifkan voucher toko untuk mendorong klik ke order WhatsApp.`;
+        }
+
         return sendJson(res, 200, {
           ok: true,
           locked: false,
           data: {
             has_data: hasTraffic,
             top_menus: topMenus,
+            top_ordered_menus: topOrderedMenus,
+            avg_order_value: avgOrderValue,
+            pickup_pct: pickupPct,
+            delivery_pct: deliveryPct,
+            orders_count: ordersCount,
+            voucher_used_total: Number(voucherAgg?.total_used || 0),
+            repeat_buyers: repeatBuyers,
+            action_tip: actionTip,
             peak_hours: hasTraffic ? ['11.30 – 14.00 WIB', '19.00 – 21.00 WIB'] : [],
-            top_kecamatan: originRows.length > 0
-              ? originRows
-              : (hasTraffic ? [{ kecamatan: uRow.district, cnt: Number(uRow.views_count) }] : [])
+            top_kecamatan: topKec
           }
         });
       }
