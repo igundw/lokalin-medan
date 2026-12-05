@@ -2412,6 +2412,7 @@ body.is-mitra .main-wrap.no-dock {
   grid-template-columns: 1fr;
   gap: 16px;
   margin-bottom: 16px;
+  align-items: start;
 }
 
 .dash-photo-card {
@@ -2674,6 +2675,7 @@ body.is-mitra .main-wrap.no-dock {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
+  align-items: start;
 }
 
 .chart-legend {

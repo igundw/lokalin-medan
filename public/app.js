@@ -2586,13 +2586,12 @@ function renderMitra() {
             }
           </div>
 
-          <div class="dash-card" style="justify-content:space-between;">
-            <div>
-              <div class="dash-card-head" style="margin-bottom:14px;">
-                <h2 class="dash-card-title">Aktivitas dan order terbaru</h2>
-                <button type="button" class="btn-text" id="btn-jump-katalog" style="min-height:24px;">Kelola menu</button>
-              </div>
-              <div class="dash-timeline">
+          <div class="dash-card">
+            <div class="dash-card-head dash-card-head-spaced">
+              <h2 class="dash-card-title">Aktivitas dan order terbaru</h2>
+              <button type="button" class="btn-text dash-card-link" id="btn-jump-katalog">Kelola menu</button>
+            </div>
+            <div class="dash-timeline">
                 ${state.mitraOrders.length === 0 ? `
                   <div class="dash-tl-item">
                     <span class="dash-tl-dot navy"></span>
@@ -2621,10 +2620,8 @@ function renderMitra() {
                   </div>
                 </div>
               </div>
-            </div>
-
             <div class="dash-checklist">
-              <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Kelengkapan toko</div>
+              <div class="dash-checklist-title">Kelengkapan toko</div>
               <button type="button" class="dash-check-row" data-mitra-tab="profil">
                 <span>Foto sampul &amp; cerita usaha</span>
                 <span class="dash-check-pill ${hasStorePhoto && hasStory ? 'done' : ''}">${hasStorePhoto && hasStory ? 'Lengkap' : 'Lengkapi'}</span>
