@@ -3,3 +3,16 @@ node_modules/
 .env.*
 .DS_Store
 Thumbs.db
+
+# Local SQLite database & WAL files
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/
+
+# AI tooling & local workspace metadata
+.bikinpakeai/
+.bikinpakeaiignore
+.claude/
+.codex/
+AGENTS.md
